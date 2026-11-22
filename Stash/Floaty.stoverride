@@ -1,8 +1,7 @@
 name: '浮现 Floaty 解锁 Pro'
 desc: |-
-  解锁浮现 Floaty 的 Pro 权益:会员标记、订阅记录与到期时间一次写全。
-  只改写 App 与 RevenueCat 之间的订阅状态响应,不动 Apple 真实订阅;其它请求、非 JSON、结构不符时原样放行。
-  Stash 不支持对 QUIC 流量做改写,若权益没刷新,先关掉 HTTP/3 回落 TCP 再试。
+  解锁浮现 Floaty 的 Pro 权益:会员标记、订阅/买断记录与到期时间一次写全;只改写 App 与 RevenueCat 的订阅状态响应,不动 Apple 真实订阅,结构不符时原样放行。
+  Stash 不支持改写 QUIC 流量,权益没刷新时先关掉 HTTP/3 回落 TCP。
   自定义参数仅支持 Stash 3.7 及以上版本。
 category: '会员解锁'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Floaty.png'
