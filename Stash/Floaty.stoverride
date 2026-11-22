@@ -8,7 +8,7 @@ category: '会员解锁'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Floaty.png'
 openUrl: 'https://apps.apple.com/app/id6825604929'
 date: '2026-11-22'
-version: '1.0.0'
+version: '1.0.1'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 
@@ -170,8 +170,10 @@ script-providers:
         for (var i = 0; i < ENTITLEMENTS.length; i++) {
           var id = ENTITLEMENTS[i];
           var old = (sub.entitlements[id] && typeof sub.entitlements[id] === 'object') ? sub.entitlements[id] : {};
+          // 到期时间一律给未来时间,不写 null:
+          // 客户端普遍按 expiresDate > now 判活,null 会被当成未激活(FilmNoir 实测过这条)。
           sub.entitlements[id] = {
-            expires_date: plan === 'lifetime' ? null : expiresDate,
+            expires_date: expiresDate,
             grace_period_expires_date: null,
             product_identifier: productId,
             purchase_date: old.purchase_date || purchaseDate,
@@ -183,28 +185,32 @@ script-providers:
         if (!sub.subscriptions || typeof sub.subscriptions !== 'object') sub.subscriptions = {};
         if (!sub.non_subscriptions || typeof sub.non_subscriptions !== 'object') sub.non_subscriptions = {};
 
+        // 订阅记录:任何形态都写一条。客户端自算权益时只读 subscriptions,
+        // 少这一条就会出现「权益字段有值、客户端仍显示未订阅」。
+        var prev = (sub.subscriptions[productId] && typeof sub.subscriptions[productId] === 'object')
+          ? sub.subscriptions[productId] : {};
+        sub.subscriptions[productId] = {
+          billing_issues_detected_at: null,
+          expires_date: expiresDate,
+          grace_period_expires_date: null,
+          is_sandbox: false,
+          original_purchase_date: prev.original_purchase_date || purchaseDate,
+          ownership_type: 'PURCHASED',
+          period_type: 'normal',
+          purchase_date: prev.purchase_date || purchaseDate,
+          store: 'app_store',
+          unsubscribe_detected_at: null
+        };
+
         if (plan === 'lifetime') {
-          sub.non_subscriptions[productId] = {
+          // RevenueCat 的 non_subscriptions 值是「购买记录数组」,写成对象会让整个
+          // customerInfo 解码失败,SDK 退回缓存,表现就是「脚本跑了但没解锁」。
+          sub.non_subscriptions[productId] = [{
             id: 'floaty_pro_lifetime',
             is_sandbox: false,
             purchase_date: purchaseDate,
             store: 'app_store'
-          };
-        } else {
-          var prev = (sub.subscriptions[productId] && typeof sub.subscriptions[productId] === 'object')
-            ? sub.subscriptions[productId] : {};
-          sub.subscriptions[productId] = {
-            billing_issues_detected_at: null,
-            expires_date: expiresDate,
-            grace_period_expires_date: null,
-            is_sandbox: false,
-            original_purchase_date: prev.original_purchase_date || purchaseDate,
-            ownership_type: 'PURCHASED',
-            period_type: 'normal',
-            purchase_date: prev.purchase_date || purchaseDate,
-            store: 'app_store',
-            unsubscribe_detected_at: null
-          };
+          }];
         }
 
         // 3) 让「管理订阅」入口指向系统订阅页,避免指向 null 时点了没反应
