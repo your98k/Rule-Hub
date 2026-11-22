@@ -45,6 +45,7 @@
 | 可莉广告平台拦截器 | 通用 | 330 条规则拦截广告 SDK 域名/IP（穿山甲/优量汇/快手/百度/友盟/汇量/AppLovin 等近百平台）+ 4 条拼多多路径；纯声明式无脚本。**依赖型**：只拦广告平台本身，需配合其他去广告覆写并排在前面 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/KeliBlockAdvertisers.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/KeliBlockAdvertisers.stoverride) |
 | 多邻国解锁会员 | Stash 3.7+ | 移植 TAKAGIVEGETA/MyScripts 的 lingoDuo 三脚本版;注入 `gold_subscription` 解锁 Max(无限体力/去广告/视频通话),另可开经验倍数、限时挑战时长、解锁全部关卡、直接通关;7 项原生参数,三个脚本内嵌 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Duolingo.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Duolingo.stoverride) |
 | 墨鱼去开屏 2.0 | iOS/tvOS 2.8+ | 移植 ddgksf2013 的 StartUpAds.conf；5 条分流 + 407 条 URL 重写 + 34 条响应体改写，覆盖 447 个 MitM 域名；纯声明式无远程脚本，排除银行、TestFlight 与超范围项 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/StartUpAds.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/StartUpAds.stoverride) |
+| 浮现 Floaty 解锁 Pro | Stash 3.7+ | RevenueCat 内购解锁；请求侧删条件缓存头避免 304，响应侧在真实 customer info 上补写 `floaty_pro` / `浮现_pro` 权益并清 `x-signature`；买断按官方结构写（`expires_date` 为 `null`、只写 `non_subscriptions`，且必须带 `transaction_id` / `store_transaction_id`，缺这两项记录会被 SDK 静默丢弃）；3 项原生参数 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Floaty.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Floaty.stoverride) |
 
 ## 使用要点
 
@@ -68,6 +69,7 @@
 - **可莉广告平台拦截器**：依赖型插件，只拦广告平台自身的域名与 IP，不针对具体 App，所以装上后单靠它不会让某个 App 变干净。关键是在覆写列表里**排到其他去广告覆写前面**，否则广告平台的连接会先被后面的覆写按域名放行。330 条规则里含 12 条 `DOMAIN-KEYWORD`，其中 `adstrategy` 较宽、另有几条写的其实是完整域名（如 `trace.qq.com`），均为上游原样保留。只有 4 条拼多多路径拦截需要 MitM，其余纯域名/IP 规则不需要。
 - **水印猫**：只改写会员字段（isPurchasedSubscribe、waterVipInfo、maskMobile、nickName），需信任 MitM CA；脚本每 24 小时从仓库内的 `Stash/ShuiYinMao.stash.js` 同步，内嵌 payload 仅作离线兜底。**域名会变**：上游脚本写的是 yunxiaoguo.cn，实测 App 已改用 zijiemofang.cn，覆写已同时覆盖两者；若日后又失效，先在 Stash 的连接记录里看 App 实际连哪个域名，再据此调整 mitm 与 match，不要只信脚本注释。
 - **多邻国**:需信任 MitM CA;改完参数点「保存并应用」,首次生效要彻底退出 App 再打开。会员是写在用户资料响应里的 `gold_subscription` 记录,到期时间每次请求往后推一年,不会因为旧记录过期掉会员。**「直接通关」会跳过 `SIDE_QUEST_RAMP_UP_PRACTICE` 与 `MATCH_PRACTICE`**——这两类练习清空挑战池会让 App 卡在加载。经验加倍只维持一小时,过期重进练习即刷新。不要与 Loon 版插件同时启用。
+- **浮现 Floaty**：需信任 MitM CA；改完参数要彻底退出 App 再打开（RevenueCat 会缓存 customerInfo，不冷启不会重新拉）。「订阅形态」决定注入哪种记录：年度/月度写 `subscriptions`，永久买断写 `non_subscriptions` 且 `expires_date` 为 `null`——买断若写进 `subscriptions` 或给了未来到期时间，客户端会当成订阅，永久判定永远不成立。买断形态下 Customer Center 的购买卡依赖那条记录的 `transaction_id` / `store_transaction_id`：缺任一字段整条会被静默丢弃，表现为会员功能正常但页面显示「未找到订阅」。
 
 ## 鸣谢
 
