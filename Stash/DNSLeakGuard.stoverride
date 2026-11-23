@@ -1,0 +1,85 @@
+name: 'DNS 防泄漏 · 指定代理出口'
+desc: '常规 DNS 只走一家 DoH 并经指定代理出站，拦截进规则引擎的外部 53/853。自定义参数仅支持 Stash 3.7 及以上版本。'
+category: '网络隐私'
+author: 'your98k'
+icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Stash.png'
+openUrl: 'https://stash.wiki/features/dns-server'
+homepage: 'https://github.com/your98k/Rule-Hub'
+date: '2026-11-23'
+version: '1.1.0'
+
+arguments-version: 1
+arguments:
+  egress:
+    type: input
+    title: 'DNS 出口（必填）'
+    description: '原样填写本配置已有的节点或策略组名称；选真实代理，不选 DIRECT、会回退直连的组或空组。名称中请勿使用英文逗号。'
+    required: true
+    min-length: 1
+  upstream:
+    type: select
+    title: '常规 DNS 上游'
+    description: '只选一家，不要多选。带「拦」字的会屏蔽恶意/成人或广告域名，可能让个别站点打不开；「国内」两家返回国内 CDN 地址，海外出口查询时这些地址可能变慢。IPv6 选项要求代理出口支持 IPv6。'
+    default: '1.1.1.1'
+    options:
+      - {value: '1.1.1.1', label: 'Cloudflare · 默认'}
+      - {value: '1.1.1.2', label: 'Cloudflare · 拦恶意'}
+      - {value: '1.1.1.3', label: 'Cloudflare · 拦恶意+成人'}
+      - {value: '8.8.8.8', label: 'Google · 默认'}
+      - {value: '94.140.14.14', label: 'AdGuard · 去广告/追踪'}
+      - {value: '185.222.222.222', label: 'DNS.SB · 无日志'}
+      - {value: '223.5.5.5', label: '阿里云 · 国内'}
+      - {value: '120.53.53.53', label: 'DNSPod · 国内'}
+      - {value: '[2606:4700:4700::1111]', label: 'Cloudflare · IPv6'}
+      - {value: '[2606:4700:4700::1112]', label: 'Cloudflare 拦恶意 · IPv6'}
+      - {value: '[2606:4700:4700::1113]', label: 'Cloudflare 拦恶意+成人 · IPv6'}
+      - {value: '[2001:4860:4860::8888]', label: 'Google · IPv6'}
+      - {value: '[2a09::]', label: 'DNS.SB · IPv6'}
+  bootstrap:
+    type: select
+    title: '节点域名的引导 DNS（直连加密）'
+    description: '只用来解析节点域名，直连出站，解析方能看到本机出口和节点域名。国内网络优先选前两项；Cloudflare、Google、DNS.SB 在国内多数网络不可直连，选了可能导致连不上。普通网站查询不会交给它。'
+    default: 'https://223.6.6.6/dns-query'
+    options:
+      - {value: 'https://223.6.6.6/dns-query', label: '阿里云 223.6.6.6 · 国内可达'}
+      - {value: 'https://1.12.12.12/dns-query', label: 'DNSPod 1.12.12.12 · 国内可达'}
+      - {value: 'https://1.0.0.1/dns-query', label: 'Cloudflare 1.0.0.1'}
+      - {value: 'https://8.8.4.4/dns-query', label: 'Google 8.8.4.4'}
+      - {value: 'https://[2606:4700:4700::1001]/dns-query', label: 'Cloudflare · IPv6'}
+      - {value: 'https://[2001:4860:4860::8844]/dns-query', label: 'Google · IPv6'}
+      - {value: 'https://[2a11::]/dns-query', label: 'DNS.SB · IPv6'}
+
+# 严格模式：清除旧的并发上游、备用解析器和分域例外。依赖公司/家庭私有 DNS 时勿启用：内网名称可能被送往公共 DNS。
+# 只替换列出的子键；保留 hosts、Fake-IP 例外和 IPv6 设置。没有 fallback 时，原 fallback-filter 不参与选取。
+dns:
+  follow-rule: true
+  skip-cert-verify: false
+  nameserver: #!replace
+    - 'https://${args.upstream}/dns-query'
+  default-nameserver: #!replace
+    - '${args.bootstrap}'
+  proxy-server-nameserver: #!replace
+    - '${args.bootstrap}'
+  fallback: #!replace
+    []
+  nameserver-policy: #!replace
+    {}
+
+# 规则模式；按默认语义前插。只匹配解析端点，不为检测网站指定特殊出口。
+# 每条上游选项都必须有对应规则，否则该选项会直连出站（自检会拦）；引导地址不得出现在这里，否则解析自身要经代理形成回环。
+rules:
+  - 'AND,((DST-PORT,443),(IP-CIDR,1.1.1.1/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,1.1.1.2/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,1.1.1.3/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,8.8.8.8/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,94.140.14.14/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,185.222.222.222/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,223.5.5.5/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,120.53.53.53/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR6,2606:4700:4700::1111/128,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR6,2606:4700:4700::1112/128,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR6,2606:4700:4700::1113/128,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR6,2001:4860:4860::8888/128,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR6,2a09::/128,no-resolve)),${args.egress}'
+  - 'DST-PORT,53,REJECT'
+  - 'DST-PORT,853,REJECT'
