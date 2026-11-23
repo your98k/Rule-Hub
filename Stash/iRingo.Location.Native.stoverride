@@ -5,7 +5,7 @@ desc: |-
   注：该覆写包含代理规则。
   自定义参数仅支持 Stash 3.7 及以上版本。
 openUrl: 'http://boxjs.com/#/app/iRingo.Location'
-author: 'VirgilClyne（原脚本）；Stash 原生参数适配'
+author: 'your98k'
 homepage: 'https://NSRingo.github.io/guide/GeoServices/location'
 icon: 'https://images.macrumors.com/article-new/2019/07/ios_location_services-250x250.jpg'
 category: ' iRingo'

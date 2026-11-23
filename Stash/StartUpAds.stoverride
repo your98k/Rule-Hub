@@ -2,7 +2,7 @@
 # Stash native adaptation: your98k. This file contains no external scripts.
 name: '墨鱼去开屏 2.0 · Stash 原生版'
 desc: '屏蔽常见应用的开屏广告和部分应用内推广。'
-author: 'ddgksf2013（原作者）・your98k（Stash 适配）'
+author: 'your98k'
 homepage: 'https://github.com/ddgksf2013/ddgksf2013'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/AdReject.png'
 category: '去广告'
