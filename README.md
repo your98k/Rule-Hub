@@ -71,7 +71,7 @@
 - **水印猫**：只改写会员字段（isPurchasedSubscribe、waterVipInfo、maskMobile、nickName），需信任 MitM CA；脚本每 24 小时从仓库内的 `Stash/ShuiYinMao.stash.js` 同步，内嵌 payload 仅作离线兜底。**域名会变**：上游脚本写的是 yunxiaoguo.cn，实测 App 已改用 zijiemofang.cn，覆写已同时覆盖两者；若日后又失效，先在 Stash 的连接记录里看 App 实际连哪个域名，再据此调整 mitm 与 match，不要只信脚本注释。
 - **多邻国**:需信任 MitM CA;改完参数点「保存并应用」,首次生效要彻底退出 App 再打开。会员是写在用户资料响应里的 `gold_subscription` 记录,到期时间每次请求往后推一年,不会因为旧记录过期掉会员。**「直接通关」会跳过 `SIDE_QUEST_RAMP_UP_PRACTICE` 与 `MATCH_PRACTICE`**——这两类练习清空挑战池会让 App 卡在加载。经验加倍只维持一小时,过期重进练习即刷新。不要与 Loon 版插件同时启用。
 - **浮现 Floaty**：需信任 MitM CA；改完参数要彻底退出 App 再打开（RevenueCat 会缓存 customerInfo，不冷启不会重新拉）。「订阅形态」决定注入哪种记录：年度/月度写 `subscriptions`，永久买断写 `non_subscriptions` 且 `expires_date` 为 `null`——买断若写进 `subscriptions` 或给了未来到期时间，客户端会当成订阅，永久判定永远不成立。买断形态下 Customer Center 的购买卡依赖那条记录的 `transaction_id` / `store_transaction_id`：缺任一字段整条会被静默丢弃，表现为会员功能正常但页面显示「未找到订阅」。
-- **DNS 防泄漏**：必须先在参数里填「DNS 出口」（配置里真实存在的节点或策略组），不填不生效。引导 DNS 默认阿里 `223.6.6.6`——它是直连出站、国内可达；换成 Cloudflare/Google 的引导在国内多数网络连不通，表现为节点域名解析失败、整条 VPN 起不来。上游选带「拦」字的（Cloudflare 1.1.1.2 / 1.1.1.3、AdGuard）会真的屏蔽恶意与广告域名，个别 App 可能因此报错。IPv6 上游要求节点支持 IPv6。依赖公司/校园/家庭私有 DNS 的场景不要装——分域 DNS 会被清空。
+- **DNS 防泄漏**：必须先在参数里填「DNS 出口」（配置里真实存在的节点或策略组），不填不生效。引导 DNS 默认阿里 `223.6.6.6`——它是直连出站、国内可达；换成 Cloudflare/Google 的引导在国内网络常连不通，表现为节点域名解析失败、整条 VPN 起不来。上游选带「拦」字的（Cloudflare 1.1.1.2 / 1.1.1.3、AdGuard）会真的屏蔽恶意与广告域名，个别 App 可能因此报错。IPv6 上游要求节点支持 IPv6。依赖公司/校园/家庭私有 DNS 的场景不要装——分域 DNS 会被清空。
 
 ## 鸣谢
 
