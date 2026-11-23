@@ -6,20 +6,20 @@ icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Stash.pn
 openUrl: 'https://stash.wiki/features/dns-server'
 homepage: 'https://github.com/your98k/Rule-Hub'
 date: '2026-11-23'
-version: '1.2.0'
+version: '1.2.1'
 
 arguments-version: 1
 arguments:
   egress:
     type: input
     title: 'DNS 出口（必填）'
-    description: '原样填写本配置已有的节点或策略组名称；选真实代理，不选 DIRECT、会回退直连的组或空组。名称中请勿使用英文逗号。'
+    description: '填你代理列表里的节点或策略组名字，查 DNS 就走它出去。最快办法：打开 Stash 首页「代理」，照抄正在用的那个名字。不能填 DIRECT、不能留空、不能填最终会走 DIRECT 的组；名字要和配置里一字不差，不能带英文逗号。不会填看 docs/DNSLeakGuard-新手教程.md。'
     required: true
     min-length: 1
   upstream:
     type: select
     title: '常规 DNS 上游'
-    description: '只选一家，不要多选。带「拦」字的会屏蔽恶意/成人或广告域名，可能让个别站点打不开；「国内」两家返回国内 CDN 地址，海外出口查询时这些地址可能变慢。IPv6 选项要求代理出口支持 IPv6。'
+    description: '16 家选 1 家，只选一家。带「拦」字的会真屏蔽恶意/成人/广告域名，个别 App 可能报错；AdGuard「不过滤」档什么都不拦；「国内」两家给国内 CDN 结果。IPv6 选项要节点支持 IPv6。第一次用保持默认。'
     default: '1.1.1.1'
     options:
       - {value: '1.1.1.1', label: 'Cloudflare · 默认'}
@@ -40,8 +40,8 @@ arguments:
       - {value: '[2a09::]', label: 'DNS.SB · IPv6'}
   bootstrap:
     type: select
-    title: '节点域名的引导 DNS（直连加密）'
-    description: '只用来解析节点域名，直连出站，解析方能看到本机出口和节点域名。国内网络优先选前两项；Cloudflare、Google、DNS.SB 在国内网络常连不通，选了可能连不上节点。普通网站查询不会交给它。'
+    title: '引导 DNS'
+    description: '只用来解析节点域名，直连出站。国内网络保持默认阿里 223.6.6.6；换成 Cloudflare/Google 在国内常连不通，表现为节点解析失败、整条 VPN 起不来。网站查询不会交给它。'
     default: 'https://223.6.6.6/dns-query'
     options:
       - {value: 'https://223.6.6.6/dns-query', label: '阿里云 223.6.6.6 · 国内可达'}
