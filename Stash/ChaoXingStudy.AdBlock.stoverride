@@ -1,0 +1,123 @@
+name: '超星学习通去广告'
+desc: |-
+  针对超星学习通 iOS 7.0.2 的去广告覆写。
+  1. appConfig 会下发 data.ad 开屏广告数组与 adConfig.openThirdLaunch 第三方开屏开关，脚本直接剔除；
+  2. 首页广告推荐接口 getAdsRecommend 返回空字典；
+  3. 友盟 UPush 推送广告消息(/admsg/launch、/admsg/getmsg、/admsg/stats)返回空字典；
+  4. 友盟广告 DSP(dsp.ads.umeng.com) 在 DNS 阶段直接丢弃；
+  5. 可选屏蔽听云 APM、GrowingIO、Sentry 等埋点上报（默认直连，不拦）。
+author: 'YG'
+category: '🪐 去广告'
+date: '2026-11-23 17:20'
+
+arguments-version: 1
+arguments:
+  track_action:
+    type: select
+    title: 埋点与APM上报
+    description: 听云(tingyun/networkbench)、GrowingIO、Sentry 崩溃上报的处理方式
+    default: DIRECT
+    options:
+      - value: DIRECT
+        label: 直连（不拦）
+      - value: REJECT-DROP
+        label: 静默丢弃
+      - value: REJECT
+        label: 拒绝
+  umeng_log_action:
+    type: select
+    title: 友盟统计日志
+    description: 友盟统计/日志域名的处理方式。推送通道 ump x_push_register 同样在 cnlogs.umeng.com 上，若推送异常请改回直连
+    default: DIRECT
+    options:
+      - value: DIRECT
+        label: 直连（不拦）
+      - value: REJECT-DROP
+        label: 静默丢弃
+
+http:
+  mitm:
+    - 'learn.chaoxing.com'
+    - 'home-yd.chaoxing.com'
+    - 'cnlogs.umeng.com'
+    - 'ulogs.umeng.com'
+    - 'msg.umengcloud.com'
+    - 'cnlogs.umengcloud.com'
+  url-rewrite:
+    # 首页轮播/推荐广告
+    - '^https?://home-yd\.chaoxing\.com/apis/data/getAdsRecommend - reject-dict'
+    # 友盟 UPush 推送广告消息：拉取开屏广告、卡片广告与广告统计
+    - '^https?://(?:cnlogs|ulogs|msg)\.umeng(?:cloud)?\.com/admsg/ - reject-dict'
+  script:
+    - name: chaoxing-appconfig-ad-strip
+      match: '^https://learn\.chaoxing\.com/apis/service/appConfig'
+      type: response
+      require-body: true
+      max-size: 262144
+      timeout: 8
+      engine: auto
+
+script-providers:
+  chaoxing-appconfig-ad-strip:
+    payload: |-
+      (function () {
+        var res = (typeof $response !== 'undefined' && $response) || {};
+        var body = res.body;
+        if (typeof body !== 'string' || body.length === 0) { $done({}); return; }
+
+        var json;
+        try { json = JSON.parse(body); } catch (e) { $done({}); return; }
+
+        var data = json && json.data;
+        if (!data || typeof data !== 'object') { $done({}); return; }
+
+        var changed = false;
+        if (Object.prototype.hasOwnProperty.call(data, 'ad')) {
+          delete data.ad;
+          changed = true;
+        }
+        if (data.adConfig && typeof data.adConfig === 'object') {
+          if (data.adConfig.openThirdLaunch !== 0) {
+            data.adConfig.openThirdLaunch = 0;
+            changed = true;
+          }
+        } else {
+          data.adConfig = { openThirdLaunch: 0 };
+          changed = true;
+        }
+
+        if (!changed) { $done({}); return; }
+
+        var headers = {};
+        var srcHeaders = res.headers || {};
+        for (var k in srcHeaders) {
+          if (Object.prototype.hasOwnProperty.call(srcHeaders, k)) {
+            headers[k] = srcHeaders[k];
+          }
+        }
+        var drop = [
+          'content-length', 'content-encoding', 'transfer-encoding',
+          'connection', 'etag', 'digest', 'content-md5'
+        ];
+        var keys = Object.keys(headers);
+        for (var i = 0; i < keys.length; i++) {
+          if (drop.indexOf(keys[i].toLowerCase()) !== -1) {
+            delete headers[keys[i]];
+          }
+        }
+        var out;
+        try { out = JSON.stringify(json); } catch (e2) { $done({}); return; }
+        $done({ body: out, headers: headers });
+      })();
+
+rules:
+  # 友盟广告 DSP：/api/v2/rq 拉广告、/api/v2/evt 上报
+  - 'DOMAIN-SUFFIX,ads.umeng.com,REJECT-DROP,no-track'
+  # 埋点与 APM（默认直连，按参数决定）
+  - 'DOMAIN-SUFFIX,tingyun.com,${args.track_action},no-track'
+  - 'DOMAIN-SUFFIX,networkbench.com,${args.track_action},no-track'
+  - 'DOMAIN,api.growingio.com,${args.track_action},no-track'
+  - 'DOMAIN,sentry.chaoxing.com,${args.track_action},no-track'
+  # 友盟统计日志（默认直连，按参数决定）
+  - 'DOMAIN-SUFFIX,umengcloud.com,${args.umeng_log_action},no-track'
+  - 'DOMAIN,utoken.umeng.com,${args.umeng_log_action},no-track'
