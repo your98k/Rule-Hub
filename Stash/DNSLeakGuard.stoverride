@@ -1,0 +1,59 @@
+name: 'DNS 防泄漏 · 指定代理出口'
+desc: '让 Stash 常规 DNS 经指定代理使用 DoH，拦截进规则引擎的外部 53/853 流量。自定义参数仅支持 Stash 3.7 及以上版本。'
+category: '网络隐私'
+author: 'your98k'
+icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Stash.png'
+openUrl: 'https://stash.wiki/features/dns-server'
+homepage: 'https://github.com/your98k/Rule-Hub'
+date: '2026-11-23'
+version: '1.0.0'
+
+arguments-version: 1
+arguments:
+  egress:
+    type: input
+    title: 'DNS 出口（必填）'
+    description: '原样填写本配置已有的节点或策略组名称；选真实代理，不选 DIRECT、会回退直连的组或空组。名称中请勿使用英文逗号。'
+    required: true
+    min-length: 1
+  upstream:
+    type: select
+    title: '常规 DNS 上游'
+    description: '只选一个 Cloudflare DoH 地址。默认用 IPv4 连接；两个地址都能查询 A 和 AAAA。仅当代理出口支持 IPv6 时选 IPv6。'
+    default: '1.1.1.1'
+    options:
+      - {value: '1.1.1.1', label: 'Cloudflare · IPv4'}
+      - {value: '[2606:4700:4700::1111]', label: 'Cloudflare · IPv6'}
+  bootstrap:
+    type: select
+    title: '节点域名的引导 DNS（直连加密）'
+    description: '域名节点先通过所选 DoH 直连解析，解析方可见设备出口和节点域名。选本地网络可达的一项；普通上游失效时不会把网站查询交给它。'
+    default: 'https://1.0.0.1/dns-query'
+    options:
+      - {value: 'https://1.0.0.1/dns-query', label: 'Cloudflare · IPv4'}
+      - {value: 'https://[2606:4700:4700::1001]/dns-query', label: 'Cloudflare · IPv6'}
+      - {value: 'https://223.5.5.5/dns-query', label: '阿里公共 DNS · IPv4'}
+
+# 严格模式：清除旧的并发上游、备用解析器和分域例外。依赖公司/家庭私有 DNS 时勿启用：内网名称可能被送往公共 DNS。
+# 只替换列出的子键；保留 hosts、Fake-IP 例外和 IPv6 设置。没有 fallback 时，原 fallback-filter 不参与选取。
+dns:
+  follow-rule: true
+  skip-cert-verify: false
+  nameserver: #!replace
+    - 'https://${args.upstream}/dns-query'
+  default-nameserver: #!replace
+    - '${args.bootstrap}'
+  proxy-server-nameserver: #!replace
+    - '${args.bootstrap}'
+  fallback: #!replace
+    []
+  nameserver-policy: #!replace
+    {}
+
+# 规则模式；按默认语义前插。只匹配解析端点，不为检测网站指定特殊出口。
+# IP 子规则不主动解析业务域名；不封普通 HTTPS、HTTP/3 或局域网 mDNS（5353）。
+rules:
+  - 'AND,((DST-PORT,443),(IP-CIDR,1.1.1.1/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR6,2606:4700:4700::1111/128,no-resolve)),${args.egress}'
+  - 'DST-PORT,53,REJECT'
+  - 'DST-PORT,853,REJECT'
