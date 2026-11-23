@@ -1,10 +1,11 @@
+# 上游作者：VirgilClyne (https://github.com/VirgilClyne)；Stash 原生参数适配：your98k
 # Adapted from Biliverse upstream release; no CA or base policy groups replaced.
 name: '📺 BiliBili: 🔀 Redirect · 原生参数版'
 desc: |-
   自定义港澳台、国际版与大陆视频 CDN 主机名。
   自定义参数仅支持 Stash 3.7 及以上版本。
 openUrl: https://biliverse.github.io/guide/redirect
-author: VirgilClyne[https://github.com/VirgilClyne]
+author: 'your98k'
 homepage: https://biliverse.github.io/guide/redirect
 icon: https://github.com/Biliverse/Redirect/raw/main/src/assets/icon_rounded.png
 category: 🪐 Biliverse
