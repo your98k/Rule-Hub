@@ -8,8 +8,11 @@
 4. mock 必须含 match 与 text|base64
 5. script 的 name 必须在 script-providers 中定义
 6. 每条 rewrite 命中的域名必须在 http.mitm 内（否则规则静默不生效）
+7. IP 类规则（IP-CIDR / IP-CIDR6 / GEOIP / IP-ASN）必须带 no-resolve，
+   含 AND / OR / NOT 子规则；缺了会让域名目标触发本地解析、Fake-IP 失效
 
 用法：python3 scripts/check-overrides.py [目录，默认 Stash]
+      python3 scripts/check-overrides.py --selftest   # 判据自检（含两条坏样本）
 """
 import sys, os, re, glob, json, shutil, subprocess
 import yaml
@@ -23,6 +26,48 @@ BODY_ACT = {'request-replace-regex','response-replace-regex','request-jq','respo
             'request-json-del','response-json-del'}
 HDR_ACT = {'request-add','request-del','request-replace','request-replace-regex',
            'response-add','response-del','response-replace','response-replace-regex'}
+
+
+IP_RULE_SEG = re.compile(r'(?:^|\()((?:IP-CIDR6?|GEOIP|IP-ASN),[^()]+)', re.I)
+
+
+def ip_rules_without_no_resolve(rule):
+    """返回一条规则里缺 no-resolve 的 IP 类子规则（顶层与 AND/OR/NOT 嵌套都算）。"""
+    out = []
+    for m in IP_RULE_SEG.finditer(str(rule)):
+        seg = m.group(1).strip().rstrip(',').strip()
+        if not seg:
+            continue
+        toks = [t.strip() for t in seg.split(',')]
+        if toks[0].upper() in ('IP-CIDR', 'IP-CIDR6', 'GEOIP', 'IP-ASN') and 'no-resolve' not in toks:
+            out.append(seg)
+    return out
+
+
+def _selftest():
+    """判据自检：两条坏样本必须被抓住，两条正样本必须放行（逐个隔离运行，避免互相干扰）。"""
+    import tempfile, subprocess
+    cases = [
+        ("bad-flat.stoverride", "rules:\n  - 'IP-CIDR,203.0.113.9/32,REJECT'\n", True),
+        ("bad-and.stoverride", "rules:\n  - 'AND,((DST-PORT,443),(IP-CIDR,203.0.113.9/32)),Proxy'\n", True),
+        ("good-flat.stoverride", "rules:\n  - 'IP-CIDR,203.0.113.9/32,REJECT,no-resolve'\n", False),
+        ("good-and.stoverride", "rules:\n  - 'AND,((DST-PORT,443),(IP-CIDR,203.0.113.9/32,no-resolve)),Proxy'\n", False),
+    ]
+    head = "name: '自检样本'\ndesc: 'IP 规则选项自检'\nauthor: 'your98k'\n"
+    bad = 0
+    for fn, body, should_flag in cases:
+        tmp = tempfile.mkdtemp(prefix='no-resolve-selftest-')
+        open(os.path.join(tmp, fn), 'w', encoding='utf-8').write(head + body)
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), tmp],
+                           capture_output=True, text=True)
+        flagged = any(fn in ln and 'no-resolve' in ln and ('[rules]' in ln or '[pre-matching]' in ln)
+                      for ln in (r.stdout + r.stderr).splitlines())
+        ok = flagged == should_flag
+        print(f"  {'PASS' if ok else 'FAIL'} {fn}: 期望{'报错' if should_flag else '放行'}，实际{'报错' if flagged else '放行'}")
+        bad += 0 if ok else 1
+        shutil.rmtree(tmp, ignore_errors=True)
+    print('判据自检：' + ('全部通过' if bad == 0 else f'{bad} 条不符'))
+    return 0 if bad == 0 else 1
 
 
 def host_candidates(pat):
@@ -51,6 +96,8 @@ def host_candidates(pat):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == '--selftest':
+        return _selftest()
     root = sys.argv[1] if len(sys.argv) > 1 else 'Stash'
     files = sorted(glob.glob(os.path.join(root, '*.stoverride')))
     issues = []
@@ -193,6 +240,12 @@ def main():
         for r in d.get('rules') or []:
             if len(str(r).split(',')) < 3:
                 issues.append((f, 'rules', f'字段不足: {str(r)[:50]}'))
+
+        # 仓库约定：IP 类规则必须带 no-resolve，否则域名目标会触发本地解析、Fake-IP 失效
+        for key in ('rules', 'pre-matching'):
+            for r in d.get(key) or []:
+                for seg in ip_rules_without_no_resolve(r):
+                    issues.append((f, key, f'IP 类规则缺 no-resolve: {seg[:60]}'))
 
     print(f'检查 {len(files)} 个覆写，问题 {len(issues)} 条' + ('' if HAVE_JQ else '（未安装 jq，跳过 jq 语法校验）'))
     for f, k, msg in issues:
