@@ -1,0 +1,123 @@
+name: '志愿汇去广告'
+desc: '拦截志愿汇内置的广告聚合 SDK 与统计埋点，纯域名层不开 MitM。自定义参数仅支持 Stash 3.7 及以上版本。'
+category: '去广告'
+author: 'your98k'
+icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Volunteer.png'
+openUrl: 'https://apps.apple.com/cn/app/id959468399'
+homepage: 'https://github.com/your98k/Rule-Hub'
+date: '2026-11-25'
+version: '1.0.0'
+
+# ── 来源 ──
+# 志愿汇 iOS 5.9.5（com.kt.HzVoluntee）静态度量：主二进制 66.6 MB + 5 个独立广告 SDK framework。
+# 包内广告 SDK：AnyThink/TopOn（聚合器）、GDT 广点通、KSAd 快手、QuMeng 趣盟、
+# Smartdigimkt、AdGain/YFAds、BeiZi、Tianmu、AdScope/Oct（章鱼）、JADYun 京东、穿山甲 Gromore。
+#
+# ── 为什么不开 MitM ──
+# 二进制含 Wultra SSLPinning（X-Cert-Pinning-Challenge / x-cert-pinning-signature /
+# CertStoreConfiguration / certStore validate），且自有 API 承担登录、打卡、志愿时长、
+# 组织绑定这些核心功能。对自有域名开 MitM 会让这些功能直接不可用。
+# 所以本覆写只做域名层拦截：不开 MitM、不写 url-rewrite / body-rewrite、无脚本。
+#
+# ── 为什么推送域名不在拦截清单里 ──
+# 友盟推送（utoken.umeng.com）、个推/个验（getui.net、gepush.com）是推送通道，
+# 拦掉会收不到活动通知与审核结果。只拦它们的统计上报端点，通道本身放行。
+
+arguments-version: 1
+arguments:
+  block_mode:
+    type: select
+    title: '广告拦截方式'
+    description: 'pre-matching 在 DNS 阶段直接回空，最省电、不进 HTTP 引擎、不占连接记录；REJECT 走常规分流，广告 SDK 会拿到一次连接失败再放弃，兼容性更好。默认 pre-matching；若某版本启动变慢，切 REJECT 试试。'
+    default: 'REJECT,pre-matching'
+    options:
+      - value: 'REJECT,pre-matching'
+        label: 'pre-matching（默认，最省资源）'
+      - value: 'REJECT'
+        label: 'REJECT（常规分流）'
+      - value: 'REJECT-DROP'
+        label: 'REJECT-DROP（静默丢弃）'
+  stats_mode:
+    type: select
+    title: '统计与埋点怎么处理'
+    description: '这里只含崩溃与行为上报（友盟日志、个推日志、章鱼日志），不含推送通道，拦掉不影响你收通知。默认拦，更省电省流量；若你在做运营、需要后台看到数据，选「放行」。'
+    default: 'REJECT,pre-matching'
+    options:
+      - value: 'REJECT,pre-matching'
+        label: '拦掉（默认）'
+      - value: 'REJECT'
+        label: '拦掉（常规分流）'
+      - value: 'DIRECT'
+        label: '放行统计上报'
+
+# 规则按默认语义前插：本覆写排在用户自己的分流规则之前，先命中先生效。
+rules:
+  # ══ 1. AnyThink / TopOn 聚合器（AnyThinkSDK 3.7 MB）══
+  - 'DOMAIN-SUFFIX,anythinktech.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,bridgeoos.com,${args.block_mode}'
+
+  # ══ 2. 广点通 GDT（GDTMobSDK 12.2 MB）══
+  - 'DOMAIN-SUFFIX,tdid.m.qq.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,sparta.html5.qq.com,${args.block_mode}'
+
+  # ══ 3. 快手联盟 KSAd（KSAdSDK 16.0 MB）══
+  - 'DOMAIN-SUFFIX,kuaishouzt.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,kwaizt.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,ksapisrv.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,ulog-sdk.ksapisrv.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,gifshow.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,yximgs.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,kskwai.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,gskwai.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,kuaishou.top,${args.block_mode}'
+
+  # ══ 4. 趣盟 QuMeng（QuMengAdSDK 4.2 MB）══
+  - 'DOMAIN-SUFFIX,ibuka.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,aiclk.com,${args.block_mode}'
+
+  # ══ 5. Smartdigimkt（SmartdigimktSDK 5.5 MB）══
+  - 'DOMAIN-SUFFIX,statisticslinks.com,${args.block_mode}'
+
+  # ══ 6. AdGain / YFAds 聚合 ══
+  - 'DOMAIN-SUFFIX,yfanads.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,yfanads.cn,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,adgain.cn,${args.block_mode}'
+
+  # ══ 7. 其它在包内出现的广告域 ══
+  - 'DOMAIN-SUFFIX,1rtb.net,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,1rtb.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,tianmu.mobi,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,beizi.biz,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,adn-plus.com.cn,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,adintl.cn,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,feedsads.cn,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,shunchangzhixing.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,lovefree.cc,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,hubcloud.com.cn,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,bwton.cn,${args.block_mode}'
+
+  # ══ 8. 京东系广告（JADYun）══
+  - 'DOMAIN-SUFFIX,xlog.jd.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,dsp-x.jd.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,janapi.jd.com,${args.block_mode}'
+
+  # ══ 9. 穿山甲 / Gromore 埋点（BUAdSDK，仅在 App 内做广告，不影响抖音 App）══
+  - 'DOMAIN-SUFFIX,mon.toutiao.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,mon.toutiaocloud.com,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,mon.toutiaocloud.net,${args.block_mode}'
+  - 'DOMAIN-SUFFIX,monsetting.toutiao.com,${args.block_mode}'
+
+  # ══ 10. 统计与埋点（不含推送通道，见文件头）══
+  - 'DOMAIN-SUFFIX,ulogs.umeng.com,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,ulogs.umengcloud.com,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,cnlogs.umeng.com,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,cnlogs.umengcloud.com,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,errnewlog.umeng.com,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,errnewlogos.umeng.com,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,preerrlog.umeng.com,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,preerrlogos.umeng.com,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,aspect-upush.umeng.com,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,umsns.com,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,sdklog.zhangyuyidong.cn,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,sdklog6.zhangyuyidong.cn,${args.stats_mode}'
+  - 'DOMAIN-SUFFIX,applk.cn,${args.stats_mode}'
