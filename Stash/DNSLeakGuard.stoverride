@@ -5,15 +5,15 @@ author: 'your98k'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Stash.png'
 openUrl: 'https://stash.wiki/features/dns-server'
 homepage: 'https://github.com/your98k/Rule-Hub'
-date: '2026-11-23'
-version: '1.2.1'
+date: '2026-11-24'
+version: '1.3.0'
 
 arguments-version: 1
 arguments:
   egress:
     type: input
-    title: 'DNS 出口（必填）'
-    description: '填你代理列表里的节点或策略组名字，查 DNS 就走它出去。最快办法：打开 Stash 首页「代理」，照抄正在用的那个名字。不能填 DIRECT、不能留空、不能填最终会走 DIRECT 的组；名字要和配置里一字不差，不能带英文逗号。不会填看 docs/DNSLeakGuard-新手教程.md。'
+    title: 'DNS 出口（必填 · 填首页「代理」里的节点名）'
+    description: '填「查 DNS 走哪个节点」。取法：Stash 首页 →「代理」→ 照抄带延迟数字、正在使用的那一行（长按可拷贝）。不要填 DIRECT/REJECT/空值/不存在的名字，不能带英文逗号。'
     required: true
     min-length: 1
   upstream:
