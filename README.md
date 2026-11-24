@@ -47,6 +47,7 @@
 | 墨鱼去开屏 2.0 | iOS/tvOS 2.8+ | 移植 ddgksf2013 的 StartUpAds.conf；5 条分流 + 407 条 URL 重写 + 34 条响应体改写，覆盖 447 个 MitM 域名；纯声明式无远程脚本，排除银行、TestFlight 与超范围项 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/StartUpAds.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/StartUpAds.stoverride) |
 | 浮现 Floaty 解锁 Pro | Stash 3.7+ | RevenueCat 内购解锁；请求侧删条件缓存头避免 304，响应侧在真实 customer info 上补写 `floaty_pro` / `浮现_pro` 权益并清 `x-signature`；买断按官方结构写（`expires_date` 为 `null`、只写 `non_subscriptions`，且必须带 `transaction_id` / `store_transaction_id`，缺这两项记录会被 SDK 静默丢弃）；3 项原生参数 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Floaty.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Floaty.stoverride) |
 | DNS 防泄漏 | Stash 3.7+ | 常规 DNS 只走一家 DoH 并经指定代理出站：16 个公共上游（Cloudflare/Google/AdGuard 三档/DNS.SB 两台/阿里/DNSPod，含 IPv6 与过滤型）+ 7 个直连引导，进规则引擎的 53/853 直接拦截；每个上游选项都有对应 IP 路由规则，引导地址不进代理。需填「DNS 出口」，无需 MitM；[新手教程](docs/DNSLeakGuard-新手教程.md) · [设置与验证](docs/DNSLeakGuard.md) | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DNSLeakGuard.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/DNSLeakGuard.stoverride) |
+| 志愿汇去广告 | Stash 3.7+ | 静态度量 iOS 5.9.5，拦 11 家广告 SDK（AnyThink/TopOn、GDT、快手、趣盟、Smartdigimkt、AdGain/YFAds、BeiZi、Tianmu、AdScope、JADYun、穿山甲）共 50 条域名规则；**纯域名层不开 MitM**——包内含 Wultra SSLPinning，碰自有 API 会让登录打卡失效；推送通道单列放行。2 项原生参数 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Volunteer.AdBlock.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Volunteer.AdBlock.stoverride) |
 
 ## 使用要点
 
@@ -72,6 +73,7 @@
 - **多邻国**:需信任 MitM CA;改完参数点「保存并应用」,首次生效要彻底退出 App 再打开。会员是写在用户资料响应里的 `gold_subscription` 记录,到期时间每次请求往后推一年,不会因为旧记录过期掉会员。**「直接通关」会跳过 `SIDE_QUEST_RAMP_UP_PRACTICE` 与 `MATCH_PRACTICE`**——这两类练习清空挑战池会让 App 卡在加载。经验加倍只维持一小时,过期重进练习即刷新。不要与 Loon 版插件同时启用。
 - **浮现 Floaty**：需信任 MitM CA；改完参数要彻底退出 App 再打开（RevenueCat 会缓存 customerInfo，不冷启不会重新拉）。「订阅形态」决定注入哪种记录：年度/月度写 `subscriptions`，永久买断写 `non_subscriptions` 且 `expires_date` 为 `null`——买断若写进 `subscriptions` 或给了未来到期时间，客户端会当成订阅，永久判定永远不成立。买断形态下 Customer Center 的购买卡依赖那条记录的 `transaction_id` / `store_transaction_id`：缺任一字段整条会被静默丢弃，表现为会员功能正常但页面显示「未找到订阅」。
 - **DNS 防泄漏**：必须先在参数里填「DNS 出口」（配置里真实存在的节点或策略组），不填不生效；不知道怎么填就抄 Stash 首页「代理」里正在用的那个名字，[新手教程](docs/DNSLeakGuard-新手教程.md) 有一分钟清单。引导 DNS 默认阿里 `223.6.6.6`——它是直连出站、国内可达；换成 Cloudflare/Google 的引导在国内网络常连不通，表现为节点域名解析失败、整条 VPN 起不来。上游选带「拦」字的（Cloudflare 1.1.1.2 / 1.1.1.3、AdGuard 去广告档与拦成人档）会真的屏蔽域名，个别 App 可能因此报错；AdGuard 的「不过滤」档不做任何过滤。IPv6 上游要求节点支持 IPv6。依赖公司/校园/家庭私有 DNS 的场景不要装——分域 DNS 会被清空。
+- **志愿汇**：纯域名拦截，无需 MitM，也不改任何接口响应。**不要**给它开 MitM——该 App 带 Wultra SSL Pinning，解密自有域名会让登录、打卡、志愿时长全部失效。推送通道（友盟 utoken、个推/个验）已单列放行，拦掉会收不到活动与审核通知；「统计与埋点」只覆盖日志上报端点。若某版本启动变慢，把「广告拦截方式」从 pre-matching 切成 REJECT。
 
 ## 鸣谢
 
