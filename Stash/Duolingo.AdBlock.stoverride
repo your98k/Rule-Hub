@@ -1,0 +1,24 @@
+name: '多邻国去广告'
+desc: '仅在域名层拦截广告与埋点,不开 MitM、不解密、不改任何响应,因此不影响登录。'
+category: '去广告'
+icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png'
+openUrl: 'https://apps.apple.com/app/id570060128'
+date: '2026-11-25'
+version: '1.0.0'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+
+rules:
+  # 多邻国自有广告域
+  - 'DOMAIN-SUFFIX,ads.duolingo.com,REJECT,pre-matching'
+  # 广告聚合与投放配置
+  - 'DOMAIN-SUFFIX,app-ads-services.com,REJECT,pre-matching'
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT,pre-matching'
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT,pre-matching'
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT,pre-matching'
+  - 'DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT,pre-matching'
+  # 归因与埋点(第三方统计,与登录无关)
+  - 'DOMAIN-SUFFIX,analytics.adjust.com,REJECT,pre-matching'
+  - 'DOMAIN-SUFFIX,analytics.adjust.io,REJECT,pre-matching'
+  - 'DOMAIN-SUFFIX,ctobsnssdk.com,REJECT,pre-matching'
+  - 'DOMAIN-SUFFIX,bytescm.com,REJECT,pre-matching'
