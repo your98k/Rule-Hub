@@ -5,8 +5,8 @@ desc: |-
 category: '会员解锁'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png'
 openUrl: 'https://apps.apple.com/app/id570060128'
-date: '2026-11-19'
-version: '2.0.0'
+date: '2026-11-25'
+version: '2.7.0-test'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 
@@ -57,8 +57,8 @@ arguments:
 
 http:
   mitm:
-    - '*.duolingo.com'
-    - '*.duolingo.cn'
+    - 'ios-api-*.duolingo.com'
+    - 'ios-api-*.duolingo.cn'
   script:
     - name: duolingo-max
       match: '^https?://(?:ios-api-[a-z0-9-]+|api[0-9]+)\.duolingo\.c(?:n|om)/2023-05-23/(?:batch|users/[^/?#]+)(?:[?#]|$)'
