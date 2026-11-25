@@ -1,0 +1,127 @@
+name: '多邻国解锁会员 Max(文档原生版)'
+desc: |-
+  依 LINUX DO 1449099 文档重写:只改 batch 响应,注入 gold_subscription 解锁 Max。
+category: '会员解锁'
+icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png'
+openUrl: 'https://apps.apple.com/app/id570060128'
+date: '2026-11-25'
+version: '8.0.0-test'
+author: 'your98k'
+homepage: 'https://linux.do/t/topic/1449099'
+
+http:
+  mitm:
+    - 'ios-api-*.duolingo.com'
+    - 'ios-api-*.duolingo.cn'
+    - 'api*.duolingo.com'
+    - 'api*.duolingo.cn'
+  script:
+    - name: duolingo-max-doc
+      match: '^https?://(?:ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(?:n|om)/(?:2023-05-23/batch|api/1/sync/batch)(?:[?#]|$)'
+      type: response
+      require-body: true
+      max-size: 31457280
+      timeout: 120
+      engine: auto
+
+script-providers:
+  duolingo-max-doc:
+    payload: |-
+      /**
+       * Duolingo Max 解锁 · 文档原生版(署名 your98k)
+       * 来源:LINUX DO 1449099 主楼(Loon/QuanX/ShadowRK 段)与 64 楼(Gardenia)小火箭段
+       *
+       * 与上游的差别只有一处,而且是 Stash 官方要求:
+       *   改完 body 必须自己删 Content-Length / Content-Encoding / Transfer-Encoding / ETag,
+       *   Loon 与 Shadowrocket 会自动重算,Stash 不会。
+       *
+       * 其余逻辑照文档:
+       *   - responses[0].headers 带 etag 时放弃改写(主楼判断)
+       *   - responses 长度 > 0 即处理(64 楼判断,比主楼的 >= 2 宽松)
+       *   - 只注入 gold_subscription、subscriberLevel、5 个 tracking 标记
+       *   - 其它子响应逐字保留
+       */
+      (function () {
+        var DROP = {
+          'content-length': 1, 'content-encoding': 1, 'transfer-encoding': 1,
+          'etag': 1, 'digest': 1, 'content-md5': 1, 'x-signature': 1
+        };
+
+        function finish(b) {
+          var out = {}, src = $response.headers || {};
+          for (var k in src) {
+            if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+            if (DROP[String(k).toLowerCase()]) continue;
+            out[k] = src[k];
+          }
+          $done({ body: b, headers: out });
+        }
+
+        try {
+          var body = $response.body;
+          if (!body || typeof body !== 'string') { $done({}); return; }
+
+          var obj = JSON.parse(body);
+          var now = Math.floor(Date.now() / 1000);
+
+          function applyGold(u) {
+            if (!u || typeof u !== 'object') return false;
+            if (!u.shopItems) u.shopItems = [];
+            var has = false;
+            for (var i = 0; i < u.shopItems.length; i++) {
+              if (u.shopItems[i] && u.shopItems[i].id === 'gold_subscription') { has = true; break; }
+            }
+            if (!has) {
+              u.shopItems.push({
+                id: 'gold_subscription',
+                purchaseDate: now - 172800,
+                purchasePrice: 0,
+                subscriptionInfo: {
+                  expectedExpiration: now + 31536000,
+                  productId: 'com.duolingo.DuolingoMobile.subscription.Gold.TwelveMonth.24Q2Max.168',
+                  renewer: 'APPLE',
+                  renewing: true,
+                  tier: 'twelve_month',
+                  type: 'gold'
+                }
+              });
+            }
+            u.subscriberLevel = 'GOLD';
+            if (!u.trackingProperties) u.trackingProperties = {};
+            ['has_item_immersive_subscription',
+             'has_item_premium_subscription',
+             'has_item_live_subscription',
+             'has_item_gold_subscription',
+             'has_item_max_subscription'].forEach(function (p) {
+              u.trackingProperties[p] = true;
+            });
+            return true;
+          }
+
+          if (obj.responses && obj.responses.length > 0) {
+            var r0 = obj.responses[0];
+            if (r0.headers && Object.prototype.hasOwnProperty.call(r0.headers, 'etag')) { $done({}); return; }
+
+            var b0 = r0.body;
+            if (typeof b0 === 'string') {
+              var ud = JSON.parse(b0);
+              if (!applyGold(ud)) { $done({}); return; }
+              r0.body = JSON.stringify(ud);
+            } else {
+              if (!applyGold(b0)) { $done({}); return; }
+              r0.body = b0;
+            }
+            finish(JSON.stringify(obj));
+          } else if (obj && typeof obj === 'object' &&
+                     (obj.shopItems !== undefined || obj.subscriberLevel !== undefined ||
+                      (obj.id && obj.trackingProperties))) {
+            applyGold(obj);
+            finish(JSON.stringify(obj));
+          } else {
+            $done({});
+          }
+        } catch (e) {
+          console.log('[duolingo] ' + e);
+          $done({});
+        }
+      })();
