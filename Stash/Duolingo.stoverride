@@ -4,7 +4,7 @@ category: '会员解锁'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png'
 openUrl: 'https://apps.apple.com/app/id570060128'
 date: '2026-11-25'
-version: '2.3.0-test'
+version: '2.4.0-test'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 
@@ -202,6 +202,23 @@ script-providers:
 
         var changed = false;
 
+        // 「单字段查询」判定:URL 带 fields= 时,App 只要指定的少数字段,
+        // 必须保持响应形状。往 {"subscriberLevel":"FREE"} 里塞整块 shopItems
+        // 会破坏响应契约,App 与服务端数据对不上即判会话异常。
+        // 这类响应只就地改 subscriberLevel 的值,不新增任何键。
+        var reqUrl = ($request && typeof $request.url === 'string') ? $request.url : '';
+        var narrowed = /[?&]fields=/.test(reqUrl);
+
+        function applyNarrowed(u) {
+          if (!u || typeof u !== 'object') return false;
+          if (Object.prototype.toString.call(u) === '[object Array]') return false;
+          // 只认明确下发了 subscriberLevel 的响应,别的单字段查询一律不碰
+          if (u.subscriberLevel === undefined) return false;
+          if (u.subscriberLevel === 'GOLD') return false;
+          u.subscriberLevel = 'GOLD';
+          return true;
+        }
+
         // 判据:这是不是一个"用户资料"对象。只有通过才允许注入会员字段。
         // 绝不能假定 responses[0] 就是用户资料 —— 会话/登录/错误响应也在同一个 batch 里,
         // 一旦往那类响应塞 subscriberLevel/shopItems,App 校验会话失败会报「登录期限已过」。
@@ -238,8 +255,12 @@ script-providers:
             }
             var ui;
             try { ui = JSON.parse(r.body); } catch (e) { continue; }
-            if (!isUserProfile(ui)) { log('skip responses[' + ri + '] not-user-profile'); continue; }
-            applyAll(ui);
+            if (narrowed) {
+              if (!applyNarrowed(ui)) { log('skip responses[' + ri + '] narrowed-no-change'); continue; }
+            } else {
+              if (!isUserProfile(ui)) { log('skip responses[' + ri + '] not-user-profile'); continue; }
+              applyAll(ui);
+            }
             var newBody = JSON.stringify(ui);
             if (newBody === r.body) { log('no-change responses[' + ri + ']'); continue; }
             r.body = newBody;
@@ -270,9 +291,14 @@ script-providers:
                     (root.id && root.trackingProperties))) {
           // 比上游多认一个 currentCourse:只下发课程结构的响应里没有 shopItems,
           // 上游会直接放行,导致「解锁所有关卡」在那类响应上永远不生效。
-          if (!isUserProfile(root)) { log('skip root not-user-profile'); $done({}); return; }
-          applyAll(root);
-          changed = true;
+          if (narrowed) {
+            if (!applyNarrowed(root)) { log('skip root narrowed-no-change'); $done({}); return; }
+            changed = true;
+          } else {
+            if (!isUserProfile(root)) { log('skip root not-user-profile'); $done({}); return; }
+            applyAll(root);
+            changed = true;
+          }
         } else {
           $done({});
           return;
