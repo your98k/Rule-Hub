@@ -1,10 +1,12 @@
 name: '多邻国解锁会员'
-desc: '解锁 Duolingo Max:无限体力、去广告、视频通话,可调经验、挑战时长、解锁关卡。自定义参数仅支持 Stash 3.7 及以上版本。'
+desc: |-
+  Duolingo iOS 解锁 Max:无限体力、去广告、视频通话,附带经验加倍、限时挑战时长与直接通关开关。
+  自定义参数仅支持 Stash 3.7 及以上版本。
 category: '会员解锁'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png'
 openUrl: 'https://apps.apple.com/app/id570060128'
-date: '2026-11-25'
-version: '2.6.0-test'
+date: '2026-11-19'
+version: '2.0.0'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 
@@ -18,7 +20,6 @@ arguments:
   multiplier:
     type: select
     title: 经验倍数
-    description: 仅在「经验加倍」开启时生效;同时提高练习结算的经验值。
     default: '2'
     options:
       - value: '2'
@@ -56,37 +57,31 @@ arguments:
 
 http:
   mitm:
-    - 'ios-api-*.duolingo.com'
-    - 'ios-api-*.duolingo.cn'
-    - 'api*.duolingo.com'
-    - 'api*.duolingo.cn'
-    - 'api.duolingo.com'
-    - 'api.duolingo.cn'
-    - 'stories.duolingo.com'
-    - 'stories.duolingo.cn'
+    - '*.duolingo.com'
+    - '*.duolingo.cn'
   script:
     - name: duolingo-max
-      match: '^https?://(?:ios-api-[a-z0-9-]+|api[0-9]*)\.duolingo\.c(?:n|om)/2023-05-23/(?:batch|users/[^/?#]+)(?:[?#]|$)'
+      match: '^https?://(?:ios-api-[a-z0-9-]+|api[0-9]+)\.duolingo\.c(?:n|om)/2023-05-23/(?:batch|users/[^/?#]+)(?:[?#]|$)'
       type: response
       require-body: true
-      max-size: 31457280
-      timeout: 30
+      max-size: 8388608
+      timeout: 20
       engine: auto
       argument: '{"xp_boost":${args.xp_boost|json},"multiplier":${args.multiplier|json},"unlock_all":${args.unlock_all|json},"debug":${args.debug|json}}'
     - name: duolingo-timer
-      match: '^https?://(?:ios-api-[a-z0-9-]+|api[0-9]*)\.duolingo\.c(?:n|om)/.*/live-ops-challenges'
+      match: '^https?://(?:ios-api-[a-z0-9-]+|api[0-9]+)\.duolingo\.c(?:n|om)/.*/live-ops-challenges'
       type: response
       require-body: true
-      max-size: 31457280
-      timeout: 30
+      max-size: 2097152
+      timeout: 20
       engine: auto
       argument: '{"timer_switch":${args.timer_switch|json},"timer_mins":${args.timer_mins|json},"debug":${args.debug|json}}'
     - name: duolingo-clear
-      match: '^https?://(?:ios-api-[a-z0-9-]+|api[0-9]*|stories)\.duolingo\.c(?:n|om)/(?:.*/sessions|api2/stories)'
+      match: '^https?://(?:ios-api-[a-z0-9-]+|api[0-9]+|stories)\.duolingo\.c(?:n|om)/(?:.*/sessions|api2/stories)'
       type: response
       require-body: true
-      max-size: 31457280
-      timeout: 30
+      max-size: 4194304
+      timeout: 20
       engine: auto
       argument: '{"instant_clear":${args.instant_clear|json},"debug":${args.debug|json}}'
 
@@ -102,9 +97,7 @@ script-providers:
        *   2. 已存在 gold_subscription 时也刷新到期时间,避免旧记录过期后会员栏失效;
        *   3. /batch 响应里 responses[0] 带 etag 时上游直接放弃 —— 保留该判断,但改成
        *      「有 etag 且 body 缺失」才放弃,body 存在时照常改写;
-       *   4. 改 body 后清理旧实体头(Content-Length / Content-Encoding / ETag);
-       *   5. 改子响应 body 后必须剥掉它自带的 Content-Length/ETag 等头,
-       *      会话/登录/错误形态一律放行。往会话响应注入会员字段会让 App 报「登录期限已过」。
+       *   4. 改 body 后清理旧实体头(Content-Length / Content-Encoding / ETag)。
        */
       (function () {
         var cfg = { xp_boost: false, multiplier: 2, unlock_all: false };
@@ -202,102 +195,26 @@ script-providers:
 
         var changed = false;
 
-        // 「单字段查询」判定:URL 带 fields= 时,App 只要指定的少数字段,
-        // 必须保持响应形状。往 {"subscriberLevel":"FREE"} 里塞整块 shopItems
-        // 会破坏响应契约,App 与服务端数据对不上即判会话异常。
-        // 隔离版:?fields= 这类「核对型」查询一律完全不碰。
-        // App 用 /users/{id}?fields=subscriberLevel 核对订阅权威值,
-        // 我答成 GOLD 会与服务端真实值矛盾,疑为掉登录主因。先整体跳过做单变量隔离。
-        var reqUrl = ($request && typeof $request.url === 'string') ? $request.url : '';
-        var narrowed = /[?&]fields=/.test(reqUrl);
-
-        function applyNarrowed(u) {
-          if (!u || typeof u !== 'object') return false;
-          if (Object.prototype.toString.call(u) === '[object Array]') return false;
-          // 只认明确下发了 subscriberLevel 的响应,别的单字段查询一律不碰
-          if (u.subscriberLevel === undefined) return false;
-          if (u.subscriberLevel === 'GOLD') return false;
-          u.subscriberLevel = 'GOLD';
-          return true;
-        }
-
-        // 判据:这是不是一个"用户资料"对象。只有通过才允许注入会员字段。
-        // 绝不能假定 responses[0] 就是用户资料 —— 会话/登录/错误响应也在同一个 batch 里,
-        // 一旦往那类响应塞 subscriberLevel/shopItems,App 校验会话失败会报「登录期限已过」。
-        function isUserProfile(u) {
-          if (!u || typeof u !== 'object') return false;
-          if (Object.prototype.toString.call(u) === '[object Array]') return false;
-          // 黑名单:会话与错误形态,一见就放行
-          var BAN = ['access_token', 'refresh_token', 'id_token', 'token', 'session',
-                     'error', 'errorCode', 'error_name', 'errors', 'statusCode'];
-          for (var b = 0; b < BAN.length; b++) {
-            if (Object.prototype.hasOwnProperty.call(u, BAN[b])) return false;
+        // /batch:多条子响应打包,会员资料固定在 responses[0]
+        if (Object.prototype.toString.call(root.responses) === '[object Array]' && root.responses.length >= 2) {
+          var r0 = root.responses[0];
+          if (!r0 || typeof r0 !== 'object' || typeof r0.body !== 'string' || !r0.body) {
+            $done({});
+            return;
           }
-          // 白名单:必须命中至少一项用户资料特征
-          // 结构标记:必须带"成块的资料结构",光有 subscriberLevel 不算。
-          // /users/{id}?fields=subscriberLevel 只回 {"subscriberLevel":"FREE"},
-          // 那不是用户资料,往里面塞 shopItems 会破坏响应形状。
-          var structural = 0;
-          if (Object.prototype.toString.call(u.shopItems) === '[object Array]') structural++;
-          if (u.trackingProperties && typeof u.trackingProperties === 'object') structural++;
-          if (u.currentCourse && typeof u.currentCourse === 'object') structural++;
-          if (u.id !== undefined && u.hasPlus !== undefined) structural++;
-          if (u.username !== undefined || u.email !== undefined) structural++;
-          if (structural < 1) return false;
-          return true;
-        }
-
-        // /batch:与上游保持一致 —— 只处理 responses[0]。
-        // 教训:v2.2.0 起改成扫描全部子响应后开始掉登录。batch 里除 responses[0]
-        // 之外还有若干条,往那些条目里注入会员字段会让 App 内部状态自相矛盾,
-        // 表现为登录过的会话被踢。这里收回成只动第一条。
-        if (Object.prototype.toString.call(root.responses) === '[object Array]' && root.responses.length >= 1) {
-          var touchedAny = false;
-          for (var ri = 0; ri < 1; ri++) {
-            var r = root.responses[ri];
-            if (!r || typeof r !== 'object' || typeof r.body !== 'string' || !r.body) continue;
-            // 非 2xx 子响应(401/403 会话失效等)一律不碰,改了只会加剧问题
-            if (r.status !== undefined) {
-              var sc = parseInt(r.status, 10);
-              if (!isNaN(sc) && (sc < 200 || sc >= 300)) { log('skip responses[' + ri + '] status=' + sc); continue; }
-            }
-            var ui;
-            try { ui = JSON.parse(r.body); } catch (e) { continue; }
-            if (narrowed) { log('skip responses[' + ri + '] narrowed-query'); continue; }
-            if (!isUserProfile(ui)) { log('skip responses[' + ri + '] not-user-profile'); continue; }
-            applyAll(ui);
-            var newBody = JSON.stringify(ui);
-            if (newBody === r.body) { log('no-change responses[' + ri + ']'); continue; }
-            r.body = newBody;
-            // 子响应自带 headers。改了 body 就必须剥掉长度/校验类头,
-            // 否则 Content-Length 与 etag 仍指向旧 body,App 判定 batch 被篡改,
-            // 表现为「登录期限已过」。上游是遇到 etag 直接放弃整条,这里改为精确剥头。
-            if (r.headers && typeof r.headers === 'object') {
-              var h2 = {};
-              for (var hk in r.headers) {
-                if (!Object.prototype.hasOwnProperty.call(r.headers, hk)) continue;
-                var low = String(hk).toLowerCase();
-                if (low === 'content-length' || low === 'content-encoding' || low === 'etag' ||
-                    low === 'digest' || low === 'content-md5' || low === 'transfer-encoding' ||
-                    low === 'x-signature' || low.indexOf('x-rc-') === 0 || low.indexOf('signature') >= 0) continue;
-                h2[hk] = r.headers[hk];
-              }
-              r.headers = h2;
-            }
-            root.responses[ri] = r;
-            changed = true;
-            touchedAny = true;
-            log('hit responses[' + ri + '] ' + newBody.length + 'B');
-          }
-          if (!touchedAny) { log('batch-no-target'); $done({}); return; }
+          var u0;
+          try { u0 = JSON.parse(r0.body); } catch (e) { $done({}); return; }
+          if (!u0 || typeof u0 !== 'object') { $done({}); return; }
+          applyAll(u0);
+          r0.body = JSON.stringify(u0);
+          changed = true;
+          root.responses[0] = r0;
         } else if (root && typeof root === 'object' &&
                    (root.shopItems !== undefined || root.subscriberLevel !== undefined ||
                     root.currentCourse !== undefined ||
                     (root.id && root.trackingProperties))) {
           // 比上游多认一个 currentCourse:只下发课程结构的响应里没有 shopItems,
           // 上游会直接放行,导致「解锁所有关卡」在那类响应上永远不生效。
-          if (narrowed) { log('skip root narrowed-query'); $done({}); return; }
-          if (!isUserProfile(root)) { log('skip root not-user-profile'); $done({}); return; }
           applyAll(root);
           changed = true;
         } else {
@@ -313,8 +230,7 @@ script-providers:
 
         var DROP = {
           'content-length': 1, 'content-encoding': 1, 'transfer-encoding': 1,
-          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1,
-          'x-signature': 1, signature: 1
+          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1
         };
         var src = ($response && $response.headers) || {};
         var hdr = {};
@@ -387,8 +303,7 @@ script-providers:
         log('ok timer ' + cfg.mins + 'min ' + body.length + '->' + out.length);
         var DROP = {
           'content-length': 1, 'content-encoding': 1, 'transfer-encoding': 1,
-          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1,
-          'x-signature': 1, signature: 1
+          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1
         };
         var src = ($response && $response.headers) || {};
         var hdr = {};
@@ -447,9 +362,7 @@ script-providers:
             }
           }
         }
-        // 只有确认是"练习会话"响应才清 elements。
-        // 会话响应一定带 type;没有 type 的响应里出现 elements 属其它业务数据,不能动。
-        if (type && Object.prototype.toString.call(root.elements) === '[object Array]' && root.elements.length) {
+        if (Object.prototype.toString.call(root.elements) === '[object Array]' && root.elements.length) {
           root.elements = [];
           changed = true;
         }
@@ -460,8 +373,7 @@ script-providers:
         log('ok clear type=' + type + ' ' + body.length + '->' + out.length);
         var DROP = {
           'content-length': 1, 'content-encoding': 1, 'transfer-encoding': 1,
-          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1,
-          'x-signature': 1, signature: 1
+          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1
         };
         var src = ($response && $response.headers) || {};
         var hdr = {};
@@ -476,6 +388,11 @@ script-providers:
 rules:
   # 广告投放域(DNS 实测可解析),建连前断掉
   - 'DOMAIN-SUFFIX,ads.duolingo.com,REJECT,pre-matching'
+  # 接口域必须直连:命中 REJECT 就拿不到 body,脚本也就没得改
+  - 'DOMAIN-SUFFIX,api.duolingo.com,DIRECT'
+  - 'DOMAIN-SUFFIX,api.duolingo.cn,DIRECT'
+  - 'DOMAIN-SUFFIX,stories.duolingo.com,DIRECT'
+  - 'DOMAIN-SUFFIX,stories.duolingo.cn,DIRECT'
   # 强制回落 HTTP/2:QUIC 不走 HTTP 引擎,脚本与改写都无效
   - 'AND,((DOMAIN-SUFFIX,duolingo.com),(PROTOCOL,QUIC)),REJECT,no-track'
   - 'AND,((DOMAIN-SUFFIX,duolingo.cn),(PROTOCOL,QUIC)),REJECT,no-track'
