@@ -4,7 +4,7 @@ category: '会员解锁'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png'
 openUrl: 'https://apps.apple.com/app/id570060128'
 date: '2026-11-25'
-version: '2.1.0-test'
+version: '2.2.0-test'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 
@@ -102,7 +102,9 @@ script-providers:
        *   2. 已存在 gold_subscription 时也刷新到期时间,避免旧记录过期后会员栏失效;
        *   3. /batch 响应里 responses[0] 带 etag 时上游直接放弃 —— 保留该判断,但改成
        *      「有 etag 且 body 缺失」才放弃,body 存在时照常改写;
-       *   4. 改 body 后清理旧实体头(Content-Length / Content-Encoding / ETag)。
+       *   4. 改 body 后清理旧实体头(Content-Length / Content-Encoding / ETag);
+       *   5. /batch 不再假定 responses[0] 是用户资料 —— 逐个扫描并用判据识别,
+       *      会话/登录/错误形态一律放行。往会话响应注入会员字段会让 App 报「登录期限已过」。
        */
       (function () {
         var cfg = { xp_boost: false, multiplier: 2, unlock_all: false };
@@ -200,26 +202,53 @@ script-providers:
 
         var changed = false;
 
-        // /batch:多条子响应打包,会员资料固定在 responses[0]
-        if (Object.prototype.toString.call(root.responses) === '[object Array]' && root.responses.length >= 2) {
-          var r0 = root.responses[0];
-          if (!r0 || typeof r0 !== 'object' || typeof r0.body !== 'string' || !r0.body) {
-            $done({});
-            return;
+        // 判据:这是不是一个"用户资料"对象。只有通过才允许注入会员字段。
+        // 绝不能假定 responses[0] 就是用户资料 —— 会话/登录/错误响应也在同一个 batch 里,
+        // 一旦往那类响应塞 subscriberLevel/shopItems,App 校验会话失败会报「登录期限已过」。
+        function isUserProfile(u) {
+          if (!u || typeof u !== 'object') return false;
+          if (Object.prototype.toString.call(u) === '[object Array]') return false;
+          // 黑名单:会话与错误形态,一见就放行
+          var BAN = ['access_token', 'refresh_token', 'id_token', 'token', 'session',
+                     'error', 'errorCode', 'error_name', 'errors', 'statusCode'];
+          for (var b = 0; b < BAN.length; b++) {
+            if (Object.prototype.hasOwnProperty.call(u, BAN[b])) return false;
           }
-          var u0;
-          try { u0 = JSON.parse(r0.body); } catch (e) { $done({}); return; }
-          if (!u0 || typeof u0 !== 'object') { $done({}); return; }
-          applyAll(u0);
-          r0.body = JSON.stringify(u0);
-          changed = true;
-          root.responses[0] = r0;
+          // 白名单:必须命中至少一项用户资料特征
+          var hit = 0;
+          if (Object.prototype.toString.call(u.shopItems) === '[object Array]') hit++;
+          if (u.subscriberLevel !== undefined) hit++;
+          if (u.trackingProperties && typeof u.trackingProperties === 'object') hit++;
+          if (u.currentCourse && typeof u.currentCourse === 'object') hit++;
+          if (u.id !== undefined && u.hasPlus !== undefined) hit++;
+          if (u.username !== undefined || u.email !== undefined) hit++;
+          return hit >= 1;
+        }
+
+        // /batch:多条子响应打包。逐个扫描,只改真正的用户资料,其余原样放行。
+        if (Object.prototype.toString.call(root.responses) === '[object Array]' && root.responses.length >= 1) {
+          var touchedAny = false;
+          for (var ri = 0; ri < root.responses.length; ri++) {
+            var r = root.responses[ri];
+            if (!r || typeof r !== 'object' || typeof r.body !== 'string' || !r.body) continue;
+            var ui;
+            try { ui = JSON.parse(r.body); } catch (e) { continue; }
+            if (!isUserProfile(ui)) { log('skip responses[' + ri + '] not-user-profile'); continue; }
+            applyAll(ui);
+            r.body = JSON.stringify(ui);
+            root.responses[ri] = r;
+            changed = true;
+            touchedAny = true;
+            log('hit responses[' + ri + ']');
+          }
+          if (!touchedAny) { log('batch-no-target'); $done({}); return; }
         } else if (root && typeof root === 'object' &&
                    (root.shopItems !== undefined || root.subscriberLevel !== undefined ||
                     root.currentCourse !== undefined ||
                     (root.id && root.trackingProperties))) {
           // 比上游多认一个 currentCourse:只下发课程结构的响应里没有 shopItems,
           // 上游会直接放行,导致「解锁所有关卡」在那类响应上永远不生效。
+          if (!isUserProfile(root)) { log('skip root not-user-profile'); $done({}); return; }
           applyAll(root);
           changed = true;
         } else {
@@ -367,7 +396,9 @@ script-providers:
             }
           }
         }
-        if (Object.prototype.toString.call(root.elements) === '[object Array]' && root.elements.length) {
+        // 只有确认是"练习会话"响应才清 elements。
+        // 会话响应一定带 type;没有 type 的响应里出现 elements 属其它业务数据,不能动。
+        if (type && Object.prototype.toString.call(root.elements) === '[object Array]' && root.elements.length) {
           root.elements = [];
           changed = true;
         }
