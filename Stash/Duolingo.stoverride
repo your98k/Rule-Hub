@@ -4,7 +4,7 @@ category: '会员解锁'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png'
 openUrl: 'https://apps.apple.com/app/id570060128'
 date: '2026-11-25'
-version: '2.5.0-test'
+version: '2.6.0-test'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 
@@ -247,10 +247,13 @@ script-providers:
           return true;
         }
 
-        // /batch:多条子响应打包。逐个扫描,只改真正的用户资料,其余原样放行。
+        // /batch:与上游保持一致 —— 只处理 responses[0]。
+        // 教训:v2.2.0 起改成扫描全部子响应后开始掉登录。batch 里除 responses[0]
+        // 之外还有若干条,往那些条目里注入会员字段会让 App 内部状态自相矛盾,
+        // 表现为登录过的会话被踢。这里收回成只动第一条。
         if (Object.prototype.toString.call(root.responses) === '[object Array]' && root.responses.length >= 1) {
           var touchedAny = false;
-          for (var ri = 0; ri < root.responses.length; ri++) {
+          for (var ri = 0; ri < 1; ri++) {
             var r = root.responses[ri];
             if (!r || typeof r !== 'object' || typeof r.body !== 'string' || !r.body) continue;
             // 非 2xx 子响应(401/403 会话失效等)一律不碰,改了只会加剧问题
