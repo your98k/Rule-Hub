@@ -1,0 +1,70 @@
+name: '多邻国会员(等长替换·诊断版)'
+desc: |-
+  把响应中 subscriberLevel 从 FREE 等长替换为 GOLD,不改结构与头部,用于定位开 MitM 掉登录的原因。
+category: '会员解锁'
+icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png'
+openUrl: 'https://apps.apple.com/app/id570060128'
+date: '2026-11-25'
+version: '3.0.0-test'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+
+arguments-version: 1
+arguments:
+  debug:
+    type: switch
+    title: 输出调试日志
+    description: 排查是否命中时打开。
+    default: false
+
+http:
+  mitm:
+    - '*.duolingo.com'
+    - '*.duolingo.cn'
+  script:
+    - name: duolingo-goldswap
+      match: '^https?://[^/]*duolingo\.c(?:n|om)/'
+      type: response
+      require-body: true
+      max-size: 8388608
+      timeout: 20
+      engine: auto
+      argument: '{"debug":${args.debug|json}}'
+
+script-providers:
+  duolingo-goldswap:
+    payload: |-
+      /**
+       * Duolingo GOLD 等长替换 · 最小改动版(署名 your98k)
+       *
+       * 设计原则:只做「等长文本替换」,不改结构、不新增键、不改头部。
+       *   "subscriberLevel":"FREE"  ->  "subscriberLevel":"GOLD"
+       * 两者都是 4 个字符,响应字节数完全不变,Content-Length 天然一致,
+       * 因此不需要剥除任何陈旧头部,也不会破坏任何 fields= 查询的响应形状。
+       */
+      (function () {
+        var url = ($request && $request.url) || '';
+        if (!/(?:^|\/\/)[^\/]*duolingo\.c(?:n|om)(?:\/|$)/i.test(url)) { $done({}); return; }
+        var body = $response && $response.body;
+        if (!body || typeof body !== 'string') { $done({}); return; }
+        if (body.indexOf('subscriberLevel') === -1) { $done({}); return; }
+
+        // 两遍等长替换:第一遍处理普通 JSON,第二遍处理 /batch 里被转义成字符串的子响应
+        var out = body
+          .replace(/("subscriberLevel"\s*:\s*)"FREE"/g, '$1"GOLD"')
+          .replace(/(\\"subscriberLevel\\"\s*:\s*)\\"FREE\\"/g, '$1\\"GOLD\\"');
+        if (out === body || out.length !== body.length) { $done({}); return; }
+        $done({ body: out });
+      })();
+
+rules:
+  # 广告投放域(DNS 实测可解析),建连前断掉
+  - 'DOMAIN-SUFFIX,ads.duolingo.com,REJECT,pre-matching'
+  # 接口域必须直连:命中 REJECT 就拿不到 body,脚本也就没得改
+  - 'DOMAIN-SUFFIX,api.duolingo.com,DIRECT'
+  - 'DOMAIN-SUFFIX,api.duolingo.cn,DIRECT'
+  - 'DOMAIN-SUFFIX,stories.duolingo.com,DIRECT'
+  - 'DOMAIN-SUFFIX,stories.duolingo.cn,DIRECT'
+  # 强制回落 HTTP/2:QUIC 不走 HTTP 引擎,脚本与改写都无效
+  - 'AND,((DOMAIN-SUFFIX,duolingo.com),(PROTOCOL,QUIC)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,duolingo.cn),(PROTOCOL,QUIC)),REJECT,no-track'
