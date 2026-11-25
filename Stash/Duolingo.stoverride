@@ -6,7 +6,7 @@ category: '会员解锁'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png'
 openUrl: 'https://apps.apple.com/app/id570060128'
 date: '2026-11-25'
-version: '2.7.0-test'
+version: '2.8.0-test'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 
@@ -152,10 +152,11 @@ script-providers:
           si.type = 'gold';
 
           u.subscriberLevel = 'GOLD';
+          // 温和版:只声明 Gold,不声明 Max / Premium / Immersive / Live。
+          // 满声明会让 App 去请求会员专属接口(Max 视频通话、成就 hasPlus 等),
+          // 服务端回 401,App 转成「登录期限已过」。收窄后减少这类调用。
           if (!u.trackingProperties || typeof u.trackingProperties !== 'object') u.trackingProperties = {};
-          var flags = ['has_item_immersive_subscription', 'has_item_premium_subscription',
-                       'has_item_live_subscription', 'has_item_gold_subscription', 'has_item_max_subscription'];
-          for (var k = 0; k < flags.length; k++) u.trackingProperties[flags[k]] = true;
+          u.trackingProperties.has_item_gold_subscription = true;
         }
 
         function applyXp(u) {
