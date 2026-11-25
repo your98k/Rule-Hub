@@ -4,7 +4,7 @@ category: '会员解锁'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png'
 openUrl: 'https://apps.apple.com/app/id570060128'
 date: '2026-11-25'
-version: '2.2.0-test'
+version: '2.3.0-test'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 
@@ -103,7 +103,7 @@ script-providers:
        *   3. /batch 响应里 responses[0] 带 etag 时上游直接放弃 —— 保留该判断,但改成
        *      「有 etag 且 body 缺失」才放弃,body 存在时照常改写;
        *   4. 改 body 后清理旧实体头(Content-Length / Content-Encoding / ETag);
-       *   5. /batch 不再假定 responses[0] 是用户资料 —— 逐个扫描并用判据识别,
+       *   5. 改子响应 body 后必须剥掉它自带的 Content-Length/ETag 等头,
        *      会话/登录/错误形态一律放行。往会话响应注入会员字段会让 App 报「登录期限已过」。
        */
       (function () {
@@ -231,15 +231,37 @@ script-providers:
           for (var ri = 0; ri < root.responses.length; ri++) {
             var r = root.responses[ri];
             if (!r || typeof r !== 'object' || typeof r.body !== 'string' || !r.body) continue;
+            // 非 2xx 子响应(401/403 会话失效等)一律不碰,改了只会加剧问题
+            if (r.status !== undefined) {
+              var sc = parseInt(r.status, 10);
+              if (!isNaN(sc) && (sc < 200 || sc >= 300)) { log('skip responses[' + ri + '] status=' + sc); continue; }
+            }
             var ui;
             try { ui = JSON.parse(r.body); } catch (e) { continue; }
             if (!isUserProfile(ui)) { log('skip responses[' + ri + '] not-user-profile'); continue; }
             applyAll(ui);
-            r.body = JSON.stringify(ui);
+            var newBody = JSON.stringify(ui);
+            if (newBody === r.body) { log('no-change responses[' + ri + ']'); continue; }
+            r.body = newBody;
+            // 子响应自带 headers。改了 body 就必须剥掉长度/校验类头,
+            // 否则 Content-Length 与 etag 仍指向旧 body,App 判定 batch 被篡改,
+            // 表现为「登录期限已过」。上游是遇到 etag 直接放弃整条,这里改为精确剥头。
+            if (r.headers && typeof r.headers === 'object') {
+              var h2 = {};
+              for (var hk in r.headers) {
+                if (!Object.prototype.hasOwnProperty.call(r.headers, hk)) continue;
+                var low = String(hk).toLowerCase();
+                if (low === 'content-length' || low === 'content-encoding' || low === 'etag' ||
+                    low === 'digest' || low === 'content-md5' || low === 'transfer-encoding' ||
+                    low === 'x-signature' || low.indexOf('x-rc-') === 0 || low.indexOf('signature') >= 0) continue;
+                h2[hk] = r.headers[hk];
+              }
+              r.headers = h2;
+            }
             root.responses[ri] = r;
             changed = true;
             touchedAny = true;
-            log('hit responses[' + ri + ']');
+            log('hit responses[' + ri + '] ' + newBody.length + 'B');
           }
           if (!touchedAny) { log('batch-no-target'); $done({}); return; }
         } else if (root && typeof root === 'object' &&
@@ -264,7 +286,8 @@ script-providers:
 
         var DROP = {
           'content-length': 1, 'content-encoding': 1, 'transfer-encoding': 1,
-          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1
+          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1,
+          'x-signature': 1, signature: 1
         };
         var src = ($response && $response.headers) || {};
         var hdr = {};
@@ -337,7 +360,8 @@ script-providers:
         log('ok timer ' + cfg.mins + 'min ' + body.length + '->' + out.length);
         var DROP = {
           'content-length': 1, 'content-encoding': 1, 'transfer-encoding': 1,
-          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1
+          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1,
+          'x-signature': 1, signature: 1
         };
         var src = ($response && $response.headers) || {};
         var hdr = {};
@@ -409,7 +433,8 @@ script-providers:
         log('ok clear type=' + type + ' ' + body.length + '->' + out.length);
         var DROP = {
           'content-length': 1, 'content-encoding': 1, 'transfer-encoding': 1,
-          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1
+          'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1,
+          'x-signature': 1, signature: 1
         };
         var src = ($response && $response.headers) || {};
         var hdr = {};
