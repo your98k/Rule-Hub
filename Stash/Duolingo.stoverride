@@ -4,7 +4,7 @@ category: '会员解锁'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png'
 openUrl: 'https://apps.apple.com/app/id570060128'
 date: '2026-11-25'
-version: '2.4.0-test'
+version: '2.5.0-test'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 
@@ -205,7 +205,9 @@ script-providers:
         // 「单字段查询」判定:URL 带 fields= 时,App 只要指定的少数字段,
         // 必须保持响应形状。往 {"subscriberLevel":"FREE"} 里塞整块 shopItems
         // 会破坏响应契约,App 与服务端数据对不上即判会话异常。
-        // 这类响应只就地改 subscriberLevel 的值,不新增任何键。
+        // 隔离版:?fields= 这类「核对型」查询一律完全不碰。
+        // App 用 /users/{id}?fields=subscriberLevel 核对订阅权威值,
+        // 我答成 GOLD 会与服务端真实值矛盾,疑为掉登录主因。先整体跳过做单变量隔离。
         var reqUrl = ($request && typeof $request.url === 'string') ? $request.url : '';
         var narrowed = /[?&]fields=/.test(reqUrl);
 
@@ -232,14 +234,17 @@ script-providers:
             if (Object.prototype.hasOwnProperty.call(u, BAN[b])) return false;
           }
           // 白名单:必须命中至少一项用户资料特征
-          var hit = 0;
-          if (Object.prototype.toString.call(u.shopItems) === '[object Array]') hit++;
-          if (u.subscriberLevel !== undefined) hit++;
-          if (u.trackingProperties && typeof u.trackingProperties === 'object') hit++;
-          if (u.currentCourse && typeof u.currentCourse === 'object') hit++;
-          if (u.id !== undefined && u.hasPlus !== undefined) hit++;
-          if (u.username !== undefined || u.email !== undefined) hit++;
-          return hit >= 1;
+          // 结构标记:必须带"成块的资料结构",光有 subscriberLevel 不算。
+          // /users/{id}?fields=subscriberLevel 只回 {"subscriberLevel":"FREE"},
+          // 那不是用户资料,往里面塞 shopItems 会破坏响应形状。
+          var structural = 0;
+          if (Object.prototype.toString.call(u.shopItems) === '[object Array]') structural++;
+          if (u.trackingProperties && typeof u.trackingProperties === 'object') structural++;
+          if (u.currentCourse && typeof u.currentCourse === 'object') structural++;
+          if (u.id !== undefined && u.hasPlus !== undefined) structural++;
+          if (u.username !== undefined || u.email !== undefined) structural++;
+          if (structural < 1) return false;
+          return true;
         }
 
         // /batch:多条子响应打包。逐个扫描,只改真正的用户资料,其余原样放行。
@@ -255,12 +260,9 @@ script-providers:
             }
             var ui;
             try { ui = JSON.parse(r.body); } catch (e) { continue; }
-            if (narrowed) {
-              if (!applyNarrowed(ui)) { log('skip responses[' + ri + '] narrowed-no-change'); continue; }
-            } else {
-              if (!isUserProfile(ui)) { log('skip responses[' + ri + '] not-user-profile'); continue; }
-              applyAll(ui);
-            }
+            if (narrowed) { log('skip responses[' + ri + '] narrowed-query'); continue; }
+            if (!isUserProfile(ui)) { log('skip responses[' + ri + '] not-user-profile'); continue; }
+            applyAll(ui);
             var newBody = JSON.stringify(ui);
             if (newBody === r.body) { log('no-change responses[' + ri + ']'); continue; }
             r.body = newBody;
@@ -291,14 +293,10 @@ script-providers:
                     (root.id && root.trackingProperties))) {
           // 比上游多认一个 currentCourse:只下发课程结构的响应里没有 shopItems,
           // 上游会直接放行,导致「解锁所有关卡」在那类响应上永远不生效。
-          if (narrowed) {
-            if (!applyNarrowed(root)) { log('skip root narrowed-no-change'); $done({}); return; }
-            changed = true;
-          } else {
-            if (!isUserProfile(root)) { log('skip root not-user-profile'); $done({}); return; }
-            applyAll(root);
-            changed = true;
-          }
+          if (narrowed) { log('skip root narrowed-query'); $done({}); return; }
+          if (!isUserProfile(root)) { log('skip root not-user-profile'); $done({}); return; }
+          applyAll(root);
+          changed = true;
         } else {
           $done({});
           return;
