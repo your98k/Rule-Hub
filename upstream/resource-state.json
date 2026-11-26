@@ -2000,34 +2000,6 @@
       "baseline_source_url": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/vistopia-profile-clean.js"
     },
     {
-      "resource_key": "[\"Stash/WLOC.stoverride\",\"WLOC.Location\",\"url\"]",
-      "override": "Stash/WLOC.stoverride",
-      "provider": "WLOC.Location",
-      "resource_kind": "url",
-      "source_url": "https://raw.githubusercontent.com/Yu9191/wloc/refs/heads/main/dist/wloc.js",
-      "source_type": "direct",
-      "source_status": "fetched",
-      "sha256": "a1b361e60f0b434585260fb59c65d1ddbe3bff89ace3639f592e7d8af432b3c1",
-      "bytes": 41180,
-      "node_check": "passed",
-      "baseline_preserved": false,
-      "baseline_source_url": "https://raw.githubusercontent.com/Yu9191/wloc/refs/heads/main/dist/wloc.js"
-    },
-    {
-      "resource_key": "[\"Stash/WLOC.stoverride\",\"WLOC.Settings\",\"url\"]",
-      "override": "Stash/WLOC.stoverride",
-      "provider": "WLOC.Settings",
-      "resource_kind": "url",
-      "source_url": "https://raw.githubusercontent.com/Yu9191/wloc/refs/heads/main/dist/wloc-settings.js",
-      "source_type": "direct",
-      "source_status": "fetched",
-      "sha256": "cbff047a7f42055615ee19e208ddfc2ec66833e6f2b75555eac84f1c299a66cf",
-      "bytes": 13198,
-      "node_check": "passed",
-      "baseline_preserved": false,
-      "baseline_source_url": "https://raw.githubusercontent.com/Yu9191/wloc/refs/heads/main/dist/wloc-settings.js"
-    },
-    {
       "resource_key": "[\"Stash/WebPage.stoverride\",\"webpage_hanime\",\"url\"]",
       "override": "Stash/WebPage.stoverride",
       "provider": "webpage_hanime",
