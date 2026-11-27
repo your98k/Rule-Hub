@@ -237,11 +237,22 @@ def main():
                     issues.append((f, 'mock', f'[{i}].{k} 必须是字符串'))
 
         providers = d.get('script-providers') or {}
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         for s in h.get('script') or []:
             if not s.get('name') or not s.get('match') or s.get('type') not in ('request', 'response'):
                 issues.append((f, 'script', '缺 name/match/type'))
             elif s['name'] not in providers:
                 issues.append((f, 'script', f"provider 未定义: {s['name']}"))
+            else:
+                if s.get('type') == 'response' and s.get('require-body') is not True:
+                    purl = str((providers.get(s['name']) or {}).get('url') or '')
+                    m_loc = re.search(r'/your98k/Rule-Hub/main/(Script/[^?#\s]+)$', purl)
+                    if m_loc:
+                        local_js = os.path.join(repo_root, m_loc.group(1))
+                        if os.path.isfile(local_js):
+                            js_txt = open(local_js, encoding='utf-8', errors='ignore').read()
+                            if re.search(r'\$response\s*(?:\.\s*body|\[\s*[\'"]body[\'"]\s*\])', js_txt):
+                                issues.append((f, 'script', f"{s['name']} 读取 $response.body 但缺 require-body: true"))
 
         for r in d.get('rules') or []:
             if len(str(r).split(',')) < 3:
