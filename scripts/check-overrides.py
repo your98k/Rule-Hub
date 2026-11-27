@@ -181,23 +181,29 @@ def main():
                 except Exception:
                     issues.append((f, 'mock', 'text 不是合法 JSON（检查是否残留 \\" 转义）'))
 
-        # jq 表达式语法校验（有 jq 才做；CI 与 box 环境均有）
-        if HAVE_JQ:
-            for r in h.get('body-rewrite') or []:
-                parts = str(r).split(' ', 2)
-                if len(parts) == 3 and parts[1] == 'response-jq':
+        # jq 表达式语法与嵌套深度校验（有 jq 才做语法校验；深度限制对齐 Stash 300 层上限）
+        for r in h.get('body-rewrite') or []:
+            parts = str(r).split(' ', 2)
+            if len(parts) == 3 and parts[1] in ('request-jq', 'response-jq'):
+                expr_no_str = re.sub(r'"(?:\\.|[^"\\])*"', '""', parts[2])
+                comma_cnt = expr_no_str.count(',')
+                pipe_cnt = expr_no_str.count('|')
+                if comma_cnt >= 250 or pipe_cnt >= 250:
+                    issues.append((f, parts[1],
+                                   f'jq 逗号/管道过多（,={comma_cnt}, |={pipe_cnt}），可能超过 Stash 300 层嵌套上限，请改用 split()+delpaths()'))
+                if HAVE_JQ:
                     # 参数占位符 ${args.xxx} 由 Stash 在应用覆写时展开，
                     # 静态校验前先替换成 true，否则 jq 会误报语法错
                     expr = re.sub(r'\$\{args\.[A-Za-z0-9_]+\}', 'true', parts[2])
                     pr = subprocess.run([JQ, '-n', expr],
                                         capture_output=True, text=True, timeout=10)
-                    # 只把语法错误算问题：jq -n 是空输入求值，
+                    # 只把语法/编译错误算问题：jq -n 是空输入求值，
                     # 依赖具体结构的运行时错误（如 Cannot iterate over null）属正常
                     err = pr.stderr or ''
                     if pr.returncode != 0 and re.search(
-                            r'syntax error|unexpected|Unterminated|Expected|unexpected end',
+                            r'syntax error|unexpected|Unterminated|Expected|unexpected end|is not defined|compile error',
                             err, re.I):
-                        issues.append((f, 'response-jq', 'jq 语法错误: ' + err.strip().split('\n')[0][:110]))
+                        issues.append((f, parts[1], 'jq 编译/语法错误: ' + err.strip().split('\n')[0][:110]))
 
         for i, sc in enumerate(h.get('script') or []):
             for k in ('name', 'match', 'type', 'argument', 'engine'):
