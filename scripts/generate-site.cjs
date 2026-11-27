@@ -167,7 +167,7 @@ function collectStashOverrides() {
     .filter((file) => file.endsWith('.stoverride'))
     .map((file) => {
       const rel = `${dir}/${file}`;
-      const text = fs.readFileSync(path.join(abs, file), 'utf8');
+      const text = fs.readFileSync(path.join(abs, file), 'utf8').replace(/\r\n/g, '\n');
       const meta = parseStashHeader(text);
       const fallbackDate = gitDate(rel);
       const date = (meta.date || fallbackDate || '').replace(/T.*$/, '');
@@ -325,13 +325,13 @@ async function main() {
   fs.writeFileSync(path.join(SITE, 'plugins.json'), JSON.stringify(data, null, 2) + '\n');
 
   const templatePath = path.join(__dirname, 'site-template.html');
-  const template = withFeedback(fs.readFileSync(templatePath, 'utf8'));
+  const template = withFeedback(fs.readFileSync(templatePath, 'utf8').replace(/\r\n/g, '\n'));
   const marker = /window\.__PLUGINS_DATA__\s*=\s*\{[^;]*\};/;
   if (!marker.test(template)) throw new Error('site-template.html 缺少 window.__PLUGINS_DATA__ 占位');
 
   // 首页提示条：内容放在 scripts/site-notice.html，改文案或样式只动那个小文件
   const noticePath = path.join(__dirname, 'site-notice.html');
-  const NOTICE = fs.existsSync(noticePath) ? fs.readFileSync(noticePath, 'utf8').trim() : '';
+  const NOTICE = fs.existsSync(noticePath) ? fs.readFileSync(noticePath, 'utf8').replace(/\r\n/g, '\n').trim() : '';
 
   const html = template
     .replace(marker, `window.__PLUGINS_DATA__=${JSON.stringify(data)};`)

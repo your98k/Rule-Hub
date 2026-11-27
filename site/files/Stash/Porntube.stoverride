@@ -141,7 +141,7 @@ http:
       require-body: true
       binary-mode: true
       max-size: 5242880
-      timeout: 20
+      timeout: 10
       argument: 'logLevel=${args.logLevel}&player=${args.player}&scheme=${args.scheme}&encode=${args.encode}&jump=${args.jump}'
     - name: 'porntube-page-request'
       match: '^https?://(?:porntube\.(?:cool|fit|site|store)|91porn\.(?:coach|top|band|name|plus|porn|red|sex)|91pornny\.com|91\.wtf|91forum\.com|91dabiaojie\.com|91zpc\.(?:app|pro|org|co|com)|chineseselfie\.(?:com|net|org)|xchina\.(?:day|cloud|plus|tube|cool|red)|xasian\.org|theporny\.com|madoumedia\.org|1024(?:videos|movies)\.com|bdsmzoo\.com|pornshop\.one|pilipili\.cool|dsdav\.net|x91\.club|x91porn\.com|chinesebdsm\.\w+)/(?:video/[^/?]+|videos\?|videos$|$|\?)'
@@ -153,7 +153,7 @@ http:
       require-body: true
       binary-mode: true
       max-size: 10485760
-      timeout: 20
+      timeout: 10
       argument: 'scheme=${args.scheme}'
 
 script-providers:

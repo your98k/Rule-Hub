@@ -18,6 +18,7 @@ http:
   - app.biliapi.com
   - api.bilibili.com
   - api.biliapi.net
+  - grpc.bilibili.com
   - grpc.biliapi.net
   - cm.bilibili.com
   - adtrack.qianwen.com

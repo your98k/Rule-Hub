@@ -175,21 +175,21 @@ http:
       type: response
       require-body: true
       max-size: 8388608
-      timeout: 60
+      timeout: 15
       argument: '${args.fake_vip},${args.locale},${args.poster},${args.engine},${args.douban_characters},${args.merge_history},${args.forward_order},${args.infuse_order},${args.rex_order},${args.backend},${args.tamper_auth},${args.debug_mode}'
     - name: 'trakt-advanced'
       match: '^https:\/\/api\.themoviedb\.org\/3\/watch\/providers\/(?:movie|tv)(\?.*)?$'
       type: response
       require-body: true
       max-size: 4194304
-      timeout: 60
+      timeout: 15
       argument: '${args.fake_vip},${args.locale},${args.poster},${args.engine},${args.douban_characters},${args.merge_history},${args.forward_order},${args.infuse_order},${args.rex_order},${args.backend},${args.tamper_auth},${args.debug_mode}'
     - name: 'trakt-advanced'
       match: '^https:\/\/api\.themoviedb\.org\/3\/(?:tv|movie)\/\d+\?.*watch(?:%2F|\/)providers.*$'
       type: response
       require-body: true
       max-size: 4194304
-      timeout: 60
+      timeout: 15
       argument: '${args.fake_vip},${args.locale},${args.poster},${args.engine},${args.douban_characters},${args.merge_history},${args.forward_order},${args.infuse_order},${args.rex_order},${args.backend},${args.tamper_auth},${args.debug_mode}'
 
 script-providers:

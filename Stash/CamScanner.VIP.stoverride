@@ -1,7 +1,5 @@
 name: '扫描全能王 解锁至尊会员'
-desc: |-
-  改写至尊会员属性与全部功能配额;会员节点缺失时自动补建,适配不同账号与版本的响应结构。
-  自定义参数仅支持 Stash 3.7 及以上版本。
+desc: '改写扫描全能王至尊会员属性与配额，节点缺失自动补建（需 Stash 3.7+）。'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/CSsaomiaoquannengwang.png'
 category: '会员解锁'
 date: '2026-11-19'
