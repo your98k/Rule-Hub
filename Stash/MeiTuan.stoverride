@@ -21,40 +21,42 @@ http:
     - 'assistify.meituan.com'
     - 'httpdns.meituan.com'
     - 'httpdnsmultiapi.meituan.com'
+    - 'httpdnsvip.meituan.com'
+    - 'httpdnsmultiapivip.meituan.com'
     - 'meituan.com'
   script:
     - name: 'MeiTuan'
       match: '^https?://apimobile\.meituan\.com/aggroup/indexTab'
       type: 'response'
-      timeout: 60
+      timeout: 5
     - name: 'MeiTuan'
       match: '^https?://feedguess\.meituan\.com/lycoris/scene/(gwc_feed1_2265|personalcenter_2154)(\?|$)'
       type: 'response'
-      timeout: 60
+      timeout: 5
     - name: 'MeiTuan'
       match: '^https?://mt-personalcenter\.meituan\.com/usercenter/display'
       type: 'response'
-      timeout: 60
+      timeout: 5
     - name: 'MeiTuan'
       match: '^https?://apimobile\.meituan\.com/group/v1/deal/searchpage/defaultword'
       type: 'response'
-      timeout: 60
+      timeout: 5
     - name: 'MeiTuan'
       match: '^https?://apimobile\.meituan\.com/group/v1/deal/searchpage/hotword/city/divide/hotrecommend/'
       type: 'response'
-      timeout: 60
+      timeout: 5
     - name: 'MeiTuan'
       match: '^https?://assistify\.meituan\.com/assistant/getAppClientHornConfig'
       type: 'response'
-      timeout: 60
+      timeout: 5
     - name: 'MeiTuan'
       match: '^https?://mop\.meituan\.com/mop/entry/shoppingCartEntry'
       type: 'response'
-      timeout: 60
+      timeout: 5
     - name: 'MeiTuan'
       match: '^https?://mop\.meituan\.com/api/entryModule/startupPicture'
       type: 'response'
-      timeout: 60
+      timeout: 5
 rules:
   - 'DOMAIN,shark-mt.meituan.com,REJECT'
   - 'DOMAIN,shark-default.meituan.com,REJECT'
