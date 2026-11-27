@@ -103,6 +103,7 @@ http:
     - name: 'wechat_pay_coupon'
       match: '^https://payapp\.weixin\.qq\.com/(coupon-center-user/home/login|coupon-center-award/award/detail)'
       type: 'response'
+      require-body: true
     - name: 'WeiboCookieTask'
       match: '^https?://api\.weibo\.cn/\d/users/show'
       type: 'request'

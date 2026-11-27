@@ -160,26 +160,31 @@ http:
     - name: 'ChinaMobile_ads'
       match: '^https://client\.app\.coc\.10086\.cn/biz-orange/DN/(?:homePage/getTopAreaList|multipleInterfaces/aggregationData|init/getNavigation|bottomNavigationService/getNavigationInfo)(?:\?.*)?$'
       type: 'response'
+      require-body: true
       timeout: 10
       argument: '{${args.HomeBasicClean},${args.HideTopFamily},${args.HideTopAge},${args.HideTopPhone},${args.HideTopNearby},${args.HideTopAI},${args.HideTopEnterprise},${args.BottomClean}}'
     - name: 'ChinaMobile_ads'
       match: '^https://(?:client\.app\.coc\.10086\.cn/biz-orange/DN/searchWord/getSearchWordInfo|h\.app\.coc\.10086\.cn/ngpsie/psieapi/psiesearchsdkserver/search/homePage/(?:searchIndex|mobilePreferenceInfo))(?:\?.*)?$'
       type: 'response'
+      require-body: true
       timeout: 10
       argument: '{${args.SearchPageClean}}'
     - name: 'ChinaMobile_ads'
       match: '^https://client\.app\.coc\.10086\.cn/biz-orange/DN/call/cson/nativeCallAct/queryPrompt(?:\?.*)?$'
       type: 'response'
+      require-body: true
       timeout: 10
       argument: '{${args.CommunicationAdClean}}'
     - name: 'ChinaMobile_ads'
       match: '^https://(?:client\.app\.coc\.10086\.cn/biz-orange/DN/myPageNew/getMyPageNew|(?:client\.app\.coc\.10086\.cn|h\.app\.coc\.10086\.cn)/biz-orange/DA/baseServiceFunction/getAdverList)(?:\?.*)?$'
       type: 'response'
+      require-body: true
       timeout: 10
       argument: '{${args.MineClean},${args.HideMyCheckIn},${args.HideMyMarketing},${args.HideMyServices},${args.HideMyFamilyCube},${args.HideMyDevicesCube},${args.HideMyMiniProgram},${args.HideMyDigitalHuman},${args.HideMySelections},${args.HideMyGroup},${args.HideMyRingtone},${args.HideMyCloudDrive},${args.HideMyToolbox},${args.HideMyLifeServices},${args.ServicePageClean}}'
     - name: 'ChinaMobile_ads'
       match: '^https://(?:(?:h\.app\.coc\.10086\.cn/biz-orange/DH/(?:message_query/message/query/list|myCardVoucher/getBannerList)|app\.10086\.cn/biz-orange/DA/commonBoard/getCommonBoard)(?:\?.*)?|(touch\.10086\.cn/i/v1/cust/(?:aiMainQry|iopBatchQry)/[^?]+(?:\?.*)?))$'
       type: 'response'
+      require-body: true
       timeout: 10
     - name: 'cmcc'
       match: '^https://client\.app\.coc\.10086\.cn/biz-orange/[LD]N/uam(onekey|randcode)login/autoLogin'

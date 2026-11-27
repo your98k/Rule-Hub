@@ -148,23 +148,29 @@ http:
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/(?:batch|v2/resource/comment/floor/get)'
       type: 'response'
+      require-body: true
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/(?:homepage/block/page|link/page/rcmd/(?:block/resource/multi/refresh|resource/show))'
       type: 'response'
+      require-body: true
       argument: '{${args.PRGG},${args.PRRK},${args.PRDRD},${args.PRSCVPT},${args.PRST},${args.PRRR},${args.HMPR},${args.PRMST},${args.PRCN}}'
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/link/home/framework/tab'
       type: 'response'
+      require-body: true
       argument: '{${args.MY},${args.DT},${args.FX},${args.GZ}}'
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/link/page/discovery/resource/show'
       type: 'response'
+      require-body: true
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/link/position/show/resource'
       type: 'response'
+      require-body: true
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/user/follow/users/mixed/get'
       type: 'response'
+      require-body: true
 rules:
   - 'DOMAIN,iadmat.nosdn.127.net,REJECT'
   - 'DOMAIN,iadmatapk.nosdn.127.net,REJECT'

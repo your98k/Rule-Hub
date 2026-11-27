@@ -24,12 +24,15 @@ http:
     - name: 'ColorfulCloudsWeatherPro'
       match: '^https://api\.caiyunapp\.com/v1/activity\?'
       type: 'response'
+      require-body: true
     - name: 'ColorfulCloudsWeatherPro'
       match: '^https://biz\.cyapi\.cn/(api/v1/user_detail|p/v1/vip_info|v2/user)'
       type: 'response'
+      require-body: true
     - name: 'ColorfulCloudsWeatherPro'
       match: '^https://wrapper\.cyapi\.cn/v1/activity\?'
       type: 'response'
+      require-body: true
 rules:
   - 'DOMAIN,abyss.cyapi.cn,REJECT'
   - 'DOMAIN,ad.cyapi.cn,REJECT'

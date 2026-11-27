@@ -33,12 +33,15 @@ http:
     - name: 'iTunes'
       match: '^https?://buy\.itunes\.apple\.com/verifyReceipt$'
       type: 'response'
+      require-body: true
     - name: 'iTunes_ddgksf2013'
       match: '^https?://buy\.itunes\.apple\.com/verifyReceipt$'
       type: 'response'
+      require-body: true
     - name: 'APPheji_iTunes'
       match: '^https?://buy\.itunes\.apple\.com/verifyReceipt$'
       type: 'response'
+      require-body: true
 script-providers:
   iTunes:
     url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/iTunes.js'

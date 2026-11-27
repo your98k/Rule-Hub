@@ -44,9 +44,11 @@ http:
   - name: 'webpage_hanime'
     match: '^https://hanime1\.me/(?!(favicon|css|js|cdn-cgi|load))'
     type: 'response'
+    require-body: true
   - name: 'webpage_ehentai'
     match: '^https://e-hentai\.org/g/'
     type: 'response'
+    require-body: true
   - name: 'baiduNoRedirect'
     match: '^https://boxer\.baidu\.com/scheme\?scheme'
     type: 'request'
@@ -54,57 +56,71 @@ http:
   - name: 'baidu_index'
     match: '^https://(?:www|m)\.baidu\.com(/|/\?(tn=&)?from=\d+\w)?$'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'baidu_zhidao'
     match: '^https://zhidao\.baidu\.com/(?:question|index|\?fr|\?word)'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://www\.(?:hgeme|xn--wcv59z)\.com/'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://(?:yhg007\.com|[a-z]{8}\.111107\d\.xyz)/hash/(?:[a-fA-F0-9]{40}|[A-Z2-7]{32})\.html'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://(?:yhg007\.com|[a-z]{8}\.111107\d\.xyz)/search-[^/]+\.html'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://(?:18hlw\.com|8olbt\.imsatcmn\.cc)/'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://javranking\.cc/(?:zh-hans|en)/'
     type: 'response'
+    require-body: true
   - name: 'a_52ywy'
     match: '^https://miniapp2\.52ywy\.com/(?:ywyminiappbot/(?:getLatest|getLatestAll|getCategoryVideos|getSearch|series|movies|tv|av|getbloger)|player/getPlayer)(\?|$)'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'zimuquan'
     match: '^https?://[^/]*zimuquan[^/]*/index\.php/vod/play/'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'ehentai'
     match: '^https://e-hentai\.org/g/'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'hanime'
     match: '^https://hanime1\.me/(?!(favicon|css|js|cdn-cgi|load))'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://javdb\.com/(?!over18\?)'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'missav'
     match: '^https://missav\.(?:ai|fans|ws)/(?!favicon)(?!(build|fonts|img|js|api|cdn-cgi)/).'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'pornhub'
     match: '^https://cn\.pornhub\.com/'
     type: 'response'
+    require-body: true
     timeout: 10
 rules:
 - 'DOMAIN-SUFFIX,creative.myavlive.com,REJECT'

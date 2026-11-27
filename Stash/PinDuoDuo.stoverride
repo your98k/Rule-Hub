@@ -58,9 +58,11 @@ http:
     - name: 'pinduoduo'
       match: '^https://m\.pinduoduo\.net/comment_result\.html\?'
       type: 'response'
+      require-body: true
     - name: 'pinduoduo'
       match: '^https://m\.pinduoduo\.net/mdkd/package\?'
       type: 'response'
+      require-body: true
 rules:
   - 'DOMAIN,sdk.1rtb.net,REJECT'
   - 'DOMAIN,ta-a.pinduoduo.com,REJECT'
