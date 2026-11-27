@@ -37,18 +37,21 @@ http:
     - name: 'Reheji'
       match: '^https://api\.(revenuecat|rc-backup)\.com/.+/(receipts$|subscribers/?(.*?)*$)'
       type: 'response'
+      require-body: true
     - name: 'Reheji'
       match: '^https://api\.(revenuecat|rc-backup)\.com/.+/(receipts$|subscribers/?(.*?)*$)'
       type: 'request'
     - name: 'APPheji_Revenuecat'
       match: '^https?://api\.(revenuecat|rc-backup)\.com/v1/(subscribers/[^/]+$|receipts$)'
       type: 'response'
+      require-body: true
     - name: 'APPheji_Revenuecat'
       match: '^https?://api\.(revenuecat|rc-backup)\.com/v1/(subscribers/[^/]+$|receipts$)'
       type: 'request'
     - name: 'revenuecat_vip'
       match: '^https://api\.(revenuecat|rc-backup)\.com/.+/(receipts$|subscribers/?(.*?)*$)'
       type: 'response'
+      require-body: true
     - name: 'deleteHeader'
       match: '^https://api\.(revenuecat|rc-backup)\.com/.+/(receipts$|subscribers/?(.*?)*$)'
       type: 'request'

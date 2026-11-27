@@ -27,9 +27,11 @@ http:
     - name: 'Alipan'
       match: '^https://(biz)?api\.alipan\.com/apps/v\d/users?/home/(?:news|widgets)'
       type: 'response'
+      require-body: true
     - name: 'Alipan'
       match: '^https://member\.alipan\.com/v1/users/onboard_list'
       type: 'response'
+      require-body: true
 rules:
   - 'IP-CIDR,203.107.1.1/24,REJECT,no-resolve'
 script-providers:
