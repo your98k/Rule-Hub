@@ -32,8 +32,6 @@ http:
       match: '^https://member\.alipan\.com/v1/users/onboard_list'
       type: 'response'
       require-body: true
-rules:
-  - 'IP-CIDR,203.107.1.1/24,REJECT,no-resolve'
 script-providers:
   Alipan:
     url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/Alipan.js'

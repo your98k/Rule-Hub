@@ -1,11 +1,5 @@
 name: '超星学习通去广告'
-desc: |-
-  针对超星学习通 iOS 7.0.2 的去广告覆写。
-  1. appConfig 会下发 data.ad 开屏广告数组与 adConfig.openThirdLaunch 第三方开屏开关，脚本直接剔除；
-  2. 首页广告推荐接口 getAdsRecommend 返回空字典；
-  3. 友盟 UPush 推送广告消息(/admsg/launch、/admsg/getmsg、/admsg/stats)返回空字典；
-  4. 友盟广告 DSP(dsp.ads.umeng.com) 在 DNS 阶段直接丢弃；
-  5. 可选屏蔽听云 APM、GrowingIO、Sentry 等埋点上报（默认直连，不拦）。
+desc: '超星学习通去开屏广告、首页推荐与友盟推送广告，支持可选屏蔽第三方埋点。'
 author: 'your98k'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChaoXingStudy.png'
 category: '🪐 去广告'

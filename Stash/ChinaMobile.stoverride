@@ -189,12 +189,15 @@ http:
     - name: 'cmcc'
       match: '^https://client\.app\.coc\.10086\.cn/biz-orange/[LD]N/uam(onekey|randcode)login/autoLogin'
       type: 'request'
+      require-body: true
     - name: 'cmcc'
       match: '^https://clientaccess\.10086\.cn/biz-orange/BN/scoreQueryService/getScoreQuery'
       type: 'request'
+      require-body: true
     - name: 'cmcc'
       match: '^https://h5\.bj\.10086\.cn/ActSignIn2023/doPrize'
       type: 'request'
+      require-body: true
 script-providers:
   ChinaMobile_ads:
     url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/ChinaMobile.ads.js'

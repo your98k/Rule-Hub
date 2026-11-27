@@ -1,9 +1,7 @@
 # 上游作者：VirgilClyne (https://github.com/VirgilClyne)；Stash 原生参数适配：your98k
 # Adapted from Biliverse upstream release; no CA or base policy groups replaced.
 name: '🪐 Biliverse: ⚙️ Enhanced · 原生参数版'
-desc: |-
-  中国站界面与功能增强，支持原生参数及 App 内详细设置。
-  自定义参数仅支持 Stash 3.7 及以上版本。
+desc: '中国站界面与功能增强，支持原生参数及 App 内详细设置（需 Stash 3.7+）。'
 openUrl: https://biliverse.github.io/guide/enhanced
 author: 'your98k'
 homepage: https://biliverse.github.io/guide/enhanced
@@ -15,6 +13,7 @@ arguments-version: 1
 arguments:
   Home_Switch:
     title: '[首页] 启用自定义功能'
+    description: 开启后按下方参数自定义首页标签与按钮；关闭则保留哔哩哔哩默认首页。
     type: switch
     default: true
   Home_Tab:
@@ -47,6 +46,7 @@ arguments:
     description: 需存在于最终首页标签页中；不存在时使用第一个已选标签。
   Home_Top_left:
     title: '[首页] 顶栏（左侧）按钮（用户头像）'
+    description: 选择首页左上角按钮跳转目标：用户中心或短视频入口。
     type: select
     default: mine
     options:
@@ -74,6 +74,7 @@ arguments:
     description: 请选择启用的底部导航栏按钮，最多6个。 使用英文逗号分隔，保留输入顺序；留空表示不选。可选：home=首页；dynamic=动态；publish=发布；ogv=节目（港澳台）；mall=会员购；messages=消息；mine=我的
   Region_Switch:
     title: '[分区] 启用此标签页自定义功能'
+    description: 开启后按下方分区列表自定义分区页入口；关闭则恢复默认分区布局。
     type: switch
     default: true
   Region_Index:
@@ -84,6 +85,7 @@ arguments:
     description: 选择要显示的分区。 使用英文逗号分隔，保留输入顺序；留空表示不选。可选：1=动画；3=音乐；4=游戏；5=娱乐；11=电视剧；13=番剧；23=电影；36=知识；119=鬼畜；129=舞蹈；155=时尚；160=生活；167=国创；177=纪录片；181=影视；188=科技；202=资讯；211=美食；217=动物圈；223=汽车；234=运动；6544=番劇(港澳台)；65537=直播；65539=游戏中心；65541=专栏；65545=放映厅；65549=工房集市；65550=游戏赛事；65551=小黑屋；65552=全区排行榜；65553=活动中心；65555=漫画；65556=原創排行榜；65557=公开课；65559=VLOG；65560=课堂；65561=专题中心；65563=新歌热榜；95636=韩综(港澳台)；168312=節目(港澳台)
   Mine_Switch:
     title: '[我的] 启用此标签页自定义功能'
+    description: 开启后精简并自定义手机端“我的”页面各模块；关闭则保留原始页面。
     type: switch
     default: true
   Mine_Shortcuts:
@@ -112,6 +114,7 @@ arguments:
     description: ' 使用英文逗号分隔，保留输入顺序；留空表示不选。可选：4021=联系客服；4022=设置；742=稿件管理（白色版）；812=听视频；950=青少年模式（概念版）；964=青少年守护；1028=我的NFT'
   Mine_iPad_Switch:
     title: '[我的 iPad版] 启用此标签页自定义功能'
+    description: 开启后精简并自定义 iPad 端“我的”页面各模块；关闭则保留原始页面。
     type: switch
     default: true
   Mine_iPad_Upper:
@@ -134,6 +137,7 @@ arguments:
     description: ' 使用英文逗号分隔，保留输入顺序；留空表示不选。可选：797=我的客服；798=设置；1070=青少年守护'
   LogLevel:
     title: '[调试] 日志等级'
+    description: 控制脚本输出到 Stash 日志的详细程度；日常建议 WARN，排查问题可选 DEBUG。
     type: select
     default: WARN
     options:
@@ -152,6 +156,7 @@ arguments:
   Storage:
     type: select
     title: 配置优先来源
+    description: 指定原生覆写参数、App 内偏好面板与内置默认配置之间的优先级。
     default: Argument
     options:
     - value: Argument

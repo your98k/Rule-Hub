@@ -1,7 +1,5 @@
 name: '微博去广告'
-desc: |-
-  微博与微博国际版净化,原生实现,不依赖远程脚本。
-  覆盖开屏、信息流、详情与评论、搜索与发现、超话、个人页、视频与浮层;自定义参数仅支持 Stash 3.7 及以上版本。
+desc: '微博与微博国际版原生净化，覆盖开屏、信息流、评论、热搜、超话与个人页（需 Stash 3.7+）。'
 category: '去广告'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/WeiBo.png'
 openUrl: 'https://apps.apple.com/cn/app/id350962117'
@@ -30,10 +28,12 @@ arguments:
   interest_user:
     type: switch
     title: 可能感兴趣的人/超话
+    description: 移除信息流与发现页的“可能感兴趣的人/超话”推荐卡片，关闭后恢复显示。
     default: true
   home_vip:
     type: switch
     title: 个人页会员卡片
+    description: 移除个人中心页面的微博会员推广卡片，关闭后保留原卡片。
     default: true
   lvzhou:
     type: switch

@@ -2,9 +2,7 @@
 # Native form adaptation of Biliverse Global v0.9.3; core author attribution retained.
 # Arrays prepend by default; no CA, proxy group, routing rules or persistent settings are replaced.
 name: '📺 BiliBili: 🌐 Global · 原生参数版'
-desc: |-
-  中国站自动线路及全区搜索，在覆写参数中设置地区与策略。
-  自定义参数仅支持 Stash 3.7 及以上版本。
+desc: '中国站自动线路及全区搜索，支持原生参数设置地区与策略（需 Stash 3.7+）。'
 openUrl: https://biliverse.github.io/guide/global
 author: 'your98k'
 homepage: https://biliverse.github.io/guide/global
@@ -17,29 +15,34 @@ arguments:
   ForceHost:
     type: select
     title: CDN 主机名类型
-    default: 1
+    description: 选择视频流 CDN 地址类型；改用 IP 可减少 DNS 劫持但可能影响域名分流，推荐 HTTP 域名。
+    default: '1'
     options:
-    - value: 0
+    - value: '0'
       label: IP 地址（影响域名分流）
-    - value: 1
+    - value: '1'
       label: HTTP 域名（推荐）
-    - value: 2
+    - value: '2'
       label: HTTPS 域名
   EnableCHN:
     type: switch
     title: 启用中国大陆
+    description: 开启后允许自动匹配中国大陆节点或策略组；关闭则跳过中国大陆地区。
     default: true
   EnableHKG:
     type: switch
     title: 启用中国香港
+    description: 开启后允许自动匹配中国香港节点或策略组；关闭则跳过香港地区。
     default: true
   EnableMAC:
     type: switch
     title: 启用中国澳门
+    description: 开启后允许自动匹配中国澳门节点或策略组；关闭则跳过澳门地区。
     default: false
   EnableTWN:
     type: switch
     title: 启用中国台湾
+    description: 开启后允许自动匹配中国台湾节点或策略组；关闭则跳过台湾地区。
     default: true
   ProxyCHN:
     type: input
@@ -68,6 +71,7 @@ arguments:
   LogLevel:
     type: select
     title: 脚本日志等级
+    description: 控制脚本输出到 Stash 日志的详细程度；日常建议 WARN，排查问题可选 DEBUG。
     default: WARN
     options:
     - value: 'OFF'
