@@ -122,7 +122,7 @@ http:
       require-body: true
       binary-mode: true
       max-size: 0
-      timeout: 30
+      timeout: 10
       engine: webkit
       argument: '{"autoHd":${args.autoHd|json},"blockAi":${args.blockAi|json},"blockGames":${args.blockGames|json},"blockShorts":${args.blockShorts|json},"blockStore":${args.blockStore|json},"blockUpload":${args.blockUpload|json},"blockVerticalLive":${args.blockVerticalLive|json},"jumpAhead":${args.jumpAhead|json},"onTheGo":${args.onTheGo|json},"homeFeedPatch":${args.homeFeedPatch|json},"captionLang":${args.captionLang|json},"lyricLang":${args.lyricLang|json}}'
     - name: YouTube.Stash.key
@@ -131,7 +131,7 @@ http:
       require-body: true
       binary-mode: true
       max-size: 0
-      timeout: 20
+      timeout: 10
       engine: webkit
       argument: '{"autoHd":${args.autoHd|json},"blockAi":${args.blockAi|json},"blockGames":${args.blockGames|json},"blockShorts":${args.blockShorts|json},"blockStore":${args.blockStore|json},"blockUpload":${args.blockUpload|json},"blockVerticalLive":${args.blockVerticalLive|json},"jumpAhead":${args.jumpAhead|json},"onTheGo":${args.onTheGo|json},"homeFeedPatch":${args.homeFeedPatch|json},"captionLang":${args.captionLang|json},"lyricLang":${args.lyricLang|json}}'
     - name: YouTube.Stash.ump
@@ -140,7 +140,7 @@ http:
       require-body: true
       binary-mode: true
       max-size: 0
-      timeout: 30
+      timeout: 10
       engine: webkit
       argument: '{"autoHd":${args.autoHd|json},"blockAi":${args.blockAi|json},"blockGames":${args.blockGames|json},"blockShorts":${args.blockShorts|json},"blockStore":${args.blockStore|json},"blockUpload":${args.blockUpload|json},"blockVerticalLive":${args.blockVerticalLive|json},"jumpAhead":${args.jumpAhead|json},"onTheGo":${args.onTheGo|json},"homeFeedPatch":${args.homeFeedPatch|json},"captionLang":${args.captionLang|json},"lyricLang":${args.lyricLang|json}}'
     - name: YouTube.Stash.timedtext
@@ -149,7 +149,7 @@ http:
       require-body: true
       binary-mode: true
       max-size: 0
-      timeout: 30
+      timeout: 10
       engine: webkit
       argument: '{"captionLang":${args.captionLang|json}}'
 script-providers:

@@ -1,9 +1,5 @@
 name: ' iRingo: 📍 Location'
-desc: |-
-  自定义「定位服务」
-  通过「基于网络的地区检测」结果始终为用户设置的地区
-  注：该覆写包含代理规则。
-  自定义参数仅支持 Stash 3.7 及以上版本。
+desc: '自定义 Apple 网络定位地区检测结果（含代理规则，需 Stash 3.7+）。'
 openUrl: 'http://boxjs.com/#/app/iRingo.Location'
 author: 'your98k'
 homepage: 'https://NSRingo.github.io/guide/GeoServices/location'
@@ -63,6 +59,7 @@ arguments:
   log_level:
     type: select
     title: 脚本日志等级
+    description: 控制脚本输出到 Stash 日志的详细程度；日常建议 WARN，排查问题可选 DEBUG。
     default: WARN
     options:
       - value: 'OFF'

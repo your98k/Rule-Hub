@@ -32,9 +32,11 @@ http:
     - name: 'migu_ads'
       match: '^https://.*miguvideo\.com/app-management/v\d/staticcache/navigation-list/miguvideo/ios'
       type: 'response'
+      require-body: true
     - name: 'migu_ads'
       match: '^https://.*miguvideo\.com/display/v\d/static/PERSONAL_CENTER'
       type: 'response'
+      require-body: true
 script-providers:
   migu_vip:
     url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/raw.githubusercontent.com/ZenmoFeiShi__Qx/main/migu_vip.js'

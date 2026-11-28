@@ -23,9 +23,11 @@ http:
     - name: 'X_ads'
       match: '^https?://x\.com/i/api/graphql/[^/]+/(HomeTimeline|HomeLatestTimeline|TweetDetail)'
       type: 'response'
+      require-body: true
     - name: 'XWeb_enhance'
       match: '^https?://x\.com/i/api/graphql/[^/]+/PinnedTimelines\?'
       type: 'response'
+      require-body: true
       argument: '{${args.pinned_tags}}'
 script-providers:
   X_ads:

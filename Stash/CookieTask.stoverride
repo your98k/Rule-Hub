@@ -103,12 +103,14 @@ http:
     - name: 'wechat_pay_coupon'
       match: '^https://payapp\.weixin\.qq\.com/(coupon-center-user/home/login|coupon-center-award/award/detail)'
       type: 'response'
+      require-body: true
     - name: 'WeiboCookieTask'
       match: '^https?://api\.weibo\.cn/\d/users/show'
       type: 'request'
     - name: 'weibotalk_cookie'
       match: '^https://api\.weibo\.cn/2/(statuses/container_timeline_topicsub|page/button)'
       type: 'request'
+      require-body: true
     - name: 'BiliBiliDailyBonus'
       match: '^https?://app\.bilibili\.com/x/resource/fingerprint\?'
       type: 'request'

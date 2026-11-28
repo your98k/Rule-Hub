@@ -1,7 +1,5 @@
 name: '广告平台拦截器'
-desc: |-
-  广告平台拦截器，拦截腾讯/字节/快手/百度/优量汇/友盟/汇量等主流广告 SDK 的请求
-  依赖型插件：需配合各应用去广告覆写使用，并保持排在靠前位置
+desc: '拦截腾讯、字节、快手、百度、优量汇、友盟、汇量等主流广告 SDK 请求（依赖型覆写，建议置顶）。'
 category: '去广告, 依赖'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/Website_icon/120px/TencentAd.png'
 homepage: 'https://hub.kelee.one'
@@ -22,9 +20,9 @@ http:
 
 rules:
   - 'DOMAIN-KEYWORD,adstrategy,REJECT'
-  - 'AND, ((DOMAIN-KEYWORD, tnc), (OR, ((DOMAIN-SUFFIX, capcutapi.com), (DOMAIN-SUFFIX, zijieapi.com), (DOMAIN-SUFFIX, isnssdk.com), (DOMAIN-SUFFIX, toutiaoapi.com), (DOMAIN-SUFFIX, bytedance.com), (DOMAIN-SUFFIX, snssdk.com), (DOMAIN-SUFFIX, sgsnssdk.com)))), DIRECT'
-  - 'AND, ((DOMAIN-KEYWORD, -ad-), (DOMAIN-SUFFIX, byteimg.com)), REJECT'
-  - 'AND, ((DOMAIN-KEYWORD, ads), (DOMAIN-KEYWORD, -normal.zijieapi.com)), REJECT'
+  - 'AND,((DOMAIN-KEYWORD,tnc),(OR,((DOMAIN-SUFFIX,capcutapi.com),(DOMAIN-SUFFIX,zijieapi.com),(DOMAIN-SUFFIX,isnssdk.com),(DOMAIN-SUFFIX,toutiaoapi.com),(DOMAIN-SUFFIX,bytedance.com),(DOMAIN-SUFFIX,snssdk.com),(DOMAIN-SUFFIX,sgsnssdk.com)))),DIRECT'
+  - 'AND,((DOMAIN-KEYWORD,-ad-),(DOMAIN-SUFFIX,byteimg.com)),REJECT'
+  - 'AND,((DOMAIN-KEYWORD,ads),(DOMAIN-KEYWORD,-normal.zijieapi.com)),REJECT'
   - 'DOMAIN,lf-ad-ies.bytecdn.cn,REJECT'
   - 'DOMAIN,dig.bdurl.net,REJECT'
   - 'DOMAIN,extlog.snssdk.com,REJECT'
@@ -141,7 +139,6 @@ rules:
   - 'DOMAIN-SUFFIX,imtmp.net,REJECT'
   - 'DOMAIN-SUFFIX,gdtimg.com,REJECT'
   - 'DOMAIN-SUFFIX,ugdtimg.com,REJECT'
-  - 'IP-CIDR,47.110.187.87/32,REJECT,no-resolve'
   - 'DOMAIN-SUFFIX,opadlink.com,REJECT'
   - 'DOMAIN-SUFFIX,staevent.work,REJECT'
   - 'DOMAIN-SUFFIX,openinstall.online,REJECT'
@@ -202,7 +199,7 @@ rules:
   - 'DOMAIN,adashx.m.taobao.com,REJECT'
   - 'DOMAIN,applog.uc.cn,REJECT'
   - 'DOMAIN,atoken.m.taobao.com,REJECT'
-  - 'AND, ((DOMAIN-KEYWORD, adash), (DOMAIN-SUFFIX, ut.taobao.com)), REJECT'
+  - 'AND,((DOMAIN-KEYWORD,adash),(DOMAIN-SUFFIX,ut.taobao.com)),REJECT'
   - 'DOMAIN,baichuan-sdk.alicdn.com,REJECT'
   - 'DOMAIN,acs4baichuan.m.taobao.com,REJECT'
   - 'DOMAIN,nbsdk-baichuan.alicdn.com,REJECT'

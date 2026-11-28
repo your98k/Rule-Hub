@@ -95,35 +95,35 @@ http:
       type: response
       require-body: true
       max-size: 2097152
-      timeout: 30
+      timeout: 10
     - name: jd-price-cookie
       match: '^${args.manmanbuy_cookie}https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu\/?(?:\?.*)?$'
       type: request
       require-body: true
       max-size: 1048576
-      timeout: 30
+      timeout: 10
     - name: jd-price-title-embed
       match: '^${args.jdprice_title_embed}https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=(?:wareBusiness|serverConfig|basicConfig)'
       type: response
       require-body: true
       max-size: 2097152
-      timeout: 60
+      timeout: 15
     - name: jd-price-detail-notify
       match: '^${args.jdprice_detail_notify}https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html'
       type: request
-      timeout: 60
+      timeout: 15
     - name: jd-price-detail-embed-table
       match: '^${args.jdprice_detail_table}https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html'
       type: response
       require-body: true
       max-size: 2097152
-      timeout: 60
+      timeout: 15
     - name: jd-price-detail-embed-line
       match: '^${args.jdprice_detail_line}https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html'
       type: response
       require-body: true
       max-size: 2097152
-      timeout: 60
+      timeout: 15
 
 script-providers:
   jd-remove-ads:
