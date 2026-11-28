@@ -1,12 +1,5 @@
 name: 'FilmNoir解锁内购'
-desc: |-
-  解锁 FilmNoir Plus(响应改写,仅本机生效,不经过任何第三方服务)。
-  · 只处理 FilmNoir 的 api.revenuecat.com 请求;请求侧解除 RevenueCat 的条件缓存,
-    避免服务端返回 304 导致响应脚本拿不到 body;响应侧在真实 customer info 上补写
-    plus / premier 权益与订阅记录,到期日 2099-12-31。
-  · 其他 App、非 JSON、结构不符、开关关闭时一律原样放行,不会让内购页报错。
-  · 只影响 App 客户端显示,不改 Apple 真实订阅;系统订阅页的到期日不受影响。
-  · 自定义参数仅支持 Stash 3.7 及以上版本。
+desc: '本地响应改写解锁 FilmNoir Plus/Premier 权益（仅客户端显示，不影响 Apple 订阅，需 Stash 3.7+）。'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/FilmNoir.png'
 category: '内购解锁'
 date: '2026-11-18'
@@ -71,7 +64,7 @@ arguments:
     default: '2099'
     options:
       - value: '2099'
-        label: 2099-12-31
+        label: '2099-12-31'
       - value: nil
         label: null(永久)
   verbose:

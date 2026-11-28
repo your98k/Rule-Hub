@@ -133,12 +133,28 @@ def main():
             if k in d and not isinstance(d[k], str):
                 issues.append((f, k, f'必须是字符串，实际是 {type(d[k]).__name__}'))
         h = d.get('http') or {}
-        hosts = [x.lstrip('-').lower() for x in (h.get('mitm') or [])]
+        hosts = [str(x).lstrip('-').lower() for x in (h.get('mitm') or [])]
+        http_engine_hosts = [str(x).lstrip('-').lower() for x in (h.get('force-http-engine') or [])]
 
-        def covered(hh):
-            hh = hh.lstrip('*.')
-            return any(hh == x.lstrip('*.') or hh.endswith('.' + x.lstrip('*.'))
-                       or x.lstrip('*.').endswith('.' + hh) for x in hosts)
+        def covered(hh, pool=hosts):
+            hh = hh.split(':')[0].lstrip('*.')
+            for raw_x in pool:
+                x = raw_x.split(':')[0]
+                if x in ('*', '*.*'):
+                    return True
+                xl = x.lstrip('*.')
+                if hh == xl or hh.endswith('.' + xl) or xl.endswith('.' + hh):
+                    return True
+            return False
+
+        def check_pattern_mitm(pat, kind):
+            pat_s = str(pat)
+            is_plain_http = bool(re.match(r'^(?:\(\?[imsx]+\))?\^http://', pat_s))
+            pool = (hosts + http_engine_hosts) if is_plain_http else hosts
+            target_label = 'mitm/force-http-engine' if is_plain_http else 'mitm'
+            for hh in host_candidates(pat_s):
+                if not covered(hh, pool):
+                    issues.append((f, kind, f'域名未入 {target_label}: {hh}'))
 
         for r in h.get('url-rewrite') or []:
             s = str(r).split(' ')
@@ -149,9 +165,7 @@ def main():
                 issues.append((f, 'url-rewrite', f'target 非法: {s[1][:40]}'))
             if s[2] not in URL_ACT:
                 issues.append((f, 'url-rewrite', f'action 非法: {s[2]}'))
-            for hh in host_candidates(s[0]):
-                if not covered(hh):
-                    issues.append((f, 'url-rewrite', f'域名未入 mitm: {hh}'))
+            check_pattern_mitm(s[0], 'url-rewrite')
 
         for key, acts in (('body-rewrite', BODY_ACT), ('header-rewrite', HDR_ACT)):
             for r in h.get(key) or []:
@@ -167,9 +181,7 @@ def main():
                     issues.append((f, key, 'json-add 需要 <路径> <值> 两个参数'))
                 elif s[1] in ('response-json-del', 'request-json-del') and len(s) < 3:
                     issues.append((f, key, 'json-del 需要至少一个路径'))
-                for hh in host_candidates(s[0]):
-                    if not covered(hh):
-                        issues.append((f, key, f'域名未入 mitm: {hh}'))
+                check_pattern_mitm(s[0], key)
 
         for m in h.get('mock') or []:
             if not isinstance(m, dict) or 'match' not in m or not ('text' in m or 'base64' in m):
@@ -181,23 +193,29 @@ def main():
                 except Exception:
                     issues.append((f, 'mock', 'text 不是合法 JSON（检查是否残留 \\" 转义）'))
 
-        # jq 表达式语法校验（有 jq 才做；CI 与 box 环境均有）
-        if HAVE_JQ:
-            for r in h.get('body-rewrite') or []:
-                parts = str(r).split(' ', 2)
-                if len(parts) == 3 and parts[1] == 'response-jq':
+        # jq 表达式语法与嵌套深度校验（有 jq 才做语法校验；深度限制对齐 Stash 300 层上限）
+        for r in h.get('body-rewrite') or []:
+            parts = str(r).split(' ', 2)
+            if len(parts) == 3 and parts[1] in ('request-jq', 'response-jq'):
+                expr_no_str = re.sub(r'"(?:\\.|[^"\\])*"', '""', parts[2])
+                comma_cnt = expr_no_str.count(',')
+                pipe_cnt = expr_no_str.count('|')
+                if comma_cnt >= 250 or pipe_cnt >= 250:
+                    issues.append((f, parts[1],
+                                   f'jq 逗号/管道过多（,={comma_cnt}, |={pipe_cnt}），可能超过 Stash 300 层嵌套上限，请改用 split()+delpaths()'))
+                if HAVE_JQ:
                     # 参数占位符 ${args.xxx} 由 Stash 在应用覆写时展开，
                     # 静态校验前先替换成 true，否则 jq 会误报语法错
                     expr = re.sub(r'\$\{args\.[A-Za-z0-9_]+\}', 'true', parts[2])
                     pr = subprocess.run([JQ, '-n', expr],
                                         capture_output=True, text=True, timeout=10)
-                    # 只把语法错误算问题：jq -n 是空输入求值，
+                    # 只把语法/编译错误算问题：jq -n 是空输入求值，
                     # 依赖具体结构的运行时错误（如 Cannot iterate over null）属正常
                     err = pr.stderr or ''
                     if pr.returncode != 0 and re.search(
-                            r'syntax error|unexpected|Unterminated|Expected|unexpected end',
+                            r'syntax error|unexpected|Unterminated|Expected|unexpected end|is not defined|compile error',
                             err, re.I):
-                        issues.append((f, 'response-jq', 'jq 语法错误: ' + err.strip().split('\n')[0][:110]))
+                        issues.append((f, parts[1], 'jq 编译/语法错误: ' + err.strip().split('\n')[0][:110]))
 
         for i, sc in enumerate(h.get('script') or []):
             for k in ('name', 'match', 'type', 'argument', 'engine'):
@@ -215,11 +233,15 @@ def main():
             if isinstance(av, dict):
                 if not (av.get('description') or '').strip():
                     issues.append((f, 'arguments', f'{an} 缺少 description（需写明开启/关闭的影响与可能的异常）'))
-        # arguments 的 label/value 必须是字符串，否则 YAML 会把 yes/no 解析成布尔
+        # arguments 的 label/value 必须是字符串，否则 YAML 会把 yes/no 解析成布尔；
+        # select/带 options 参数的 default 也必须是字符串
         for an, spec in (d.get('arguments') or {}).items():
             if not isinstance(spec, dict):
                 continue
-            for oi, opt in enumerate(spec.get('options') or []):
+            opts = spec.get('options') or []
+            if (spec.get('type') == 'select' or opts) and 'default' in spec and not isinstance(spec['default'], str):
+                issues.append((f, 'arguments', f'{an}.default 必须是字符串（实际是 {type(spec["default"]).__name__}）'))
+            for oi, opt in enumerate(opts):
                 if isinstance(opt, dict):
                     for k in ('label', 'value'):
                         if k in opt and not isinstance(opt[k], str):
@@ -229,21 +251,41 @@ def main():
             for k in ('match', 'text', 'base64'):
                 if k in mk and not isinstance(mk[k], str):
                     issues.append((f, 'mock', f'[{i}].{k} 必须是字符串'))
+            if isinstance(mk, dict) and mk.get('match'):
+                check_pattern_mitm(mk['match'], 'mock')
 
         providers = d.get('script-providers') or {}
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         for s in h.get('script') or []:
             if not s.get('name') or not s.get('match') or s.get('type') not in ('request', 'response'):
                 issues.append((f, 'script', '缺 name/match/type'))
             elif s['name'] not in providers:
                 issues.append((f, 'script', f"provider 未定义: {s['name']}"))
+            else:
+                check_pattern_mitm(s['match'], 'script')
+                stype = s.get('type')
+                if stype in ('request', 'response') and s.get('require-body') is not True:
+                    purl = str((providers.get(s['name']) or {}).get('url') or '')
+                    m_loc = re.search(r'/your98k/Rule-Hub/main/(Script/[^?#\s]+)$', purl)
+                    if m_loc:
+                        local_js = os.path.join(repo_root, m_loc.group(1))
+                        if os.path.isfile(local_js):
+                            js_txt = open(local_js, encoding='utf-8', errors='ignore').read()
+                            body_pat = rf'\${stype}\s*(?:\.\s*body|\[\s*[\'"]body[\'"]\s*\])'
+                            if re.search(body_pat, js_txt):
+                                issues.append((f, 'script', f"{s['name']} 读取 ${stype}.body 但缺 require-body: true"))
 
         for r in d.get('rules') or []:
             if len(str(r).split(',')) < 3:
                 issues.append((f, 'rules', f'字段不足: {str(r)[:50]}'))
 
-        # 仓库约定：IP 类规则必须带 no-resolve，否则域名目标会触发本地解析、Fake-IP 失效
+        # 仓库约定：IP 类规则必须带 no-resolve，否则域名目标会触发本地解析、Fake-IP 失效；
+        # 端口规则用 Stash 原生 DST-PORT，不用 Loon 的 DEST-PORT
         for key in ('rules', 'pre-matching'):
             for r in d.get(key) or []:
+                rs = str(r)
+                if re.search(r'(?:^|\()DEST-PORT,', rs):
+                    issues.append((f, key, f'应使用 Stash 原生 DST-PORT 而非 DEST-PORT: {rs[:60]}'))
                 for seg in ip_rules_without_no_resolve(r):
                     issues.append((f, key, f'IP 类规则缺 no-resolve: {seg[:60]}'))
 

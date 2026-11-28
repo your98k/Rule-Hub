@@ -4,7 +4,7 @@ const mtqxUrl = (typeof $request !== "undefined" && $request && $request.url) ||
 const mtqxHideTabs = ["video", "xiaotuan"];
 const mtqxKeepTabs = ["homepage", "mine"];
 const mtqxFeedScenes = ["gwc_feed1_2265", "personalcenter_2154"];
-const mtqxMineHide = ["mine_cross_recommend", "mine_walletV3", "mine_serviceV3"];
+const mtqxMineHide = ["mine_cross_recommend"];
 const mtqxSearchHide = ["EntranceHotwordsV2Hotwords", "EntranceHotwordsV2ContentCard"];
 
 function mtqxIsObj(v) {

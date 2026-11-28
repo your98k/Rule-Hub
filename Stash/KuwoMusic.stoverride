@@ -8,9 +8,6 @@ category: '去广告'
 date: '2026-11-16'
 version: '1.0.0'
 
-rules:
-  - 'IP-CIDR,111.206.98.63/32,REJECT,no-resolve'
-
 http:
   mitm:
     - '*.kuwo.cn'
@@ -30,7 +27,7 @@ http:
       type: response
       require-body: true
       max-size: 10485760
-      timeout: 60
+      timeout: 10
       engine: auto
     - name: 'kuwo-1'
       match: '^https?://(mgxhtj|nmobi|searchrecterm)\.kuwo\.cn/(mgxh|mobi|recterm)\.s'

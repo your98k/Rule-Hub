@@ -3,7 +3,7 @@ desc: |-
   过滤百度网盘广告，解锁部分SVIP功能。
 author: 'your98k'
 homepage: 'https://github.com/harmonizr/loon-plugins'
-icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/BaiduNetDisk.png'
+icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/baidunetdisk.png
 date: '2026-10-02 12:00'
 openUrl: 'https://apps.apple.com/app/id547166701'
 category: '去广告, 解锁会员'
@@ -37,21 +37,26 @@ http:
     - name: 'bdpan_ads'
       match: '^https?://afd\.baidu\.com/afd/entry'
       type: 'response'
+      require-body: true
     - name: 'bdpan_ads'
       match: '^https://pan\.baidu\.com/feed/cardinfos'
       type: 'response'
+      require-body: true
     - name: 'bdpan_ads'
       match: '^https://pan\.baidu\.com/rest/.*/membership/user\?method=gamecenter'
       type: 'response'
+      require-body: true
     - name: 'bdcloud'
       match: '^https?://pan\.baidu\.com/(act/.+/(activityentry|bchannel|cardwelfare|skin)|rest/.+/(membership/user|pcs/adv)|feed/cardinfos|api/(user/getinfo|quota|loginstatus|account/getprivilege)|buy/ad/conf|wap/vip|coins/taskcenter/homensr)'
       type: 'response'
+      require-body: true
     - name: 'bdpan_unlock'
       match: '^https://pan\.baidu\.com/api/streaming\?app_id=\d+&type=M3U8_HQ_1080'
       type: 'request'
     - name: 'bdpan_unlock'
       match: '^https://pan\.baidu\.com/rest/.*/membership/user'
       type: 'response'
+      require-body: true
 script-providers:
   bdpan_ads:
     url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/ddgksf2013.top/scripts/bdpan.ads.js'

@@ -1,8 +1,5 @@
 name: 'HTTPDNS 拦截器'
-desc: |-
-  拦截常见 HTTPDNS / HTTPSDNS 服务,确保这些请求都落在 Stash 的 DNS 框架内;
-  是所有去广告类覆写的依赖项。161 条规则 + 6 条 url-rewrite,无需 MitM 也可生效;
-  仅 4 条 JSON 接口改写依赖 MitM。
+desc: '拦截常见 HTTPDNS/HTTPSDNS 服务，避免广告请求绕过 Stash DNS 分流，作为去广告覆写基础依赖。'
 icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/HTTPDNS.png'
 category: '去广告'
 date: '2026-11-18'
@@ -17,10 +14,10 @@ rules:
   - 'USER-AGENT,httpsdns*,REJECT'
   - 'USER-AGENT,Httpdns*,REJECT'
   - 'USER-AGENT,Httpsdns*,REJECT'
-  - 'AND,((URL-REGEX,^http://119\.29\.29\.90/d\?), (USER-AGENT, %E5%98%80%E5%97%92%E5%87%BA%E8%A1%8C*)),DIRECT'
-  - 'AND,((URL-REGEX,^http://119\.29\.29\.90/d\?), (USER-AGENT, 嘻哈出行*)),DIRECT'
-  - 'AND,((URL-REGEX,^http://119\.28\.28\.90/d\?), (USER-AGENT, %E5%98%80%E5%97%92%E5%87%BA%E8%A1%8C*)),DIRECT'
-  - 'AND,((URL-REGEX,^http://119\.28\.28\.90/d\?), (USER-AGENT, 嘻哈出行*)),DIRECT'
+  - 'AND,((URL-REGEX,^http://119\.29\.29\.90/d\?),(USER-AGENT,%E5%98%80%E5%97%92%E5%87%BA%E8%A1%8C*)),DIRECT'
+  - 'AND,((URL-REGEX,^http://119\.29\.29\.90/d\?),(USER-AGENT,嘻哈出行*)),DIRECT'
+  - 'AND,((URL-REGEX,^http://119\.28\.28\.90/d\?),(USER-AGENT,%E5%98%80%E5%97%92%E5%87%BA%E8%A1%8C*)),DIRECT'
+  - 'AND,((URL-REGEX,^http://119\.28\.28\.90/d\?),(USER-AGENT,嘻哈出行*)),DIRECT'
   - 'URL-REGEX,^http://((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:/v?[0-9]+)?/(?:sign_)?(?:(?:d|ss)[46]?|resolve)\?,REJECT'
   - 'URL-REGEX,^http://\[[0-9a-fA-F:]+\](?:/v?[0-9]+)?/(?:sign_)?(?:(?:d|ss)[46]?|resolve)\?,REJECT'
   - 'DOMAIN,yyapp-httpdns.gslb.yy.com,REJECT'

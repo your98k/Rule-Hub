@@ -44,7 +44,7 @@ http:
       type: request
       require-body: true
       argument: 'Bypass=${args.Bypass}&Strategy=${args.Strategy}'
-      timeout: 20
+      timeout: 15
 
 script-providers:
   revenuecat-relay:
