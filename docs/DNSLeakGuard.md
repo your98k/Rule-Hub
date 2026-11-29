@@ -2,7 +2,7 @@
 
 > 🔰 **第一次用、只想知道「DNS 出口」填什么？** 先看 [新手教程](DNSLeakGuard-新手教程.md)，一页看完就能跑。
 
-[Stash 覆写](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DNSLeakGuard.stoverride) · 作者：your98k · v1.4.0（2026-11-29）
+[Stash 覆写](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DNSLeakGuard.stoverride) · 作者：your98k · v1.5.0（2026-11-29）
 
 目标是让 **Stash 本地需要做的海外与未归类公网域名查询**只交给一个 DNS-over-HTTPS（DoH）端点，并让到这个端点的连接经选定代理出去；同时让 **`geosite:cn` 命中的国内域名**默认走直连加密 DoH（如阿里 `223.6.6.6`）拿大陆 CDN IP，确保常见以 `GEOIP,CN,DIRECT` 兜底国内流量的配置不会因为拿到海外 CDN IP 而让国内软件全部误走代理。网页流量仍按原来的分流规则走。它不是全设备断网保护，也不会给检测网站单独安排一个“好看”的出口。
 
@@ -62,6 +62,17 @@
 | DNS.SB · IPv6 | `https://[2a11::]/dns-query` | 同上 |
 
 默认引导从 Cloudflare `1.0.0.1` 改为**阿里 `223.6.6.6`**：引导是直连的，而国内网络到 Cloudflare/Google 的 443 常被阻断；一旦不通就是“节点域名解析失败 → 整条 VPN 起不来”。这条是经验判断，没有在你的网络上实测；能直连 Cloudflare 的网络可以在参数里换回去。
+
+### 自定义私人 DoH（3 槽）
+
+| 参数 | 作用与填法 |
+| --- | --- |
+| 主机 / 路径 | 填域名或 IPv4（不带 `https://`）与 `/` 开头路径；不用保持默认 `192.0.2.1` + `/dns-query` |
+| 地址类型 | 域名选「域名」，纯 IPv4 选「IPv4」；**选错会导致配置加载失败**（不支持 IPv6 地址） |
+| 用于海外 / 用于国内 | 开启后分别与预设并发查询、取最快结果；**国内侧建议配直连** |
+| 出口 | 「经 DNS 出口代理」走指定节点；「直连」不走代理（适合自建国内 DoH） |
+
+NextDNS 示例：主机 `dns.nextdns.io`、路径 `/你的ID`、类型 `域名`、用于海外 `用`、出口 `经 DNS 出口代理`。不用就保持默认。
 
 ## 为什么这样设计
 
