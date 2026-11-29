@@ -1,0 +1,262 @@
+name: 'DNS 防泄漏 · 私人 DoH 自定义版'
+desc: '在标准版基础上增加 3 个自定义私人 DoH 槽（域名/IPv4，可配海外/国内与代理/直连），勿与标准版同时启用。'
+category: '网络隐私'
+author: 'your98k'
+icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Stash.png'
+openUrl: 'https://stash.wiki/features/dns-server'
+homepage: 'https://github.com/your98k/Rule-Hub'
+date: '2026-11-29'
+version: '1.0.0'
+
+arguments-version: 1
+arguments:
+  egress:
+    type: input
+    title: 'DNS 出口（必填 · 填首页「代理」里的节点名）'
+    description: '填「查 DNS 走哪个节点」。取法：Stash 首页 →「代理」→ 照抄带延迟数字、正在使用的那一行（长按可拷贝）。不要填 DIRECT/REJECT/空值/不存在的名字，不能带英文逗号。'
+    required: true
+    min-length: 1
+  upstream:
+    type: select
+    title: '默认 DNS 上游（海外及未归类域名）'
+    description: '用于海外及未命中分域策略的域名，16 家选 1 家。带「拦」字的会真屏蔽恶意/成人/广告域名，个别 App 可能报错；AdGuard「不过滤」档什么都不拦；「国内」两家给国内 CDN 结果。IPv6 选项要节点支持 IPv6。第一次用保持默认。'
+    default: '1.1.1.1'
+    options:
+      - {value: '1.1.1.1', label: 'Cloudflare · 默认'}
+      - {value: '1.1.1.2', label: 'Cloudflare · 拦恶意'}
+      - {value: '1.1.1.3', label: 'Cloudflare · 拦恶意+成人'}
+      - {value: '8.8.8.8', label: 'Google · 默认'}
+      - {value: '94.140.14.14', label: 'AdGuard · 去广告/追踪'}
+      - {value: '94.140.14.15', label: 'AdGuard · 拦成人+恶意'}
+      - {value: '94.140.14.140', label: 'AdGuard · 不过滤'}
+      - {value: '185.222.222.222', label: 'DNS.SB · 无日志'}
+      - {value: '45.11.45.11', label: 'DNS.SB · 无日志（备用）'}
+      - {value: '223.5.5.5', label: '阿里云 · 国内'}
+      - {value: '120.53.53.53', label: 'DNSPod · 国内'}
+      - {value: '[2606:4700:4700::1111]', label: 'Cloudflare · IPv6'}
+      - {value: '[2606:4700:4700::1112]', label: 'Cloudflare 拦恶意 · IPv6'}
+      - {value: '[2606:4700:4700::1113]', label: 'Cloudflare 拦恶意+成人 · IPv6'}
+      - {value: '[2001:4860:4860::8888]', label: 'Google · IPv6'}
+      - {value: '[2a09::]', label: 'DNS.SB · IPv6'}
+  cn_dns:
+    type: select
+    title: '国内域名 DNS（防国内 App 误走代理）'
+    description: 'geosite:cn 命中的国内域名由此解析，默认直连国内加密 DoH 拿大陆 IP，保证 GEOIP,CN 正常直连；海外与防泄漏测试域名不走这里。如需严格全走代理，请选最后一项（仅限自带国内域名白名单的配置）。'
+    default: 'https://223.6.6.6/dns-query'
+    options:
+      - {value: 'https://223.6.6.6/dns-query', label: '阿里云 223.6.6.6 · 国内直连 DoH（推荐）'}
+      - {value: 'https://1.12.12.12/dns-query', label: 'DNSPod 1.12.12.12 · 国内直连 DoH'}
+      - {value: 'system', label: '系统 DNS · 运营商/本地网络'}
+      - {value: 'https://1.1.1.1/dns-query', label: 'Cloudflare 1.1.1.1 · 走代理（严格模式）'}
+  bootstrap:
+    type: select
+    title: '引导 DNS'
+    description: '只用来解析节点域名，直连出站。国内网络保持默认阿里 223.6.6.6；换成 Cloudflare/Google 在国内常连不通，表现为节点解析失败、整条 VPN 起不来。网站查询不会交给它。'
+    default: 'https://223.6.6.6/dns-query'
+    options:
+      - {value: 'https://223.6.6.6/dns-query', label: '阿里云 223.6.6.6 · 国内可达'}
+      - {value: 'https://1.12.12.12/dns-query', label: 'DNSPod 1.12.12.12 · 国内可达'}
+      - {value: 'https://1.0.0.1/dns-query', label: 'Cloudflare 1.0.0.1'}
+      - {value: 'https://8.8.4.4/dns-query', label: 'Google 8.8.4.4'}
+      - {value: 'https://[2606:4700:4700::1001]/dns-query', label: 'Cloudflare · IPv6'}
+      - {value: 'https://[2001:4860:4860::8844]/dns-query', label: 'Google · IPv6'}
+      - {value: 'https://[2a11::]/dns-query', label: 'DNS.SB · IPv6'}
+  c1_host:
+    type: input
+    title: '自定义 1 · 主机'
+    description: '私人 DoH 的域名或 IPv4（如 dns.nextdns.io），不带 https:// 和路径，不能有逗号；不用就保持 192.0.2.1。'
+    default: '192.0.2.1'
+    required: true
+    max-length: 253
+  c1_path:
+    type: input
+    title: '自定义 1 · 路径'
+    description: '以 / 开头，如 /dns-query 或 NextDNS 的 /abc123。'
+    default: '/dns-query'
+    required: true
+    max-length: 512
+  c1_type:
+    type: select
+    title: '自定义 1 · 地址类型'
+    description: '主机填域名选「域名」，填 IPv4 选「IPv4」；选错会导致配置加载失败。'
+    default: 'GEOIP'
+    options:
+      - {value: 'GEOIP', label: '域名'}
+      - {value: 'IP-CIDR', label: 'IPv4'}
+  c1_os:
+    type: select
+    title: '自定义 1 · 用于海外'
+    description: '开启后与「默认 DNS 上游」并发查询海外及未归类域名，取最快结果。'
+    default: 'https://127.0.0.1:9/off/'
+    options:
+      - {value: 'https://127.0.0.1:9/off/', label: '不用'}
+      - {value: 'https://', label: '用'}
+  c1_cn:
+    type: select
+    title: '自定义 1 · 用于国内'
+    description: '开启后与「国内域名 DNS」并发查询 geosite:cn 域名；走代理会拿到海外 IP，国内建议配直连。'
+    default: 'https://127.0.0.1:9/off/'
+    options:
+      - {value: 'https://127.0.0.1:9/off/', label: '不用'}
+      - {value: 'https://', label: '用'}
+  c1_route:
+    type: select
+    title: '自定义 1 · 出口'
+    description: '代理 = 经「DNS 出口」节点；直连 = 不经代理（自建国内 DoH 用）。'
+    default: 'AND,((NETWORK,tcp),(NETWORK,udp))'
+    options:
+      - {value: 'AND,((NETWORK,tcp),(NETWORK,udp))', label: '经 DNS 出口代理'}
+      - {value: 'OR,((NETWORK,tcp),(NETWORK,udp))', label: '直连'}
+  c2_host:
+    type: input
+    title: '自定义 2 · 主机'
+    description: '私人 DoH 的域名或 IPv4（如 dns.nextdns.io），不带 https:// 和路径，不能有逗号；不用就保持 192.0.2.1。'
+    default: '192.0.2.1'
+    required: true
+    max-length: 253
+  c2_path:
+    type: input
+    title: '自定义 2 · 路径'
+    description: '以 / 开头，如 /dns-query 或 NextDNS 的 /abc123。'
+    default: '/dns-query'
+    required: true
+    max-length: 512
+  c2_type:
+    type: select
+    title: '自定义 2 · 地址类型'
+    description: '主机填域名选「域名」，填 IPv4 选「IPv4」；选错会导致配置加载失败。'
+    default: 'GEOIP'
+    options:
+      - {value: 'GEOIP', label: '域名'}
+      - {value: 'IP-CIDR', label: 'IPv4'}
+  c2_os:
+    type: select
+    title: '自定义 2 · 用于海外'
+    description: '开启后与「默认 DNS 上游」并发查询海外及未归类域名，取最快结果。'
+    default: 'https://127.0.0.1:9/off/'
+    options:
+      - {value: 'https://127.0.0.1:9/off/', label: '不用'}
+      - {value: 'https://', label: '用'}
+  c2_cn:
+    type: select
+    title: '自定义 2 · 用于国内'
+    description: '开启后与「国内域名 DNS」并发查询 geosite:cn 域名；走代理会拿到海外 IP，国内建议配直连。'
+    default: 'https://127.0.0.1:9/off/'
+    options:
+      - {value: 'https://127.0.0.1:9/off/', label: '不用'}
+      - {value: 'https://', label: '用'}
+  c2_route:
+    type: select
+    title: '自定义 2 · 出口'
+    description: '代理 = 经「DNS 出口」节点；直连 = 不经代理（自建国内 DoH 用）。'
+    default: 'AND,((NETWORK,tcp),(NETWORK,udp))'
+    options:
+      - {value: 'AND,((NETWORK,tcp),(NETWORK,udp))', label: '经 DNS 出口代理'}
+      - {value: 'OR,((NETWORK,tcp),(NETWORK,udp))', label: '直连'}
+  c3_host:
+    type: input
+    title: '自定义 3 · 主机'
+    description: '私人 DoH 的域名或 IPv4（如 dns.nextdns.io），不带 https:// 和路径，不能有逗号；不用就保持 192.0.2.1。'
+    default: '192.0.2.1'
+    required: true
+    max-length: 253
+  c3_path:
+    type: input
+    title: '自定义 3 · 路径'
+    description: '以 / 开头，如 /dns-query 或 NextDNS 的 /abc123。'
+    default: '/dns-query'
+    required: true
+    max-length: 512
+  c3_type:
+    type: select
+    title: '自定义 3 · 地址类型'
+    description: '主机填域名选「域名」，填 IPv4 选「IPv4」；选错会导致配置加载失败。'
+    default: 'GEOIP'
+    options:
+      - {value: 'GEOIP', label: '域名'}
+      - {value: 'IP-CIDR', label: 'IPv4'}
+  c3_os:
+    type: select
+    title: '自定义 3 · 用于海外'
+    description: '开启后与「默认 DNS 上游」并发查询海外及未归类域名，取最快结果。'
+    default: 'https://127.0.0.1:9/off/'
+    options:
+      - {value: 'https://127.0.0.1:9/off/', label: '不用'}
+      - {value: 'https://', label: '用'}
+  c3_cn:
+    type: select
+    title: '自定义 3 · 用于国内'
+    description: '开启后与「国内域名 DNS」并发查询 geosite:cn 域名；走代理会拿到海外 IP，国内建议配直连。'
+    default: 'https://127.0.0.1:9/off/'
+    options:
+      - {value: 'https://127.0.0.1:9/off/', label: '不用'}
+      - {value: 'https://', label: '用'}
+  c3_route:
+    type: select
+    title: '自定义 3 · 出口'
+    description: '代理 = 经「DNS 出口」节点；直连 = 不经代理（自建国内 DoH 用）。'
+    default: 'AND,((NETWORK,tcp),(NETWORK,udp))'
+    options:
+      - {value: 'AND,((NETWORK,tcp),(NETWORK,udp))', label: '经 DNS 出口代理'}
+      - {value: 'OR,((NETWORK,tcp),(NETWORK,udp))', label: '直连'}
+
+# 分域防泄漏：海外走预设 DoH 经代理；geosite:cn 走国内加密 DoH 防误走代理；geosite:private 保留 system。
+# 支持 3 个自定义私人 DoH 槽并发查询；关掉的槽指向 127.0.0.1:9（由首位 DIRECT,no-track 规则即时拒绝并隐藏）。
+dns:
+  follow-rule: true
+  skip-cert-verify: false
+  nameserver: #!replace
+    - 'https://${args.upstream}/dns-query'
+    - '${args.c1_os}${args.c1_host}${args.c1_path}'
+    - '${args.c2_os}${args.c2_host}${args.c2_path}'
+    - '${args.c3_os}${args.c3_host}${args.c3_path}'
+  default-nameserver: #!replace
+    - '${args.bootstrap}'
+  proxy-server-nameserver: #!replace
+    - '${args.bootstrap}'
+  fallback: #!replace
+    []
+  nameserver-policy: #!replace
+    'geosite:cn':
+      - '${args.cn_dns}'
+      - '${args.c1_cn}${args.c1_host}${args.c1_path}'
+      - '${args.c2_cn}${args.c2_host}${args.c2_path}'
+      - '${args.c3_cn}${args.c3_host}${args.c3_path}'
+    'geosite:private': 'system'
+
+# 规则模式；按默认语义前插。127.0.0.1:9 为关掉自定义槽的即时拒连占位；自定义槽按各自出口走 DIRECT 或代理；拦截非局域网 53/853。
+# 每条代理上游选项都必须有对应规则且与直连端点集合不相交（引导/国内 DoH 地址不得进代理规则）。
+rules:
+  - 'AND,((DST-PORT,9),(IP-CIDR,127.0.0.1/32,no-resolve)),DIRECT,no-track'
+  - 'AND,((${args.c1_route}),(DST-PORT,443),(DOMAIN-WILDCARD,${args.c1_host})),DIRECT'
+  - 'AND,((${args.c1_route}),(DST-PORT,443),(${args.c1_type},${args.c1_host}/32,no-resolve)),DIRECT'
+  - 'AND,((DST-PORT,443),(DOMAIN-WILDCARD,${args.c1_host})),${args.egress}'
+  - 'AND,((DST-PORT,443),(${args.c1_type},${args.c1_host}/32,no-resolve)),${args.egress}'
+  - 'AND,((${args.c2_route}),(DST-PORT,443),(DOMAIN-WILDCARD,${args.c2_host})),DIRECT'
+  - 'AND,((${args.c2_route}),(DST-PORT,443),(${args.c2_type},${args.c2_host}/32,no-resolve)),DIRECT'
+  - 'AND,((DST-PORT,443),(DOMAIN-WILDCARD,${args.c2_host})),${args.egress}'
+  - 'AND,((DST-PORT,443),(${args.c2_type},${args.c2_host}/32,no-resolve)),${args.egress}'
+  - 'AND,((${args.c3_route}),(DST-PORT,443),(DOMAIN-WILDCARD,${args.c3_host})),DIRECT'
+  - 'AND,((${args.c3_route}),(DST-PORT,443),(${args.c3_type},${args.c3_host}/32,no-resolve)),DIRECT'
+  - 'AND,((DST-PORT,443),(DOMAIN-WILDCARD,${args.c3_host})),${args.egress}'
+  - 'AND,((DST-PORT,443),(${args.c3_type},${args.c3_host}/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,223.6.6.6/32,no-resolve)),DIRECT'
+  - 'AND,((DST-PORT,443),(IP-CIDR,1.12.12.12/32,no-resolve)),DIRECT'
+  - 'AND,((DST-PORT,443),(IP-CIDR,1.1.1.1/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,1.1.1.2/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,1.1.1.3/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,8.8.8.8/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,94.140.14.14/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,94.140.14.15/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,94.140.14.140/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,185.222.222.222/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,45.11.45.11/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,223.5.5.5/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR,120.53.53.53/32,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR6,2606:4700:4700::1111/128,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR6,2606:4700:4700::1112/128,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR6,2606:4700:4700::1113/128,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR6,2001:4860:4860::8888/128,no-resolve)),${args.egress}'
+  - 'AND,((DST-PORT,443),(IP-CIDR6,2a09::/128,no-resolve)),${args.egress}'
+  - 'AND,((NOT,((GEOIP,LAN,no-resolve))),(DST-PORT,53)),REJECT'
+  - 'AND,((NOT,((GEOIP,LAN,no-resolve))),(DST-PORT,853)),REJECT'
