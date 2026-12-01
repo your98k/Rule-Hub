@@ -1,7 +1,5 @@
 name: '百度贴吧 去广告'
-desc: |-
-  去除开屏、信息流、帖内广告与直播入口,精简侧栏和个人页。需开启 MitM。
-  走 HTTP/3 的请求不经过改写与脚本,若个别广告仍在,多为 QUIC 绕行。
+desc: '去除开屏、信息流、帖内广告与直播入口,精简侧栏和个人页。需开启 MitM;走 HTTP/3 的请求不经过改写与脚本,若个别广告仍在多为 QUIC 绕行。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 icon: https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/BaiduTieba.png
