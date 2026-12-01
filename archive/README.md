@@ -16,3 +16,11 @@
 | 文件 | 原覆写名 | 下架日期 | 原因 |
 |---|---|---|---|
 | `Stash/Duolingo.AdBlock.stoverride` | 多邻国去广告 | 2026-12-01 | 解锁会员版恢复可用（Stash 内核修复了 MitM 掉登录），去广告版使命结束。它只做域名层拦截、零 MitM，是解锁版出问题时的兜底，故留档。 |
+
+## 已清理的工作分支
+
+2026-12-01 清空了 `test` 分支上遗留的 16 份多邻国变体：`Duolingo`、`AdBlock`、
+`FieldSafe`、`GoldAd`、`GoldSwap`、`LoginFix`、`Max`（含 `Doc`/`Doc2`/`Doc3`/
+`Full`/`Native`/`Port`/`Tunnel`）、`MemberMock`、`Network.Test`。
+它们是排查「开 MitM 掉登录」时留下的诊断样本，解锁版验证可用后已无保留价值；
+其中 `AdBlock` 的正文已归档在本目录下。
