@@ -225,7 +225,16 @@ script-providers:
         if (!changed) { $done({}); return; }
         var out = JSON.stringify(root);
         if (out === body) { log('no-change'); $done({}); return; }
-        log('ok vip sub=' + root.subscriberLevel + ' xp=' + cfg.xp_boost + ' x' + cfg.multiplier +
+        // 会员等级在 responses[0] 里,root 上没有;直接读 root.subscriberLevel 会一直打印 undefined
+        var shownSub = 'n/a';
+        try {
+          if (Object.prototype.toString.call(root.responses) === '[object Array]' && root.responses[0] && root.responses[0].body) {
+            shownSub = JSON.parse(root.responses[0].body).subscriberLevel;
+          } else if (root.subscriberLevel !== undefined) {
+            shownSub = root.subscriberLevel;
+          }
+        } catch (e) { shownSub = 'n/a'; }
+        log('ok vip sub=' + shownSub + ' xp=' + cfg.xp_boost + ' x' + cfg.multiplier +
             ' unlock=' + cfg.unlock_all + ' ' + body.length + '->' + out.length);
 
         var DROP = {
