@@ -6,7 +6,7 @@
 - 工作流名称：`Sync all upstreams to test`。
 - 计划每周日 UTC 19:10（北京时间每周一 03:10，每7天一次）运行，也支持手动 Run workflow；GitHub 定时任务可能延迟。
 - 先检测上游实质内容变化；有更新才写入 test 并验证，通过后自动发布本轮对应文件到 main。
-- test 缺少的正式文件从 main 补齐；test 已有文件（含微博试用版、诊断覆写）保留。
+- test 缺少的正式文件从 main 补齐，且 `mode: "local"` 原创覆写、自托管 `Script/` 与无 `pending_publish` 的 `mode: "merge"` 覆写会从 main 刷新基线；已下架覆写及已下架/转 `local` 的 `sync-state.json` 旧快照会自动清理；test 上的 `review`/`specialized` 实验版与 `test_only` 文件（含微博试用版、诊断覆写）保留。
 - 仅发布本轮测试通过的精确文件列表，逐项核对测试前后哈希；main 有并发修复或 test 为另一套实现时中止发布，禁止整分支合并。
 - 现有腾讯视频专项同步工作流保留，其原有正式发布行为独立于此工作流。
 
@@ -65,3 +65,4 @@ python scripts/sync-upstreams.py --apply # 仅在 test 检出目录运行
 - 资源审计使用 provider 已声明的 headers，缓存按 URL + headers 隔离，敏感头不回显。京东原配置已有 UA，不为误报修改其覆写。
 - 超格教育的三个 mock 合并到同一列表，三条静态响应全部保留。MyBlockAds/WebPage 七个 HTML 缓存地址恢复为验证过的原站源码并显式配置其请求头。YouTube test 专用覆写改用作者逐字节一致的公开镜像。
 - 自动检测覆盖仍以 sources.json 的已登记来源为准；review/local 项不伪装为全自动适配，自托管脚本资源审计不等于已接入原作者同步。
+- 2026-12-03：补全全部 138 项 `sources.json` 清单，将全部纯原创及独立重构覆写固化为 `mode: "local"`；升级工作流与同步脚本，自动从 `main` 刷新 `local` 覆写、自托管 `Script/` 与无 `pending_publish` 的 `merge` 基线，并在检测前自动清理已下架覆写与已下架/转 `local` 的 `sync-state.json` 过期快照；同步清理并对齐 `test` 分支状态。
