@@ -9,7 +9,7 @@ openUrl: 'https://apps.apple.com/app/id547166701'
 category: '去广告, 解锁会员'
 # 由 Loon 插件自动转换：BaiduNetDisk.lpx
 # 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md], ddgksf2013[https://github.com/ddgksf2013], chxm1023[https://github.com/chxm1023]
+# 原作者：ddgksf2013[https://github.com/ddgksf2013], chxm1023[https://github.com/chxm1023]
 http:
   url-rewrite:
     - '^https://pan\.baidu\.com/api/getconfig\? - reject-dict'
@@ -37,21 +37,26 @@ http:
     - name: 'bdpan_ads'
       match: '^https?://afd\.baidu\.com/afd/entry'
       type: 'response'
+      require-body: true
     - name: 'bdpan_ads'
       match: '^https://pan\.baidu\.com/feed/cardinfos'
       type: 'response'
+      require-body: true
     - name: 'bdpan_ads'
       match: '^https://pan\.baidu\.com/rest/.*/membership/user\?method=gamecenter'
       type: 'response'
+      require-body: true
     - name: 'bdcloud'
       match: '^https?://pan\.baidu\.com/(act/.+/(activityentry|bchannel|cardwelfare|skin)|rest/.+/(membership/user|pcs/adv)|feed/cardinfos|api/(user/getinfo|quota|loginstatus|account/getprivilege)|buy/ad/conf|wap/vip|coins/taskcenter/homensr)'
       type: 'response'
+      require-body: true
     - name: 'bdpan_unlock'
       match: '^https://pan\.baidu\.com/api/streaming\?app_id=\d+&type=M3U8_HQ_1080'
       type: 'request'
     - name: 'bdpan_unlock'
       match: '^https://pan\.baidu\.com/rest/.*/membership/user'
       type: 'response'
+      require-body: true
 script-providers:
   bdpan_ads:
     url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/ddgksf2013.top/scripts/bdpan.ads.js'

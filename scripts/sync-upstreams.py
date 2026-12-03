@@ -37,7 +37,7 @@ def fetch(url):
     def allowed(u):
         p=urllib.parse.urlsplit(u)
         if p.scheme!='https' or p.username or p.password: raise Blocked('HTTPS public sources only')
-        if p.hostname not in {'raw.githubusercontent.com','loon.103516.xyz','loonlab.103516.xyz','kelee.one'}: raise Blocked('source host is not allowlisted: '+str(p.hostname))
+        if p.hostname not in {'raw.githubusercontent.com','loon.103516.xyz','loonlab.103516.xyz'}: raise Blocked('source host is not allowlisted: '+str(p.hostname))
     allowed(url)
     class Redirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -252,13 +252,16 @@ def run(root,fetcher=fetch,apply=False,selected=None):
     state_path=root/'upstream/sync-state.json'
     state=json.loads(state_path.read_text()) if state_path.exists() else {'version':1,'sources':{}}
     entries=config['entries']; targets={e['target'] for e in entries}
-    actual={str(p.relative_to(root)) for p in (root/'Stash').glob('*.stoverride')}
+    actual={p.relative_to(root).as_posix() for p in (root/'Stash').glob('*.stoverride')}
     missing=actual-targets
     # Only explicitly listed test fixtures are exempt from the full inventory check.
     unknown=missing-set(config.get('test_only',[]))
     if unknown: raise Blocked('inventory missing overrides: '+','.join(sorted(unknown)))
     extra_rows=[{'target':x,'mode':'test-only','status':'test-only','detail':'Existing test fixture outside main inventory; preserved'} for x in sorted(missing)]
     report={'version':1,'results':extra_rows,'changed':[]}; pending={}; newstate=copy.deepcopy(state)
+    url_targets={e['target'] for e in entries if e.get('url')}
+    for stale in [k for k in newstate.get('sources',{}) if k not in url_targets]:
+        newstate['sources'].pop(stale,None)
     active=[e for e in entries if e.get('url') and (not selected or e['target'] in selected)]
     urls=sorted({e['url'] for e in active})
     def download(url):

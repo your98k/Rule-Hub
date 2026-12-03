@@ -1,9 +1,7 @@
 # 上游作者：VirgilClyne (https://github.com/VirgilClyne)；Stash 原生参数适配：your98k
 # Adapted from Biliverse upstream release; no CA or base policy groups replaced.
 name: '📺 BiliBili: 🔀 Redirect · 原生参数版'
-desc: |-
-  自定义港澳台、国际版与大陆视频 CDN 主机名。
-  自定义参数仅支持 Stash 3.7 及以上版本。
+desc: '自定义港澳台、国际版与大陆视频 CDN 主机名（需 Stash 3.7+）。'
 openUrl: https://biliverse.github.io/guide/redirect
 author: 'your98k'
 homepage: https://biliverse.github.io/guide/redirect
@@ -15,6 +13,7 @@ arguments-version: 1
 arguments:
   Host_OverseaVideo:
     title: '[主机名] 重定向 OverseaVideo CDN (港澳台)'
+    description: 选择港澳台番剧视频流重定向使用的 CDN 节点主机名，播放卡顿时可切换。
     type: select
     default: upos-sz-mirrorali.bilivideo.com
     options:
@@ -50,6 +49,7 @@ arguments:
       label: Equinix IX CDN，香港
   Host_BStar:
     title: '[主机名] 重定向 BStar CDN (国际版)'
+    description: 选择国际版（BStar）视频流重定向使用的 CDN 节点主机名，播放卡顿时可切换。
     type: select
     default: upos-sz-mirrorali.bilivideo.com
     options:
@@ -85,6 +85,7 @@ arguments:
       label: Equinix IX CDN，香港
   Host_PCDN:
     title: '[主机名] 重定向 PCDN 主机名 (中国大陆)'
+    description: 将大陆 PCDN 节点替换为常规镜像 CDN，避免 P2P 限速或上传占满带宽。
     type: select
     default: upos-sz-mirrorali.bilivideo.com
     options:
@@ -120,6 +121,7 @@ arguments:
       label: Equinix IX CDN，香港
   Host_MCDN:
     title: '[主机名] 重定向 MCDN 主机名 (中国大陆)'
+    description: 将大陆 MCDN 节点替换为指定镜像域名，改善大陆视频加载速度。
     type: select
     default: proxy-tf-all-ws.bilivideo.com
     options:
@@ -127,6 +129,7 @@ arguments:
       label: proxy-tf-all-ws.bilivideo.com
   LogLevel:
     title: '[调试] 日志等级'
+    description: 控制脚本输出到 Stash 日志的详细程度；日常建议 WARN，排查问题可选 DEBUG。
     type: select
     default: WARN
     options:

@@ -58,7 +58,7 @@ http:
       type: response
       require-body: true
       max-size: 10485760
-      timeout: 60
+      timeout: 10
       engine: auto
 
 script-providers:

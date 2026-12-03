@@ -1,7 +1,7 @@
 name: 'GLaDOS'
 desc: |-
   GLaDOS每日签到。访问网页登录账号，进入账户页面后，手动刷新一次网页自动获取保存Cookie。Cookie存在有效期，失效后需重新获取。
-author: 'curtinp118[https://github.com/curtinp118]'
+author: 'your98k'
 homepage: 'https://github.com/harmonizr/loon-plugins'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Airport/GLaDOS-01.png'
 date: '2026-10-02 12:00'
@@ -16,14 +16,17 @@ arguments:
     type: switch
     title: '[GLaDOS]每日签到Cookie'
     default: true
+    description: 开关：开启后抓取并保存 Cookie；关闭则不再更新，仍使用已保存的值。Cookie 失效时相关功能会失败。
   Task_GLaDOS:
     type: switch
     title: '[GLaDOS]每日签到Task'
     default: true
+    description: 开关：开启后执行对应自动任务；关闭则不再执行，不影响已保存的 Cookie。
   Cron_GLaDOS:
     type: input
     title: '[GLaDOS]定时参数Cron'
     default: "0 0 9 * * *"
+    description: cron 表达式，默认「0 0 9 * * *」。格式写错会导致任务不执行，且通常没有任何报错。
 http:
   mitm:
     - 'glados.cloud'
@@ -36,11 +39,11 @@ http:
       match: '^https://glados\.(?:cloud|network|one|space|vip)/console/account$'
       type: 'request'
 rules:
-  - 'DOMAIN-SUFFIX, glados.cloud, PROXY'
-  - 'DOMAIN-SUFFIX, glados.network, PROXY'
-  - 'DOMAIN-SUFFIX, glados.one, PROXY'
-  - 'DOMAIN-SUFFIX, glados.space, PROXY'
-  - 'DOMAIN-SUFFIX, glados.vip, PROXY'
+  - 'DOMAIN-SUFFIX,glados.cloud,PROXY'
+  - 'DOMAIN-SUFFIX,glados.network,PROXY'
+  - 'DOMAIN-SUFFIX,glados.one,PROXY'
+  - 'DOMAIN-SUFFIX,glados.space,PROXY'
+  - 'DOMAIN-SUFFIX,glados.vip,PROXY'
 cron:
   script:
     - name: 'GLaDOS_checkin'

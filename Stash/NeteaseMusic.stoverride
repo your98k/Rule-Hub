@@ -1,85 +1,102 @@
 name: '网易云音乐'
 desc: |-
   网易云音乐全面净化，可自定义界面样式。
-author: 'RuCu6[https://github.com/RuCu6], Keywos[https://github.com/Keywos], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]'
+author: 'your98k'
 homepage: 'https://github.com/harmonizr/loon-plugins'
-icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/NeteaseMusic.png'
+icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/wyy.png
 date: '2026-10-16 22:00'
 openUrl: 'https://apps.apple.com/app/id590338362'
 category: '去广告, 解锁会员'
 # 由 Loon 插件自动转换：NeteaseMusic.lpx
 # 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：RuCu6[https://github.com/RuCu6], Keywos[https://github.com/Keywos], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+# 原作者：RuCu6[https://github.com/RuCu6], Keywos[https://github.com/Keywos]
 arguments-version: 1
 arguments:
   FX:
     type: switch
     title: '隐藏[底部-发现]'
     default: false
+    description: 开关：开启后隐藏「底部-发现」。若该入口是你常用功能，请保持关闭。
   MY:
     type: switch
     title: '隐藏[底部-漫游]'
     default: false
+    description: 开关：开启后隐藏「底部-漫游」。若该入口是你常用功能，请保持关闭。
   DT:
     type: switch
     title: '隐藏[底部-笔记]'
     default: false
+    description: 开关：开启后隐藏「底部-笔记」。若该入口是你常用功能，请保持关闭。
   GZ:
     type: switch
     title: '隐藏[底部-关注]'
     default: false
+    description: 开关：开启后隐藏「底部-关注」。若该入口是你常用功能，请保持关闭。
   PRGG:
     type: switch
     title: '隐藏[首页-问候语]'
     default: false
+    description: 开关：开启后隐藏「首页-问候语」。若该入口是你常用功能，请保持关闭。
   PRRK:
     type: switch
     title: '隐藏[首页-排行榜]'
     default: false
+    description: 开关：开启后隐藏「首页-排行榜」。若该入口是你常用功能，请保持关闭。
   PRDRD:
     type: switch
     title: '隐藏[首页-每日推荐]'
     default: false
+    description: 开关：开启后隐藏「首页-每日推荐」。若该入口是你常用功能，请保持关闭。
   PRSCVPT:
     type: switch
     title: '隐藏[首页-推荐歌单]'
     default: false
+    description: 开关：开启后隐藏「首页-推荐歌单」。若该入口是你常用功能，请保持关闭。
   PRST:
     type: switch
     title: '隐藏[首页-最近常听]'
     default: false
+    description: 开关：开启后隐藏「首页-最近常听」。若该入口是你常用功能，请保持关闭。
   PRRR:
     type: switch
     title: '隐藏[首页-雷达歌单]'
     default: false
+    description: 开关：开启后隐藏「首页-雷达歌单」。若该入口是你常用功能，请保持关闭。
   HMPR:
     type: switch
     title: '隐藏[首页-音乐合伙人]'
     default: false
+    description: 开关：开启后隐藏「首页-音乐合伙人」。若该入口是你常用功能，请保持关闭。
   PRMST:
     type: switch
     title: '隐藏[首页-推荐专属歌单]'
     default: false
+    description: 开关：开启后隐藏「首页-推荐专属歌单」。若该入口是你常用功能，请保持关闭。
   PRCN:
     type: switch
     title: '隐藏[首页-你的专属歌单]'
     default: false
+    description: 开关：开启后隐藏「首页-你的专属歌单」。若该入口是你常用功能，请保持关闭。
   Music163_VIP_Shared:
     type: switch
     title: '启用[共享会员]'
     default: false
+    description: 开关：开启后使用共享会员配置。共享池可能失效或在线冲突，出现播放异常请关闭。默认关闭。
   Cookie:
     type: input
     title: 'Cookie'
     default: ""
+    description: 必填。用于接口鉴权；Cookie 过期或缺字段会导致请求失败，表现为签到不成功、功能无响应。
   MConfigInfo:
     type: input
     title: 'MConfigInfo'
     default: ""
+    description: 按插件说明填写；填错通常表现为该功能不生效。
   UserAgent:
     type: input
     title: 'UserAgent'
     default: ""
+    description: 自定义 User-Agent。留空用默认值；填错可能被服务端拒绝。
 http:
   url-rewrite:
     - '^https?://interface\d?\.music\.163\.com/x?e?api/ad - reject-dict'
@@ -131,33 +148,39 @@ http:
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/(?:batch|v2/resource/comment/floor/get)'
       type: 'response'
+      require-body: true
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/(?:homepage/block/page|link/page/rcmd/(?:block/resource/multi/refresh|resource/show))'
       type: 'response'
+      require-body: true
       argument: '{${args.PRGG},${args.PRRK},${args.PRDRD},${args.PRSCVPT},${args.PRST},${args.PRRR},${args.HMPR},${args.PRMST},${args.PRCN}}'
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/link/home/framework/tab'
       type: 'response'
+      require-body: true
       argument: '{${args.MY},${args.DT},${args.FX},${args.GZ}}'
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/link/page/discovery/resource/show'
       type: 'response'
+      require-body: true
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/link/position/show/resource'
       type: 'response'
+      require-body: true
     - name: 'NeteaseMusic_ads'
       match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/user/follow/users/mixed/get'
       type: 'response'
+      require-body: true
 rules:
-  - 'DOMAIN, iadmat.nosdn.127.net, REJECT'
-  - 'DOMAIN, iadmatapk.nosdn.127.net, REJECT'
-  - 'DOMAIN, iadmusicmat.music.126.net, REJECT'
-  - 'DOMAIN, iadmusicmatvideo.music.126.net, REJECT'
-  - 'DOMAIN, ipv4.music.163.com, REJECT'
-  - 'DOMAIN, ipv6.music.163.com, REJECT'
-  - 'DOMAIN, iad.g.163.com, REJECT'
-  - 'DOMAIN, iad.service.163.org, REJECT'
-  - 'DOMAIN, bdlog.tanx.com, REJECT'
+  - 'DOMAIN,iadmat.nosdn.127.net,REJECT'
+  - 'DOMAIN,iadmatapk.nosdn.127.net,REJECT'
+  - 'DOMAIN,iadmusicmat.music.126.net,REJECT'
+  - 'DOMAIN,iadmusicmatvideo.music.126.net,REJECT'
+  - 'DOMAIN,ipv4.music.163.com,REJECT'
+  - 'DOMAIN,ipv6.music.163.com,REJECT'
+  - 'DOMAIN,iad.g.163.com,REJECT'
+  - 'DOMAIN,iad.service.163.org,REJECT'
+  - 'DOMAIN,bdlog.tanx.com,REJECT'
 script-providers:
   CloudMusic_vip:
     url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/CloudMusic.vip.js'

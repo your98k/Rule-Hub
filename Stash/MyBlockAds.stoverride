@@ -110,7 +110,7 @@ http:
   - 'gql.reddit.com'
   - 'gql-fed.reddit.com'
   - 'a.cpiccdn.com'
-  - 'osg-service.sgcc.com.cn'
+  - 'osg-service.sgcc.com.cn:18600'
   - 'api.xiachufang.com'
   - 'mp.weixin.qq.com'
   - 'weixin110.qq.com'
@@ -148,46 +148,57 @@ http:
   - name: 'adrive'
     match: '^https://(biz)?api\.alipan\.com/apps/v\d/users?/home/(?:news|widgets)'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'adrive'
     match: '^https://member\.alipan\.com/v1/users/onboard_list'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://guide-acs\.m\.taobao\.com/gw/mtop\.taobao\.(?:cloudvideo\.video\.query|wireless\.home\.splash\.awesome\.get)'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://poplayer\.template\.alibaba\.com/\w+\.json'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://2023\.redircdn\.com/web/mob_post\.js\?'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'changyuan'
     match: '^https://www\.washpayer\.com/user/message/equipmentPara\?'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'coolapk'
     match: '^https://api\.coolapk\.com/v6/(?:feed/detail|feed/replyList|page/dataList|main/dataList|main/indexV8|main/init)'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'kugou'
     match: '^https://gateway\.kugou\.com/(?:adp/ad/v1/mine_top_banner|ads\.gateway/v2/home_card)'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'kugou'
     match: '^https?://adserviceretry\.kglink\.cn/v\d/mobile\w+'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://api\.m\.mi\.com/v1/app/start'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://api-gateway-pan\.xunlei\.com/content/v1/aggregate/info\?'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'header'
     match: '^https://mobilepaas\.abchina\.com\.cn:441/mgw\.htm$'
@@ -195,10 +206,12 @@ http:
   - name: 'cloud139'
     match: '^https://ad\.mcloud\.139\.com/advertapi/adv-filter/'
     type: 'response'
+    require-body: true
     timeout: 10
   - name: 'cloud139'
     match: '^https://jzts\.cmpassport\.com/personalized/getPushContent'
     type: 'response'
+    require-body: true
     timeout: 10
 rules:
 - 'DOMAIN,ad.12306.cn,DIRECT'
@@ -207,7 +220,6 @@ rules:
 - 'DOMAIN,ems.youku.com,REJECT'
 - 'DOMAIN,hudong.alicdn.com,REJECT'
 - 'DOMAIN,ossgw.alicdn.com,REJECT'
-- 'IP-CIDR,203.107.1.1/24,REJECT,no-resolve'
 - 'DOMAIN,ca.iadsdk.apple.com,DIRECT'
 - 'DOMAIN-SUFFIX,ads.internal.unity3d.com,REJECT'
 - 'DOMAIN-SUFFIX,ads.prd.ie.internal.unity3d.com,REJECT'
@@ -236,16 +248,12 @@ rules:
 - 'DOMAIN,mobads-logs.baidu.com,REJECT'
 - 'DOMAIN,nadvideo2.baidu.com,REJECT'
 - 'DOMAIN,nsclick.baidu.com,REJECT'
-- 'DOMAIN,afd.baidu.com,REJECT'
 - 'DOMAIN,afdconf.baidu.com,REJECT'
 - 'DOMAIN,lc.map.baidu.com,REJECT'
-- 'IP-CIDR,180.76.76.112/32,REJECT,no-resolve'
-- 'IP-CIDR,180.76.76.200/32,REJECT,no-resolve'
 - 'DOMAIN,m.adyounger.com,REJECT'
 - 'DOMAIN,adttrackingprd.hwwt8.com,REJECT'
 - 'DOMAIN,1194c00001-0.m.ctrmi.cn,REJECT'
 - 'DOMAIN,api.edimob.com,REJECT'
-- 'IP-CIDR,119.29.29.90/32,REJECT,no-resolve'
 - 'DOMAIN,adservice.sigmob.cn,REJECT'
 - 'DOMAIN-SUFFIX,mall.icbc.com.cn,REJECT'
 - 'DOMAIN,pageviewp.icbc.com.cn,REJECT'
@@ -279,7 +287,6 @@ rules:
 - 'DOMAIN-SUFFIX,mdt.qq.com,REJECT'
 - 'DOMAIN-SUFFIX,miaozhen.com,REJECT'
 - 'DOMAIN-SUFFIX,ubixioe.com,REJECT'
-- 'DOMAIN-SUFFIX,unityads.unity3d.com,REJECT'
 - 'DOMAIN-SUFFIX,v.smtcdns.com,REJECT'
 - 'DOMAIN,ad.toutiao.com,REJECT'
 - 'DOMAIN,ad.zijieapi.com,REJECT'
@@ -332,13 +339,10 @@ rules:
 - 'DOMAIN,tracking.adx.xlqeai.com,REJECT'
 - 'DOMAIN-KEYWORD,adv.ccb.com,REJECT'
 - 'DOMAIN,dns.jd.com,REJECT'
-- 'IP-CIDR,101.124.19.122/32,REJECT,no-resolve'
-- 'IP-CIDR6,2402:db40:5100:1011::5/128,REJECT,no-resolve'
 - 'DOMAIN,statics.woozooo.com,REJECT'
 - 'DOMAIN,catdot.dianping.com,REJECT'
 - 'DOMAIN,maplocatesdksnapshot.d.meituan.net,REJECT'
 - 'DOMAIN,metrics-picture.d.meituan.net,REJECT'
-- 'IP-CIDR,103.37.155.60/32,REJECT,no-resolve'
 - 'DOMAIN,aaid.uyunad.com,REJECT'
 - 'DOMAIN,adui.tg.meitu.com,REJECT'
 - 'DOMAIN,ad.api.moji.com,REJECT'
@@ -387,7 +391,6 @@ rules:
 - 'DOMAIN,qzs.gdtimg.com,REJECT'
 - 'DOMAIN,qzs.qq.com,REJECT'
 - 'DOMAIN,rmonitor.qq.com,REJECT'
-- 'DOMAIN,sdk.e.qq.com,REJECT'
 - 'DOMAIN,sdkconfig.video.qq.com,REJECT'
 - 'DOMAIN,splashqqlive.gtimg.com,REJECT'
 - 'DOMAIN,tmead.y.qq.com,REJECT'
@@ -396,7 +399,6 @@ rules:
 - 'DOMAIN,tpns.qq.com,REJECT'
 - 'DOMAIN,wa.gtimg.com,REJECT'
 - 'DOMAIN,wup.imtt.qq.com,REJECT'
-- 'IP-CIDR,47.110.187.87/32,REJECT,no-resolve'
 - 'DOMAIN,adserviceretry.kglink.cn,DIRECT'
 - 'DOMAIN,ad.tencentmusic.com,REJECT'
 - 'DOMAIN,ads.service.kugou.com,REJECT'
@@ -411,7 +413,6 @@ rules:
 - 'DOMAIN,mobilelog.kugou.com,REJECT'
 - 'DOMAIN,rich.kuwo.cn,REJECT'
 - 'DOMAIN,splashimgbssdl.yun.kugou.com,REJECT'
-- 'DOMAIN,tmead.y.qq.com,REJECT'
 - 'DOMAIN-SUFFIX,ads.umeng.com,REJECT'
 - 'DOMAIN-SUFFIX,aishuttler.com,REJECT'
 - 'DOMAIN-SUFFIX,wkanx.com,REJECT'

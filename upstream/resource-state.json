@@ -46,20 +46,6 @@
       "baseline_source_url": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/Alipan.js"
     },
     {
-      "resource_key": "[\"Stash/Amap.stoverride\",\"amap-new\",\"url\"]",
-      "override": "Stash/Amap.stoverride",
-      "provider": "amap-new",
-      "resource_kind": "url",
-      "source_url": "https://raw.githubusercontent.com/ishowshu/qx/main/script/amap-new.js",
-      "source_type": "direct",
-      "source_status": "fetched",
-      "sha256": "38e5772eb450d2f7eeb8d8f29011e470243367967fd01c907ec8178771f2f4ce",
-      "bytes": 6762,
-      "node_check": "passed",
-      "baseline_preserved": false,
-      "baseline_source_url": "https://raw.githubusercontent.com/ishowshu/qx/main/script/amap-new.js"
-    },
-    {
       "resource_key": "[\"Stash/AppStoreMonitor.stoverride\",\"AppStoreMonitor\",\"url\"]",
       "override": "Stash/AppStoreMonitor.stoverride",
       "provider": "AppStoreMonitor",
@@ -2350,20 +2336,6 @@
       "baseline_source_url": null
     },
     {
-      "resource_key": "[\"Stash/YouTube.stoverride\",\"YouTube去广告\",\"url\"]",
-      "override": "Stash/YouTube.stoverride",
-      "provider": "YouTube去广告",
-      "resource_kind": "url",
-      "source_url": "https://kelee.one/Resource/JavaScript/YouTube/YouTube_remove_ads/YouTube_remove_ads_response.js",
-      "source_type": "direct",
-      "source_status": "http-error",
-      "sha256": null,
-      "bytes": null,
-      "node_check": "not-run",
-      "baseline_preserved": false,
-      "error": "HTTP 403"
-    },
-    {
       "resource_key": "[\"Stash/ZhiHu.stoverride\",\"zhihu\",\"url\"]",
       "override": "Stash/ZhiHu.stoverride",
       "provider": "zhihu",
@@ -3758,33 +3730,19 @@
       "node_check": "not-run",
       "baseline_preserved": false,
       "error": "source returned HTML"
-    },
-    {
-      "resource_key": "[\"Stash/YouTube.stoverride\",\"YouTube去广告\",\"url\"]",
-      "override": "Stash/YouTube.stoverride",
-      "provider": "YouTube去广告",
-      "resource_kind": "url",
-      "source_url": "https://kelee.one/Resource/JavaScript/YouTube/YouTube_remove_ads/YouTube_remove_ads_response.js",
-      "source_type": "direct",
-      "source_status": "http-error",
-      "sha256": null,
-      "bytes": null,
-      "node_check": "not-run",
-      "baseline_preserved": false,
-      "error": "HTTP 403"
     }
   ],
   "summary": {
-    "overrides": 135,
-    "total": 249,
-    "unique_external_urls": 140,
-    "errors": 11,
+    "overrides": 146,
+    "total": 245,
+    "unique_external_urls": 136,
+    "unique_requests": 136,
+    "errors": 10,
     "by_status": {
-      "fetched": 134,
+      "fetched": 131,
       "self-mirror": 80,
       "inline": 25,
-      "html": 9,
-      "http-error": 1
+      "html": 9
     }
   }
 }

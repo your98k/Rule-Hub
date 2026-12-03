@@ -2,63 +2,21 @@
   "version": 1,
   "results": [
     {
-      "target": "Stash/BiliBili.ADBlock.Stash.Custom.stoverride",
-      "mode": "test-only",
-      "status": "test-only",
-      "detail": "Existing test fixture outside main inventory; preserved"
-    },
-    {
-      "target": "Stash/Bilibili.stoverride",
-      "mode": "test-only",
-      "status": "test-only",
-      "detail": "Existing test fixture outside main inventory; preserved"
-    },
-    {
-      "target": "Stash/QuShangWang-diag.stoverride",
-      "mode": "test-only",
-      "status": "test-only",
-      "detail": "Existing test fixture outside main inventory; preserved"
-    },
-    {
-      "target": "Stash/QuShangWang-diag2.stoverride",
-      "mode": "test-only",
-      "status": "test-only",
-      "detail": "Existing test fixture outside main inventory; preserved"
-    },
-    {
-      "target": "Stash/QuShangWang-diag3.stoverride",
-      "mode": "test-only",
-      "status": "test-only",
-      "detail": "Existing test fixture outside main inventory; preserved"
-    },
-    {
-      "target": "Stash/QuShangWang-isolate.stoverride",
-      "mode": "test-only",
-      "status": "test-only",
-      "detail": "Existing test fixture outside main inventory; preserved"
-    },
-    {
-      "target": "Stash/QuShangWang-spoof.stoverride",
-      "mode": "test-only",
-      "status": "test-only",
-      "detail": "Existing test fixture outside main inventory; preserved"
-    },
-    {
-      "target": "Stash/YouTube.stoverride",
-      "mode": "test-only",
-      "status": "test-only",
-      "detail": "Existing test fixture outside main inventory; preserved"
-    },
-    {
-      "target": "Stash/blockAds.stoverride",
-      "mode": "test-only",
-      "status": "test-only",
-      "detail": "Existing test fixture outside main inventory; preserved"
-    },
-    {
       "target": "Stash/123Pan.stoverride",
       "mode": "merge",
       "status": "enrolled"
+    },
+    {
+      "target": "Stash/AdFilter.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native parameterized network-layer ad filter; managed locally"
+    },
+    {
+      "target": "Stash/AdSDKShield.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native parameterized SDK ad-shield; managed locally"
     },
     {
       "target": "Stash/AiHuiShou.stoverride",
@@ -72,8 +30,9 @@
     },
     {
       "target": "Stash/Amap.stoverride",
-      "mode": "review",
-      "status": "enrolled"
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Pure declarative Stash url-rewrite and response-jq ad filter without external scripts; managed locally"
     },
     {
       "target": "Stash/AppRaven.stoverride",
@@ -96,14 +55,21 @@
       "status": "enrolled"
     },
     {
-      "target": "Stash/BaiduMap_remove_ads.stoverride",
-      "mode": "review",
-      "status": "enrolled"
+      "target": "Stash/BaiduMap.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native Stash mock and jq adaptation; managed locally"
     },
     {
       "target": "Stash/BaiduNetDisk.stoverride",
       "mode": "merge",
       "status": "enrolled"
+    },
+    {
+      "target": "Stash/BaiduTieba.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native parameterized override with local protobuf script; managed locally"
     },
     {
       "target": "Stash/BaiduWenku.stoverride",
@@ -116,6 +82,12 @@
       "status": "enrolled"
     },
     {
+      "target": "Stash/BiliBili.ADBlock.Stash.Custom.stoverride",
+      "mode": "test-only",
+      "status": "test-only",
+      "detail": "Existing test fixture outside main inventory; preserved"
+    },
+    {
       "target": "Stash/BiliBili.Global.Native.stoverride",
       "mode": "local",
       "status": "local-only",
@@ -126,6 +98,12 @@
       "mode": "local",
       "status": "local-only",
       "detail": "Pinned release with native additions"
+    },
+    {
+      "target": "Stash/Bilibili.stoverride",
+      "mode": "test-only",
+      "status": "test-only",
+      "detail": "Existing test fixture outside main inventory; preserved"
     },
     {
       "target": "Stash/Biliverse.Enhanced.Native.stoverride",
@@ -160,6 +138,12 @@
       "status": "enrolled"
     },
     {
+      "target": "Stash/CamScanner.VIP.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native Stash local response rewrite; managed locally"
+    },
+    {
       "target": "Stash/CamScanner.stoverride",
       "mode": "local",
       "status": "local-only",
@@ -169,6 +153,12 @@
       "target": "Stash/ChaoGeJiaoYu.stoverride",
       "mode": "review",
       "status": "enrolled"
+    },
+    {
+      "target": "Stash/ChaoXingStudy.AdBlock.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native parameterized ad block; managed locally"
     },
     {
       "target": "Stash/CheLaiLe.stoverride",
@@ -201,6 +191,12 @@
       "status": "enrolled"
     },
     {
+      "target": "Stash/CoolApk.AdBlock.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native parameterized response-jq ad filter; managed locally"
+    },
+    {
       "target": "Stash/CoolApk.stoverride",
       "mode": "merge",
       "status": "enrolled"
@@ -209,6 +205,24 @@
       "target": "Stash/CosmosFM.stoverride",
       "mode": "merge",
       "status": "enrolled"
+    },
+    {
+      "target": "Stash/Ctrip.fmz200.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Customized local Stash adaptation; managed locally"
+    },
+    {
+      "target": "Stash/DNSLeakGuard.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Original DNS leak guard; managed locally"
+    },
+    {
+      "target": "Stash/DNSLeakGuard_Custom.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Original custom private DoH leak guard; managed locally"
     },
     {
       "target": "Stash/DaMai.stoverride",
@@ -234,7 +248,7 @@
       "target": "Stash/DjDuoDuo.stoverride",
       "mode": "local",
       "status": "local-only",
-      "detail": "No verified corresponding upstream file; preserve local implementation and report coverage gap"
+      "detail": "Native pure-JS AES-CBC response adapter; managed locally"
     },
     {
       "target": "Stash/DouBan.stoverride",
@@ -253,6 +267,12 @@
       "detail": "SSL pinning: domain-only design; do not restore MitM"
     },
     {
+      "target": "Stash/Duolingo.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native parameterized local adaptation; managed locally"
+    },
+    {
       "target": "Stash/Ezviz.stoverride",
       "mode": "merge",
       "status": "enrolled"
@@ -268,10 +288,22 @@
       "status": "enrolled"
     },
     {
+      "target": "Stash/FilmNoir.Unlock.v2.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native local response rewrite; managed locally"
+    },
+    {
       "target": "Stash/Filmix.stoverride",
       "mode": "local",
       "status": "local-only",
       "detail": "No verified corresponding upstream file; preserve local implementation and report coverage gap"
+    },
+    {
+      "target": "Stash/Floaty.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native local response rewrite; managed locally"
     },
     {
       "target": "Stash/Forward.stoverride",
@@ -307,6 +339,12 @@
       "target": "Stash/HOK_GameHelper.stoverride",
       "mode": "merge",
       "status": "enrolled"
+    },
+    {
+      "target": "Stash/HTTPDNSGuard.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native parameterized HTTPDNS guard; managed locally"
     },
     {
       "target": "Stash/HimalayaFM.stoverride",
@@ -356,16 +394,6 @@
     },
     {
       "target": "Stash/Keep.stoverride",
-      "mode": "review",
-      "status": "enrolled"
-    },
-    {
-      "target": "Stash/KeliBlockAdvertisers.stoverride",
-      "mode": "merge",
-      "status": "enrolled"
-    },
-    {
-      "target": "Stash/KeliRemoveAds.stoverride",
       "mode": "review",
       "status": "enrolled"
     },
@@ -448,7 +476,7 @@
       "target": "Stash/Pinterest.stoverride",
       "mode": "local",
       "status": "local-only",
-      "detail": "Preserve native parameterized version; resources audited separately"
+      "detail": "Native Stash response-jq ad filter; managed locally"
     },
     {
       "target": "Stash/Porntube.stoverride",
@@ -469,6 +497,36 @@
       "target": "Stash/QWeather.stoverride",
       "mode": "merge",
       "status": "enrolled"
+    },
+    {
+      "target": "Stash/QuShangWang-diag.stoverride",
+      "mode": "test-only",
+      "status": "test-only",
+      "detail": "Existing test fixture outside main inventory; preserved"
+    },
+    {
+      "target": "Stash/QuShangWang-diag2.stoverride",
+      "mode": "test-only",
+      "status": "test-only",
+      "detail": "Existing test fixture outside main inventory; preserved"
+    },
+    {
+      "target": "Stash/QuShangWang-diag3.stoverride",
+      "mode": "test-only",
+      "status": "test-only",
+      "detail": "Existing test fixture outside main inventory; preserved"
+    },
+    {
+      "target": "Stash/QuShangWang-isolate.stoverride",
+      "mode": "test-only",
+      "status": "test-only",
+      "detail": "Existing test fixture outside main inventory; preserved"
+    },
+    {
+      "target": "Stash/QuShangWang-spoof.stoverride",
+      "mode": "test-only",
+      "status": "test-only",
+      "detail": "Existing test fixture outside main inventory; preserved"
     },
     {
       "target": "Stash/QuShangWang.stoverride",
@@ -532,6 +590,12 @@
       "target": "Stash/Soul.stoverride",
       "mode": "review",
       "status": "enrolled"
+    },
+    {
+      "target": "Stash/SplashAdGuard.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Native parameterized declarative splash ad guard; managed locally"
     },
     {
       "target": "Stash/Spotify.stoverride",
@@ -614,6 +678,12 @@
       "status": "enrolled"
     },
     {
+      "target": "Stash/Volunteer.AdBlock.stoverride",
+      "mode": "local",
+      "status": "local-only",
+      "detail": "Original domain-layer ad blocker; managed locally"
+    },
+    {
       "target": "Stash/WebPage.stoverride",
       "mode": "review",
       "status": "enrolled"
@@ -670,6 +740,12 @@
       "status": "enrolled"
     },
     {
+      "target": "Stash/blockAds.stoverride",
+      "mode": "test-only",
+      "status": "test-only",
+      "detail": "Existing test fixture outside main inventory; preserved"
+    },
+    {
       "target": "Stash/iRingo.Location.Native.stoverride",
       "mode": "local",
       "status": "local-only",
@@ -699,8 +775,8 @@
   ],
   "changed": [],
   "counts": {
-    "enrolled": 110,
-    "local-only": 16,
-    "test-only": 9
+    "enrolled": 105,
+    "local-only": 33,
+    "test-only": 8
   }
 }

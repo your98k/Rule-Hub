@@ -1,9 +1,8 @@
 name: 'TestFlight Monitor'
-desc: |-
-  1.自动监控TestFlight，手动填写应用APP_ID，一旦有空余名额会自动通知，点击通知即可跳转加入；\n2.自动加入TestFlight，需先获取账号令牌[添加主机名testflight.apple.com]，一旦有空余名额会自动加入。
-author: 'fmz200[https://github.com/fmz200], DecoAri[https://github.com/DecoAri], xream[https://github.com/xream]'
+desc: 'TestFlight 名额监控与自动加入，有名额即通知。'
+author: 'your98k'
 homepage: 'https://github.com/harmonizr/loon-plugins'
-icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/TestFlight-04.png'
+icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/testflight.png
 date: '2026-10-02 12:00'
 openUrl: 'https://apps.apple.com/app/id899247664'
 category: '功能增强, 定时任务'
@@ -16,22 +15,27 @@ arguments:
     type: switch
     title: '捕获账号令牌'
     default: false
+    description: 开关：控制「捕获账号令牌」。关闭后该项不再处理，出现异常可改回默认。
   RunJoin:
     type: switch
     title: 'TestFlight自动加入'
     default: false
+    description: 开关：控制「TestFlight自动加入」。关闭后该项不再处理，出现异常可改回默认。
   RunMonitor:
     type: switch
     title: 'TestFlight自动监控'
     default: false
+    description: 开关：控制「TestFlight自动监控」。关闭后该项不再处理，出现异常可改回默认。
   JoinCron:
     type: input
     title: '加入TestFlight定时参数'
     default: "0 0/3 * * * ?"
+    description: cron 表达式，默认「0 0/3 * * * ?」。格式写错会导致任务不执行，且通常没有任何报错。
   MonitorCron:
     type: input
     title: '监控TestFlight定时参数'
     default: "0 * * * * ?"
+    description: cron 表达式，默认「0 * * * * ?」。格式写错会导致任务不执行，且通常没有任何报错。
 http:
   mitm:
     - 'testflight.apple.com'
@@ -40,7 +44,7 @@ http:
       match: '^https?://testflight\.apple\.com/v3/accounts/.*/apps$'
       type: 'request'
 rules:
-  - 'DOMAIN, testflight.apple.com, PROXY'
+  - 'DOMAIN,testflight.apple.com,PROXY'
 cron:
   script:
     - name: 'AutoJoinTF'

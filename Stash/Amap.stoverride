@@ -1,118 +1,78 @@
-name: "高德地图"
-desc: '高德地图去广告，需信任 MitM 证书。'
+name: '高德地图去广告'
+desc: '高德地图开屏、首页推荐、打车、搜索、地点详情、酒店与我的页纯声明式去广告，零外部脚本依赖，支持 5 项分模块开关，需 MitM。'
 author: 'your98k'
-homepage: "https://github.com/ishowshu/loon"
-icon: "https://github.com/ishowshu/loon/raw/refs/heads/main/icon/gaode.png"
-category: "去广告"
-date: "2026-09-19 11:41"
-version: "1.0.0"
+homepage: 'https://github.com/your98k/Rule-Hub'
+icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Amap.png'
+category: '去广告'
+date: '2026-12-03'
+version: '2.0.0'
 
-# =====================================================================
-# 说明
-# 1. 本文件由 Loon 插件 Amap.lpx 适配为 Stash Override。
-# 2. Loon 的 response-body-json-jq 已转为 Stash 的 http.body-rewrite /
-#    response-jq；Loon 的 http-response 脚本已转为 http.script。
-# 3. 需要 Stash 开启 MITM，并安装、信任 Stash 根证书。
-# 4. 高德部分开屏/缓存广告写入本地后，可能需要卸载重装高德才会清空。
-# =====================================================================
+arguments-version: 1
+arguments:
+  clean_mine_page:
+    type: switch
+    title: '精简我的页卡片'
+    description: '仅保留我的页足迹与常用业务入口卡片；若需使用其他服务卡片请关闭。'
+    default: true
+  clean_home_feed:
+    type: switch
+    title: '净化首页图层与搜索热词'
+    description: '清除首页搜索框热词提示及地图推荐/弹窗图层卡片；若需查看首页推荐请关闭。'
+    default: true
+  clean_car_page:
+    type: switch
+    title: '净化打车页推广与金刚位'
+    description: '移除打车页营销皮肤、弹窗、横幅、工具条与附近景点引流，并精简金刚位为境外/顺风车/城际/代驾 4 项；若需完整入口请关闭。'
+    default: true
+  clean_search_poi:
+    type: switch
+    title: '净化搜索列表与地点详情'
+    description: '过滤搜索列表推广项与顶部横幅，移除地点详情页优惠券、团购、周边推荐、营销动态图标及瀑布流；若需查看优惠券/团购/酒店列表请关闭。'
+    default: true
+  clean_hotel_page:
+    type: switch
+    title: '净化酒店页推广与弹窗'
+    description: '精简酒店页内容区域、移除搜索框热词与底部横幅并清除优惠券弹窗；若酒店页排版异常请关闭。'
+    default: true
 
 rules:
-  # 高德 iPhone 客户端的部分 HTTP 广告调度接口
-  - 'AND,((URL-REGEX,"^http://.+/amdc/mobileDispatch"),(USER-AGENT,"AMapiPhone*")),REJECT'
+  - 'AND,((URL-REGEX,"^http://.+/amdc/mobileDispatch"),(USER-AGENT,"AMapiPhone*")),REJECT,no-track'
 
 http:
   mitm:
-    - m5.amap.com
-    - amap-aos-info-nogw.amap.com
-    - m5-zb.amap.com
-    - info.amap.com
-    - ai.amap.com
-    - render.amap.com
+    - 'm5.amap.com'
+    - 'amap-aos-info-nogw.amap.com'
+    - 'm5-zb.amap.com'
+    - 'info.amap.com'
+    - 'ai.amap.com'
+    - 'render.amap.com'
 
   url-rewrite:
-    # 开屏广告
     - '^https://amap-aos-info-nogw\.amap\.com/ws/aos/alimama/splash_screen_rt - reject-dict'
-    # 打车页面底部推广
     - '^https://m5-zb\.amap\.com/ws/promotion-web/resource/home - reject-dict'
-    # 首页底部 AI、探索 AI 分析
     - '^https://ai\.amap\.com/v1/ai_rec/home_qs - reject-dict'
-    # 订单页详情底部目的地附近好店推荐
     - '^https://m5\.amap\.com/ws/info_bff/rankingCard - reject-dict'
-    # 订单页详情打车服务评价
     - '^https://m5-zb\.amap\.com/ws/boss/order/car/remark/satisfactionConf - reject-dict'
-    # 订单页详情底部支付宝推广横幅
     - '^https://m5-zb\.amap\.com/ws/boss/pay/web/paySuccess/info/request - reject-dict'
-    # 订单页详情底部问题反馈
     - '^https://m5-zb\.amap\.com/ws/boss/order/car/feedback/get_card_questions - reject-dict'
-    # 搜索某地点结果列表广告（麦当劳关键词等）
     - '^https://m5\.amap\.com/ws/shield/search_business/process/marketingOperationStructured - reject-dict'
-    # 首页地图定位标识路线建议
     - '^https://render\.amap\.com/ws/render/api/data - reject-dict'
-    # 搜索结果建议
     - '^https://m5\.amap\.com/ws/shield/search_poi/tips_adv - reject-dict'
-    # 打车广告
     - '^https://m5-zb\.amap\.com/ws/fluorite/resource - reject-dict'
-    # 导航路线详情页底部签到推荐
     - '^https://m5\.amap\.com/ws/aos/activity/bus/sign/task - reject-dict'
-    # 导航路线打车推广
     - '^https://m5-zb\.amap\.com/ws/boss/transportation/diversion/resource/driving - reject-dict'
     - '^https://m5\.amap\.com/ws/aos_public_travel/recommend_plan - reject-dict'
-    # 导航路线详情底部的附近推荐
     - '^https://ai\.amap\.com/v1/ai_rec/nav_start - reject-dict'
-    # 导航路线列表的顺风车推广
     - '^https://m5-zb\.amap\.com/ws/boss/transportation/diversion/resource/bus_only_refresh - reject-dict'
-    # 首页地图顶部横幅通知过滤
     - '^https://m5\.amap\.com/ws/faas/amap-navigation/main-page-assets - reject-dict'
-    # 打车页右上角悬浮广告
-    # 注：原插件此条与下方 promotion-web/resource 的 body-rewrite 重复，
-    # 保留原逻辑；reject-dict 会先返回空对象，下方 body 改写实际不会改变结果。
-    - '^https://m5-zb\.amap\.com/ws/promotion-web/resource - reject-dict'
 
   body-rewrite:
-    # 订单页详情底部广告
-    - '^https://m5-zb\.amap\.com/ws/promotion-web/resource response-jq del(.data.banner, .data.popup)'
-    # 首页搜索框提示
-    - '^https://m5\.amap\.com/ws/shield/scene/recommend response-jq .data.shadingWords = {}'
-    # 开屏广告（把展示时长与投放时间置零/置为远期）
-    - '^https://m5\.amap\.com/ws/valueadded/alimama/splash_screen response-jq .data.ad |= map(.set.setting.display_time = 0 | .creative |= map(.start_time = 3818332800 | .end_time = 3818419199))'
-    # 我的页面精简
-    - '^https://m5\.amap\.com/ws/shield/dsp/profile/index/nodefaasv3 response-jq .data.cardList |= map(select(.dataKey == (["MineNewFootprintCard","MineNewBEntranceCardV4","MineNewBEntranceCardV3"][])))'
-    # 首页地图图层推广
-    - '^https://m5\.amap\.com/ws/faas/amap-navigation/main-page-aiqs response-jq .data.mapBizList |= map(select(.dataKey as $k | ["UserAssetsVirtualCard","FootPrintNewCityDialog","PoiRecommendVirtualCard","PersonalRecommendVirtualCard"] | index($k) | not))'
-    # 原插件中“首页地图顶部横幅通知过滤”的 response-jq 规则本身是注释状态，故不启用。
-
-  script:
-    # 打车页面图标菜单
-    - name: "amap-new"
-      match: '^https://m5-zb\.amap\.com/ws/boss/car/order/content_info'
-      type: response
-      require-body: true
-      timeout: 10
-      max-size: 10485760
-    # 搜索打开目的地详情的广告
-    - name: "amap-new"
-      match: '^https://info\.amap\.com/ws/shield/search/poi/detail'
-      type: response
-      require-body: true
-      timeout: 10
-      max-size: 10485760
-    # 搜索结果列表
-    - name: "amap-new"
-      match: '^https://m5\.amap\.com/ws/shield/search_poi/search/sp'
-      type: response
-      require-body: true
-      timeout: 10
-      max-size: 10485760
-    # 酒店页面广告
-    - name: "amap-new"
-      match: '^https://m5\.amap\.com/ws/info_bff/tradeUnionPortal'
-      type: response
-      require-body: true
-      timeout: 10
-      max-size: 10485760
-
-script-providers:
-  amap-new:
-    # 原插件脚本。若 GitHub Raw 不可达，可替换为可访问的镜像地址。
-    url: "https://raw.githubusercontent.com/ishowshu/qx/main/script/amap-new.js"
-    interval: 86400
+    - '^https://m5\.amap\.com/ws/valueadded/alimama/splash_screen response-jq if type == "object" and (.data?.ad? | type) == "array" then .data.ad |= map(if type == "object" then ((if (.set? | type) == "object" and (.set.setting? | type) == "object" then .set.setting.display_time = 0 else . end) | (if (.creative? | type) == "array" then .creative |= map(if type == "object" then (.start_time = 3818332800 | .end_time = 3818419199) else . end) else . end)) else . end) else . end'
+    - '^https://m5-zb\.amap\.com/ws/promotion-web/resource(?:\?|$) response-jq if (${args.clean_car_page} and type == "object" and (.data? | type) == "object") then .data |= del(.banner, .popup) else . end'
+    - '^https://m5\.amap\.com/ws/shield/scene/recommend response-jq if (${args.clean_home_feed} and type == "object" and (.data? | type) == "object") then .data.shadingWords = {} else . end'
+    - '^https://m5\.amap\.com/ws/faas/amap-navigation/main-page-aiqs response-jq if (${args.clean_home_feed} and type == "object" and (.data?.mapBizList? | type) == "array") then ["UserAssetsVirtualCard","FootPrintNewCityDialog","PoiRecommendVirtualCard","PersonalRecommendVirtualCard"] as $drop | .data.mapBizList |= map(select((.dataKey? // null) as $k | ($k | type) != "string" or ($drop | index($k)) == null)) else . end'
+    - '^https://m5\.amap\.com/ws/shield/dsp/profile/index/nodefaasv3 response-jq if (${args.clean_mine_page} and type == "object" and (.data?.cardList? | type) == "array") then ["MineNewFootprintCard","MineNewBEntranceCardV4","MineNewBEntranceCardV3"] as $keep | .data.cardList |= map(select((.dataKey? // null) as $k | ($k | type) == "string" and ($keep | index($k)) != null)) else . end'
+    - '^https://m5-zb\.amap\.com/ws/boss/car/order/content_info response-jq if (${args.clean_car_page} and type == "object" and (.data? | type) == "object") then ((if (.data.lubanData? | type) == "object" then ["dache_toolbox_taxi_overseas_channel","dache_toolbox_hitch","dache_toolbox_GDIntercity","dache_toolbox_chauffeur"] as $keep | .data.lubanData |= ((if (.skin?.dataList? | type) == "array" then .skin.dataList = [] else . end) | (if (.kingToolBox?.dataList? | type) == "array" then .kingToolBox.dataList |= map(select((.biz?.id? // null) as $id | ($id | type) == "string" and ($keep | index($id)) != null)) else . end) | (if (.popup?.dataList? | type) == "array" then .popup.dataList = [] else . end) | (if has("toolMapBar") and (.toolMapBar | type) == "object" then .toolMapBar = {} else . end) | (if (.banner?.dataList? | type) == "array" then .banner.dataList = [] else . end)) else . end) | (if (.data.matrixData?.c3DiversionCard?.dataList? | type) == "array" then .data.matrixData.c3DiversionCard.dataList = [] else . end)) else . end'
+    - '^https://info\.amap\.com/ws/shield/search/poi/detail response-jq if (${args.clean_search_poi} and type == "object" and (.data? | type) == "object") then ["CouponBanner","CouponWidget","CouponMiddleBanner","CouponDetailMiddleBanner","CouponFooterStickBanner","CouponPopup","MarketingGoods","poiDetailNewBeltV2","adStoreBigBannerModule","shopStructGift","quickFlashSaleGoodsShelf","poiDetailHotSaleShelf","group_buying_shelf","kaProductMixServiceShelf","packageShelf","dayTripList","scenic_ticket","movie_info","ktvBookingShelf","carRentGroupBuy","carRentNorm","carRentalKaNorm","standardGasPriceShelf","housesShelf","mallNews","brand_shop_bar","enhanceCustomerServicePoiModule","imBottomGuide","image_banner","nearbyRecommendModule","poiDetailWaterFeed","poiDetailWaterFeedTitle","similarShelfRecommend","yellowPageAdRecommendModule","similarShopRecommend","poiDetailNote","commonHkfMiniPortal","activityRecommendation","waterFallFeedTitle","cityCardFeed","hotelList","CouponPush"] as $drop | .data |= ((if (.modules? | type) == "object" then .modules |= with_entries(.key as $k | select(($drop | index($k)) == null)) else . end) | (if (.regions? | type) == "object" then .regions |= map_values(if type == "array" then map(select(. as $item | ($item | type) != "string" or ($drop | index($item)) == null)) else . end) else . end) | (if (.meta?.vo_meta_info?.couponRefreshModules? | type) == "array" then .meta.vo_meta_info.couponRefreshModules = [] else . end) | (if (.meta?.half_hidden_modules? | type) == "array" then .meta.half_hidden_modules |= map(select(. as $item | ($item | type) != "string" or ($drop | index($item)) == null)) else . end) | (if (.modules?.poiMapModule?.data?.map?.main_point? | type) == "object" then .modules.poiMapModule.data.map.main_point |= (del(.dynamic_texture) | .card_id = "normal_lottie" | .logo = "") else . end)) else . end'
+    - '^https://m5\.amap\.com/ws/shield/search_poi/search/sp response-jq if (${args.clean_search_poi} and type == "object" and (.data? | type) == "object") then ["BrandBannerCard","CustomerServiceAdEntrances","PrecisionEntrances","CouponBanner","HeaderTipInfo","HeaderTipSection"] as $drop | .data |= ((if (.modules? | type) == "object" then .modules |= with_entries(.key as $k | select(($drop | index($k)) == null)) else . end) | (if (.regions?.listManage? | type) == "array" then .regions.listManage |= map(select(. as $item | ($item | type) != "string" or ($drop | index($item)) == null)) else . end) | (if (.modules?.listResult?.data?.list? | type) == "array" and (.modules.listResult.data.list | length) > 0 then .modules.listResult.data.list |= map(select((type == "object") and (.card_id? == "PoiCardUniversal"))) else . end)) else . end'
+    - '^https://m5\.amap\.com/ws/info_bff/tradeUnionPortal response-jq if (${args.clean_hotel_page} and type == "object" and (.data? | type) == "object" and .data.template? == "hotelUnionPortal") then .data |= ((if (.regions?.content? | type) == "array" and (.regions.content | length) > 0 then .regions.content = ["user_filter_card","filter_tab","hotel_list"] else . end) | (if (.regions?.other? | type) == "array" and (.regions.other | length) > 0 then .regions.other = [] else . end) | (if (.regions?.widget? | type) == "array" and (.regions.widget | length) > 0 then .regions.widget = ["operation_widget","hotel_booking"] else . end) | (if (.modules?.user_filter_card?.data? | type) == "object" then .modules.user_filter_card.data |= (del(.sug_items_data) | .banner = {}) else . end) | (if (.modules? | type) == "object" then .modules |= del(.CouponPopup) else . end)) else . end'

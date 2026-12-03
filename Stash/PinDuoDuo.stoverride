@@ -9,7 +9,7 @@ openUrl: 'https://apps.apple.com/app/id1044283059'
 category: '去广告'
 # 由 Loon 插件自动转换：PinDuoDuo.lpx
 # 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：sooyaaabo[https://github.com/sooyaaabo], ZenmoFeiShi[https://github.com/ZenmoFeiShi], RuCu6[https://github.com/RuCu6], ishowshu[https://github.com/ishowshu], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+# 原作者：sooyaaabo[https://github.com/sooyaaabo], ZenmoFeiShi[https://github.com/ZenmoFeiShi], RuCu6[https://github.com/RuCu6], ishowshu[https://github.com/ishowshu]
 http:
   url-rewrite:
     - '^https://api\.pinduoduo\.com/api/aristotle/unrated_order_for_unreceived_tab\? - reject-dict'
@@ -58,9 +58,11 @@ http:
     - name: 'pinduoduo'
       match: '^https://m\.pinduoduo\.net/comment_result\.html\?'
       type: 'response'
+      require-body: true
     - name: 'pinduoduo'
       match: '^https://m\.pinduoduo\.net/mdkd/package\?'
       type: 'response'
+      require-body: true
 rules:
   - 'DOMAIN,sdk.1rtb.net,REJECT'
   - 'DOMAIN,ta-a.pinduoduo.com,REJECT'
@@ -69,13 +71,6 @@ rules:
   - 'DOMAIN,th-b.pinduoduo.com,REJECT'
   - 'DOMAIN,th.pinduoduo.com,REJECT'
   - 'DOMAIN,titan.pinduoduo.com,REJECT'
-  - 'IP-CIDR,121.5.84.85/32,REJECT,no-resolve'
-  - 'IP-CIDR,183.194.214.21/32,REJECT,no-resolve'
-  - 'IP-CIDR,49.235.102.190/32,REJECT,no-resolve'
-  - 'IP-CIDR,81.69.116.33/32,REJECT,no-resolve'
-  - 'IP-CIDR,183.194.214.20/32,REJECT,no-resolve'
-  - 'IP-CIDR,117.185.244.145/32,REJECT,no-resolve'
-  - 'IP-CIDR,183.194.214.14/32,REJECT,no-resolve'
 script-providers:
   pinduoduo:
     url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/pinduoduo.js'
