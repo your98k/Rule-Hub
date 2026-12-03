@@ -1,12 +1,12 @@
 name: 'DNS 防泄漏 · 指定代理出口'
-desc: '常规 DNS 只走一家 DoH 并经指定代理出站，拦截进规则引擎的外部 53/853。自定义参数仅支持 Stash 3.7 及以上版本。'
+desc: '海外 DNS 走单一 DoH 经指定代理，国内域名分域直连加密 DoH 避免误走代理，拦截公网 53/853。仅支持 Stash 3.7+。'
 category: '网络隐私'
 author: 'your98k'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Stash.png'
 openUrl: 'https://stash.wiki/features/dns-server'
 homepage: 'https://github.com/your98k/Rule-Hub'
-date: '2026-11-24'
-version: '1.3.0'
+date: '2026-11-29'
+version: '1.4.0'
 
 arguments-version: 1
 arguments:
@@ -18,8 +18,8 @@ arguments:
     min-length: 1
   upstream:
     type: select
-    title: '常规 DNS 上游'
-    description: '16 家选 1 家，只选一家。带「拦」字的会真屏蔽恶意/成人/广告域名，个别 App 可能报错；AdGuard「不过滤」档什么都不拦；「国内」两家给国内 CDN 结果。IPv6 选项要节点支持 IPv6。第一次用保持默认。'
+    title: '默认 DNS 上游（海外及未归类域名）'
+    description: '用于海外及未命中分域策略的域名，16 家选 1 家。带「拦」字的会真屏蔽恶意/成人/广告域名，个别 App 可能报错；AdGuard「不过滤」档什么都不拦；「国内」两家给国内 CDN 结果。IPv6 选项要节点支持 IPv6。第一次用保持默认。'
     default: '1.1.1.1'
     options:
       - {value: '1.1.1.1', label: 'Cloudflare · 默认'}
@@ -38,6 +38,16 @@ arguments:
       - {value: '[2606:4700:4700::1113]', label: 'Cloudflare 拦恶意+成人 · IPv6'}
       - {value: '[2001:4860:4860::8888]', label: 'Google · IPv6'}
       - {value: '[2a09::]', label: 'DNS.SB · IPv6'}
+  cn_dns:
+    type: select
+    title: '国内域名 DNS（防国内 App 误走代理）'
+    description: 'geosite:cn 命中的国内域名由此解析，默认直连国内加密 DoH 拿大陆 IP，保证 GEOIP,CN 正常直连；海外与防泄漏测试域名不走这里。如需严格全走代理，请选最后一项（仅限自带国内域名白名单的配置）。'
+    default: 'https://223.6.6.6/dns-query'
+    options:
+      - {value: 'https://223.6.6.6/dns-query', label: '阿里云 223.6.6.6 · 国内直连 DoH（推荐）'}
+      - {value: 'https://1.12.12.12/dns-query', label: 'DNSPod 1.12.12.12 · 国内直连 DoH'}
+      - {value: 'system', label: '系统 DNS · 运营商/本地网络'}
+      - {value: 'https://1.1.1.1/dns-query', label: 'Cloudflare 1.1.1.1 · 走代理（严格模式）'}
   bootstrap:
     type: select
     title: '引导 DNS'
@@ -52,8 +62,8 @@ arguments:
       - {value: 'https://[2001:4860:4860::8844]/dns-query', label: 'Google · IPv6'}
       - {value: 'https://[2a11::]/dns-query', label: 'DNS.SB · IPv6'}
 
-# 严格模式：清除旧的并发上游、备用解析器和分域例外。依赖公司/家庭私有 DNS 时勿启用：内网名称可能被送往公共 DNS。
-# 只替换列出的子键；保留 hosts、Fake-IP 例外和 IPv6 设置。没有 fallback 时，原 fallback-filter 不参与选取。
+# 分域防泄漏：海外与未归类域名走单一 DoH 经代理出站；geosite:cn 走国内加密 DoH 避免拿到海外 CDN IP 击穿 GEOIP,CN；geosite:private 保留 system。
+# 依赖自定义公司/校园内网域名的场景需注意：原 nameserver-policy 会被替换。没有 fallback 时，原 fallback-filter 不参与选取。
 dns:
   follow-rule: true
   skip-cert-verify: false
@@ -66,11 +76,14 @@ dns:
   fallback: #!replace
     []
   nameserver-policy: #!replace
-    {}
+    'geosite:cn': '${args.cn_dns}'
+    'geosite:private': 'system'
 
-# 规则模式；按默认语义前插。只匹配解析端点，不为检测网站指定特殊出口。
-# 每条上游选项都必须有对应规则，否则该选项会直连出站（自检会拦）；引导地址不得出现在这里，否则解析自身要经代理形成回环。
+# 规则模式；按默认语义前插。国内分域/引导 DoH 端点显式走 DIRECT；代理上游端点走指定出口；拦截非局域网的 53/853 明文/DoT 请求。
+# 每条代理上游选项都必须有对应规则且与直连端点集合不相交（引导/国内 DoH 地址不得进代理规则）。
 rules:
+  - 'AND,((DST-PORT,443),(IP-CIDR,223.6.6.6/32,no-resolve)),DIRECT'
+  - 'AND,((DST-PORT,443),(IP-CIDR,1.12.12.12/32,no-resolve)),DIRECT'
   - 'AND,((DST-PORT,443),(IP-CIDR,1.1.1.1/32,no-resolve)),${args.egress}'
   - 'AND,((DST-PORT,443),(IP-CIDR,1.1.1.2/32,no-resolve)),${args.egress}'
   - 'AND,((DST-PORT,443),(IP-CIDR,1.1.1.3/32,no-resolve)),${args.egress}'
@@ -87,5 +100,5 @@ rules:
   - 'AND,((DST-PORT,443),(IP-CIDR6,2606:4700:4700::1113/128,no-resolve)),${args.egress}'
   - 'AND,((DST-PORT,443),(IP-CIDR6,2001:4860:4860::8888/128,no-resolve)),${args.egress}'
   - 'AND,((DST-PORT,443),(IP-CIDR6,2a09::/128,no-resolve)),${args.egress}'
-  - 'DST-PORT,53,REJECT'
-  - 'DST-PORT,853,REJECT'
+  - 'AND,((NOT,((GEOIP,LAN,no-resolve))),(DST-PORT,53)),REJECT'
+  - 'AND,((NOT,((GEOIP,LAN,no-resolve))),(DST-PORT,853)),REJECT'

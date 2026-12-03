@@ -9,7 +9,7 @@ openUrl: 'https://apps.apple.com/app/id1067198688'
 category: '去广告, 解锁会员'
 # 由 Loon 插件自动转换：ColorfulCloudsWeatherPro.lpx
 # 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：RuCu6[https://github.com/RuCu6], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+# 原作者：RuCu6[https://github.com/RuCu6]
 http:
   url-rewrite:
     - '^https://biz\.cyapi\.cn/(p/v1/entries|p/v1/trial_card/info|v2/product) - reject-dict'

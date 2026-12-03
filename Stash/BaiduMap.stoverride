@@ -1,0 +1,70 @@
+name: '百度地图去广告'
+desc: '百度地图开屏、打车营销、周边推广与我的页净化，支持分模块开关（需去签名校验版本与 MitM）。'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/BaiduMap.png'
+category: '去广告'
+date: '2026-12-03'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_mine_page:
+    type: switch
+    title: '精简我的页服务与营销'
+    description: '移除我的页顶部服务卡片与活动运营入口；若需使用相关服务请关闭。'
+    default: true
+  clean_nearby_feed:
+    type: switch
+    title: '过滤周边页推广卡片'
+    description: '移除周边页固定推广卡片位；若页面布局出现异常请关闭。'
+    default: true
+
+rules:
+  - 'DOMAIN,afd.baidu.com,REJECT,pre-matching'
+
+http:
+  mitm:
+    - 'newclient.map.baidu.com'
+    - 'yongche.baidu.com'
+    - 'ecom.map.baidu.com'
+    - 'maphotel.baidu.com'
+
+  mock:
+    - match: '^https://yongche\.baidu\.com/gomarketing/api/popup/getentrancecordovaurl$'
+      text: '{"errno":0,"data":{}}'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+    - match: '^https://yongche\.baidu\.com/goorder/passenger/cobuild/pull\?'
+      text: '{"errno":0,"data":{}}'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+    - match: '^https://yongche\.baidu\.com/goorder/passenger/operationgirdle$'
+      text: '{"errno":0,"data":{}}'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+    - match: '^https://yongche\.baidu\.com/goorder/passenger/baseinfo$'
+      text: '{"errno":0,"data":{}}'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+    - match: '^https://ecom\.map\.baidu\.com/ad-ops/afd/popup\?'
+      text: '{"errno":0,"data":{}}'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+    - match: '^https://maphotel\.baidu\.com/hotel/goextranet/activity/detail\?'
+      text: '{"errno":0,"data":{}}'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+
+  body-rewrite:
+    - '^https://newclient\.map\.baidu\.com/feed/govui/rich_content response-jq if type == "object" then del(.data) else . end'
+    - '^https://newclient\.map\.baidu\.com/client/noticebar/get\? response-jq if (type == "object" and (.content | type) == "object") then (.content |= del(.multi_data)) else . end'
+    - '^https://newclient\.map\.baidu\.com/(?:client/)?usersystem/mine/page\? response-jq if (${args.clean_mine_page} and type == "object") then .data = {} else . end'
+    - '^https://newclient\.map\.baidu\.com/client/phpui2/\?qt=ads&type=user_home_new_service response-jq if (${args.clean_mine_page} and type == "object") then del(.ads) else . end'
+    - '^https://newclient\.map\.baidu\.com/living/nearby/api\? response-jq if (${args.clean_nearby_feed} and type == "object" and (.Result | type) == "object" and (.Result.cards | type) == "array") then (.Result.cards |= [to_entries[] | select(.key != 1 and .key != 4 and .key != 5 and .key != 9) | .value]) else . end'

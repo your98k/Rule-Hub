@@ -9,7 +9,7 @@ import yaml
 
 SHORT = {
     'Amap': '高德地图去广告，需信任 MitM 证书。',
-    'BaiduMap_remove_ads': '百度地图去广告与我的页精简，需信任 MitM 证书。',
+    'BaiduMap': '百度地图去广告与我的页精简，需信任 MitM 证书。',
     'Bilibili.ADBlock': '哔哩哔哩去广告，32 项原生参数，内置 8 条 QUIC 拦截。',
     'CaiNiao': '菜鸟 App 去广告（首页瀑布流、搜索栏、寄件券、发现页）。',
     'HongGuo': '红果短剧广告拦截，含穿山甲与字节系兜底规则。',

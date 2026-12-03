@@ -1,21 +1,29 @@
-# 来源：https://github.com/fkingikelee/fkikelee/blob/main/lpx/Pinterest_remove_ads.lpx
-# 纯声明式 body-rewrite，无远程脚本、无参数。
 name: 'Pinterest 去广告'
-desc: |-
-  移除瀑布流与「更多探索」中的推广内容
+desc: '移除 Pinterest 首页瀑布流与相关推荐中的推广条目，支持分区域开关，需 MitM。'
 category: '去广告'
-icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Pinterest.png'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/Pinterest.png'
 openUrl: 'https://apps.apple.com/app/id429047995'
-homepage: 'https://hub.kelee.one'
+homepage: 'https://github.com/your98k/Rule-Hub'
 author: 'your98k'
-date: '2026-11-17 01:00'
-version: '1.0.0'
+date: '2026-12-03'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  filter_home_feed:
+    type: switch
+    title: '过滤首页瀑布流推广'
+    description: '移除首页信息流中显式标记推广的卡片；缺失标记或字段异常时保留原内容。'
+    default: true
+  filter_related_pins:
+    type: switch
+    title: '过滤相关推荐推广'
+    description: '移除图钉详情页与「更多探索」相关模块中的推广条目。'
+    default: true
 
 http:
   mitm:
     - 'api.pinterest.com'
   body-rewrite:
-    # 仅剔除 is_promoted 显式为 true / "true" 的条目；字段缺失或 null 时保留，
-    # 避免字段改名后把整条瀑布流清空；data 非数组时原样放行。
-    - '(?i)^https://api\.pinterest\.com/v\d/feeds/home/\? response-jq if (.data | type) == "array" then .data |= map(select(((.is_promoted == true) or (.is_promoted == "true")) | not)) else . end'
-    - '(?i)^https://api\.pinterest\.com/v\d/pins/\d+/related/modules/\? response-jq if (.data | type) == "array" then .data |= map(select(((.is_promoted == true) or (.is_promoted == "true")) | not)) else . end'
+    - '(?i)^https://api\.pinterest\.com/v\d/feeds/home/\? response-jq if (${args.filter_home_feed} and type == "object" and (.data | type) == "array") then .data |= map(select(type != "object" or (.is_promoted | tostring) != "true")) else . end'
+    - '(?i)^https://api\.pinterest\.com/v\d/pins/\d+/related/modules/\? response-jq if (${args.filter_related_pins} and type == "object" and (.data | type) == "array") then .data |= map(select(type != "object" or (.is_promoted | tostring) != "true")) else . end'
