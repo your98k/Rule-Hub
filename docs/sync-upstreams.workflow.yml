@@ -33,32 +33,62 @@ jobs:
           python -m pip install -r tooling/scripts/sync-requirements.txt
           sudo apt-get update -qq
           sudo apt-get install -y jq
-      - name: Refresh tooling without replacing test overrides
+      - name: Refresh tooling and align baselines
         run: |
           cp tooling/scripts/sync-upstreams.py tooling/scripts/loon_adapter.py tooling/scripts/test_loon_adapter.py tooling/scripts/test-sync-upstreams.py tooling/scripts/check-overrides.py tooling/scripts/upstream-resources.py tooling/scripts/test-upstream-resources.py tooling/scripts/promote-upstreams.py tooling/scripts/test-promote-upstreams.py work/scripts/
           cp tooling/upstream/sources.json work/upstream/
           python - <<'PY'
-          import json,hashlib
+          import hashlib, json, shutil
           from pathlib import Path
-          path=Path('work/upstream/sync-state.json')
-          if path.exists():
-              state=json.loads(path.read_text())
-              for name,row in state['sources'].items():
-                  queued=row.get('pending_publish')
-                  target=Path('tooling')/name
-                  if queued and target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest()==queued['after_sha256']:
+
+          cfg = json.loads(Path('tooling/upstream/sources.json').read_text(encoding='utf-8'))
+          by_target = {e['target']: e for e in cfg['entries']}
+          url_targets = {e['target'] for e in cfg['entries'] if e.get('url')}
+          test_only = set(cfg.get('test_only', []))
+
+          state_path = Path('work/upstream/sync-state.json')
+          pending_targets = set()
+          if state_path.exists():
+              state = json.loads(state_path.read_text(encoding='utf-8'))
+              sources = state.setdefault('sources', {})
+              for stale in [k for k in sources if k not in url_targets]:
+                  sources.pop(stale, None)
+              for name, row in sources.items():
+                  queued = row.get('pending_publish')
+                  target = Path('tooling') / name
+                  if queued and target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == queued['after_sha256']:
                       row.pop('pending_publish')
-              path.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n')
-          PY
-          python - <<'PY'
-          from pathlib import Path
-          import shutil
-          for area in ('Stash','Script'):
-              for source in (Path('tooling')/area).rglob('*'):
-                  target=Path('work')/source.relative_to('tooling')
-                  if source.is_file() and not target.exists():
-                      target.parent.mkdir(parents=True,exist_ok=True)
-                      shutil.copyfile(source,target)
+                  elif queued:
+                      pending_targets.add(name)
+              state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+          # 清理 work/Stash 中已不在 main、不在 sources.json、也不在 test_only 的已下架覆写
+          for existing in (Path('work') / 'Stash').glob('*.stoverride'):
+              rel = existing.relative_to('work').as_posix()
+              if not (Path('tooling') / rel).is_file() and rel not in by_target and rel not in test_only:
+                  existing.unlink()
+
+          # 从 main 刷新：
+          # - work 缺失的文件补齐
+          # - mode=="local" 原创覆写与无 pending_publish 的 Script/ 脚本始终对齐 main
+          # - 无 pending_publish 的 mode=="merge" 覆写对齐 main 基线，避免 promote-upstreams 因 main 修复报 base mismatch
+          # - 保留 test 上的 review/specialized 实验版与 test_only 文件
+          for area in ('Stash', 'Script'):
+              for source in (Path('tooling') / area).rglob('*'):
+                  if not source.is_file():
+                      continue
+                  rel = source.relative_to('tooling').as_posix()
+                  target = Path('work') / rel
+                  entry = by_target.get(rel)
+                  should_refresh = (
+                      not target.exists()
+                      or (area == 'Script' and rel not in pending_targets)
+                      or (entry is not None and entry.get('mode') == 'local')
+                      or (entry is not None and entry.get('mode') == 'merge' and rel not in pending_targets)
+                  )
+                  if should_refresh:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      shutil.copyfile(source, target)
           PY
       - name: Test synchronization and negative cases
         run: |

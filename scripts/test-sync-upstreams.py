@@ -67,6 +67,17 @@ class MergeTests(unittest.TestCase):
    root=Path(tmp);(root/'upstream').mkdir();(root/'Stash').mkdir();(root/'Stash/Missing.stoverride').write_text('name: a')
    (root/'upstream/sources.json').write_text('{"entries":[]}')
    with self.assertRaises(sync.Blocked):sync.run(root,lambda _:b'',True)
+ def test_prune_stale_and_local_sync_state(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);(root/'upstream').mkdir();(root/'Stash').mkdir()
+   (root/'Stash/Local.stoverride').write_text('name: local\ndesc: local\n',encoding='utf-8')
+   (root/'upstream/sources.json').write_text(json.dumps({'entries':[{'target':'Stash/Local.stoverride','mode':'local','adapter':'stash'}]}),encoding='utf-8')
+   old_state={'version':1,'sources':{'Stash/Local.stoverride':{'sha256':'abc','snapshot':'x','url':'https://example.com/a','adapter':'stash'},'Stash/Deleted.stoverride':{'sha256':'def','snapshot':'y','url':'https://example.com/b','adapter':'stash'}}}
+   (root/'upstream/sync-state.json').write_text(json.dumps(old_state),encoding='utf-8')
+   report=sync.run(root,lambda _:b'',True)
+   self.assertEqual(report['results'][0]['status'],'local-only')
+   self.assertEqual(report['changed'],[])
+   self.assertEqual(json.loads((root/'upstream/sync-state.json').read_text(encoding='utf-8'))['sources'],{})
 
 class CandidateResourceTests(unittest.TestCase):
  def setUp(self):
