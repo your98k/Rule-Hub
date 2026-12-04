@@ -6,6 +6,8 @@
 
 🌐 **在线覆写画廊**：[your98k.github.io/Rule-Hub](https://your98k.github.io/Rule-Hub/)（支持搜索、标签筛选、一键安装）
 
+✈️ **在线 Stash 配置工坊**：[your98k.github.io/Rule-Hub/builder.html](https://your98k.github.io/Rule-Hub/builder.html)（参考 Tower 塔台分流设计：管理机场订阅与自有节点、内置 ACL4SSR / 871 项在线规则库 / 自建规则集 / 分组补充规则定制，仅导出 Stash 专属 `.yaml` 配置与 `.stoverride` 覆写）
+
 > ⚠️ **带「自定义参数」的覆写需要 Stash 3.7 及以上版本。** 低于 3.7 导入会失败（报错类似 `the override is invalid`）。涉及：Porntube、哔哩哔哩、YouTube、京东、Reven、Telegram、Trakt、去上网、纯净广告过滤、广告联盟拦截、HTTPDNS 防绕行、开屏广告净化、高德地图、百度地图、Pinterest、酷安、百度贴吧、DJ多多、Uki 界面净化等。
 
 ## 安装
@@ -83,6 +85,6 @@
 
 ## 鸣谢
 
-[Yu9191/Rewrite](https://github.com/Yu9191/Rewrite)（Porntube 上游）· [Sparkle](https://github.com/kokoryh/Sparkle)（kokoryh）· [Biliverse/ADBlock](https://github.com/Biliverse/ADBlock)（ClydeTime / VirgilClyne / app2smile / RuCu6 / Maasea）· Maasea / gholts / RuCu6 / DivineEngine / Choler · [Hey-sayiwanna](https://github.com/Hey-sayiwanna/YouTube-ADBlock-on-Feed) · Tartarus2014 · ZenmoFeiShi/Qx · [jsforbaby](https://reven.jsforbaby.workers.dev/reven/reven.lpx)（Reven）· TomCatXue（番茄小说）· DemoJameson（Trakt）
+[Yu9191/Rewrite](https://github.com/Yu9191/Rewrite)（Porntube 上游）· [Sparkle](https://github.com/kokoryh/Sparkle)（kokoryh）· [Biliverse/ADBlock](https://github.com/Biliverse/ADBlock)（ClydeTime / VirgilClyne / app2smile / RuCu6 / Maasea）· Maasea / gholts / RuCu6 / DivineEngine / Choler · [Hey-sayiwanna](https://github.com/Hey-sayiwanna/YouTube-ADBlock-on-Feed) · Tartarus2014 · ZenmoFeiShi/Qx · [jsforbaby](https://reven.jsforbaby.workers.dev/reven/reven.lpx)（Reven）· TomCatXue（番茄小说）· DemoJameson（Trakt）· [Tower（塔台）](https://github.com/pengchujin/tower)（pengchujin，MIT，在线配置工坊规则体系与交互设计来源）
 
 本项目仅供学习研究与个人自用，请勿商用。
