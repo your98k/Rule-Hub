@@ -18,11 +18,6 @@ arguments:
     title: 'RevenueCat-Guding88'
     default: false
     description: 开关：按作者分包，开启后对 Guding88 提供的目标 App 生效。若某 App 崩溃或报错，先关闭此项排除。默认关闭。
-  RevenueCat_ddgksf2013:
-    type: switch
-    title: 'RevenueCat-ddgksf2013'
-    default: false
-    description: 开关：按作者分包，开启后对 ddgksf2013 提供的目标 App 生效。若某 App 崩溃或报错，先关闭此项排除。默认关闭。
 http:
   mock:
     - match: '^https://api\.lianjiu\.fun/app/api/v1/profile'
@@ -47,23 +42,16 @@ http:
     - name: 'APPheji_Revenuecat'
       match: '^https?://api\.(revenuecat|rc-backup)\.com/v1/(subscribers/[^/]+$|receipts$)'
       type: 'request'
-    - name: 'revenuecat_vip'
-      match: '^https://api\.(revenuecat|rc-backup)\.com/.+/(receipts$|subscribers/?(.*?)*$)'
-      type: 'response'
-      require-body: true
     - name: 'deleteHeader'
       match: '^https://api\.(revenuecat|rc-backup)\.com/.+/(receipts$|subscribers/?(.*?)*$)'
       type: 'request'
 script-providers:
   Reheji:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/raw.githubusercontent.com/chxm1023__Rewrite/main/Reheji.js'
+    url: 'https://raw.githubusercontent.com/chxm1023/Rewrite/main/Reheji.js'
     interval: 86400
   APPheji_Revenuecat:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/raw.githubusercontent.com/Guding88__Script/main/APPheji_Revenuecat.js'
-    interval: 86400
-  revenuecat_vip:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/ddgksf2013.top/scripts/revenuecat.vip.js'
+    url: 'https://raw.githubusercontent.com/Guding88/Script/main/APPheji_Revenuecat.js'
     interval: 86400
   deleteHeader:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/raw.githubusercontent.com/ddgksf2013__Scripts/master/deleteHeader.js'
+    url: 'https://raw.githubusercontent.com/ddgksf2013/Scripts/master/deleteHeader.js'
     interval: 86400

@@ -37,7 +37,7 @@ def fetch(url):
     def allowed(u):
         p=urllib.parse.urlsplit(u)
         if p.scheme!='https' or p.username or p.password: raise Blocked('HTTPS public sources only')
-        if p.hostname not in {'raw.githubusercontent.com','loon.103516.xyz','loonlab.103516.xyz'}: raise Blocked('source host is not allowlisted: '+str(p.hostname))
+        if p.hostname != 'raw.githubusercontent.com': raise Blocked('source host is not allowlisted: '+str(p.hostname))
     allowed(url)
     class Redirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, req, fp, code, msg, headers, newurl):

@@ -4,7 +4,7 @@
 规则：一句话说明做什么 + 来源 + 规则条数，不再写实现细节、调试方法、安装步骤。
 用法：python3 scripts/shorten-desc.py [目录，默认 Stash]
 """
-import sys, os, glob, re
+import sys, os, glob
 import yaml
 
 SHORT = {
@@ -47,9 +47,7 @@ def main():
         if name in SHORT:
             new = SHORT[name]
         else:
-            m = re.search(r'loonlab 插件仓库 (\S+?)\.lpx', d.get('desc') or '')
-            src = m.group(1) if m else name
-            new = f'移植 loonlab 的 {src}.lpx，Stash 原生声明式，{count_rules(d)} 条规则。'
+            new = f'{name}，Stash 原生声明式，{count_rules(d)} 条规则。'
 
         lines = text.split('\n')
         try:

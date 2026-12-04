@@ -1,5 +1,5 @@
 name: '拼多多 去广告'
-desc: '拼多多开屏、首页图标、搜索扩展、个人页活动、商详弹窗与订单横幅净化，支持开关，需 MitM。'
+desc: '拼多多开屏、首页图标、搜索扩展、个人页活动、商详弹窗与订单横幅纯原生声明式净化（mock + response-jq），支持开关，需 MitM。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id1044283059'
@@ -49,7 +49,6 @@ http:
   mitm:
     - 'api.pinduoduo.com'
     - 'api.yangkeduo.com'
-    - 'm.pinduoduo.net'
 
   mock:
     - match: '^https://api\.(?:pinduoduo|yangkeduo)\.com/api/cappuccino/splash\?'
@@ -80,18 +79,3 @@ http:
     - '^https://api\.pinduoduo\.com/api/oak/integration/render\? response-jq if (${args.clean_order_render} and type == "object") then (del(.bottom_section_list) | if (.ui | type) == "object" then .ui |= (del(.bottom_section) | if (.live_section | type) == "object" then .live_section |= del(.float_info) else . end) else . end) else . end'
     - '^https://api\.pinduoduo\.com/order/ response-jq if (${args.clean_order_render} and type == "object") then (del(.marketing_banner_vo) | if (.shipping | type) == "object" then .shipping |= del(.banner_above_recommend) else . end) else . end'
     - '^https://api\.pinduoduo\.com/api/aristotle/order_list_v4\? response-jq if (${args.clean_order_render} and type == "object" and (.orders | type) == "array") then .orders |= map(if (type == "object" and (.order_buttons | type) == "array") then .order_buttons |= map(if type == "object" then del(.order_growth_tip) else . end) else . end) else . end'
-
-  script:
-    - name: 'pinduoduo'
-      match: '^https://m\.pinduoduo\.net/comment_result\.html\?'
-      type: 'response'
-      require-body: true
-    - name: 'pinduoduo'
-      match: '^https://m\.pinduoduo\.net/mdkd/package\?'
-      type: 'response'
-      require-body: true
-
-script-providers:
-  pinduoduo:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/pinduoduo.js'
-    interval: 86400
