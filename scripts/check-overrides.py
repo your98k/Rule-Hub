@@ -276,7 +276,11 @@ def main():
                                 issues.append((f, 'script', f"{s['name']} 读取 ${stype}.body 但缺 require-body: true"))
 
         for r in d.get('rules') or []:
-            if len(str(r).split(',')) < 3:
+            toks = [t.strip() for t in str(r).split(',')]
+            if toks[0].upper() == 'MATCH':
+                if len(toks) < 2 or not toks[1]:
+                    issues.append((f, 'rules', f'MATCH 规则缺少目标策略: {str(r)[:50]}'))
+            elif len(toks) < 3:
                 issues.append((f, 'rules', f'字段不足: {str(r)[:50]}'))
 
         # 仓库约定：IP 类规则必须带 no-resolve，否则域名目标会触发本地解析、Fake-IP 失效；

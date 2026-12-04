@@ -361,6 +361,8 @@
   <script>
     (function () {
       try {
+        var theme = localStorage.getItem("rulehub_theme_v1");
+        if (theme === "light") document.documentElement.classList.add("light-mode");
         var raw = localStorage.getItem("rulehub_appearance_v1");
         if (!raw) return;
         var s = JSON.parse(raw) || {};
@@ -459,7 +461,10 @@
 
       <!-- Stash-only quick utilities -->
       <div class="flex items-center gap-2.5 flex-wrap">
-        <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">Stash 专属</span>
+        <nav aria-label="页面切换" class="inline-flex items-center p-0.5 rounded-full bg-white/10 border border-white/15">
+          <a href="./index.html" aria-current="page" class="px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-ios-blue to-ios-indigo text-white shadow-md">🧩 覆写画廊</a>
+          <a href="./builder.html" class="px-3 py-1 rounded-full text-xs font-semibold text-[var(--text-muted)] hover:text-white transition-colors">✈️ 配置工坊</a>
+        </nav>
 
         <!-- Sound Haptics Toggle -->
         <button id="sound-toggle-btn" onclick="toggleSoundHaptics()" title="iOS 拟真声效与触感反馈" class="ios-btn ios-glass w-10 h-10 rounded-2xl flex items-center justify-center text-sm hover:border-ios-cyan/50">
@@ -547,17 +552,17 @@
         </div>
       </div>
 
-      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between">
+      <a href="./builder.html" class="ios-glass rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50">
         <div>
-          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">Stash 专属仓库</p>
+          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">Stash 配置工坊</p>
           <div class="flex items-baseline gap-1.5 mt-1">
-            <span class="text-sm sm:text-base font-bold text-purple-300">原生覆写 · 一键安装</span>
+            <span class="text-sm sm:text-base font-bold text-cyan-300">在线定制分流与导出 ↗</span>
           </div>
         </div>
         <div class="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-xl">
-          🛠️
+          ✈️
         </div>
-      </div>
+      </a>
     </section>
 
     <!-- Spotlight Search & iOS Segmented Controls Bar -->
@@ -654,6 +659,10 @@
         <span>🔗</span>
         <span class="hidden sm:inline">安装链接</span>
       </button>
+      <a href="./builder.html" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full hover:bg-ios-blue/25 text-xs font-medium">
+        <span>✈️</span>
+        <span class="hidden sm:inline">配置工坊</span>
+      </a>
     </div>
   </nav>
 
@@ -1353,6 +1362,7 @@
         htmlEl.classList.add("light-mode");
         document.getElementById("theme-icon").textContent = "☀️";
       }
+      try { localStorage.setItem("rulehub_theme_v1", state.darkMode ? "dark" : "light"); } catch (e) {}
       triggerIslandNotification(
         state.darkMode ? "已切换至深空暗黑模式" : "已切换至冰晶浅色模式",
         "VisionOS 自适应毛玻璃光影已更新",
@@ -1650,6 +1660,9 @@ function openInspector(pluginId, event) {
     });
 
     window.addEventListener("DOMContentLoaded", () => {
+      state.darkMode = !document.documentElement.classList.contains("light-mode");
+      const themeIconEl = document.getElementById("theme-icon");
+      if (themeIconEl) themeIconEl.textContent = state.darkMode ? "🌙" : "☀️";
       const boot = () => {
         applyAppearance(null, false);
         syncAppearanceControls();

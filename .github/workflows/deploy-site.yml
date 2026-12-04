@@ -10,6 +10,15 @@ on:
       - 'Stash/**'
       - 'scripts/generate-site.cjs'
       - 'scripts/site-template.html'
+      - 'scripts/site-notice.html'
+      - 'scripts/feedback.css'
+      - 'scripts/feedback.js'
+      - 'scripts/tailwind.css'
+      - 'scripts/builder-template.html'
+      - 'scripts/builder.css'
+      - 'scripts/builder.js'
+      - 'scripts/stash-engine.js'
+      - 'scripts/builder-data/**'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
   schedule:

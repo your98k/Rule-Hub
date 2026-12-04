@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rule-Hub · Stash 在线配置工坊</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/your98k/Icon-Hub/main/icons/Rule-Hub.png">
+  <link rel="stylesheet" href="./assets/tailwind.css">
+  <link rel="stylesheet" href="./assets/builder.css">
+  <style>
+    :root {
+      --bg-primary: #06070d;
+      --card-alpha: 0.9;
+      --bg-card: rgba(20, 22, 34, var(--card-alpha));
+      --bg-card-hover: rgba(32, 36, 54, calc(var(--card-alpha) + 0.06));
+      --border-glass: rgba(255, 255, 255, 0.11);
+      --border-highlight: rgba(255, 255, 255, 0.24);
+      --text-main: #f5f7ff;
+      --text-muted: #949ab8;
+      --glass-blur: 0px;
+      --orb-opacity: 0.38;
+      --orb-blur: 80px;
+      --orb-duration: 18s;
+      --spring-easing: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    html.light-mode {
+      --bg-primary: #eef2f9;
+      --card-alpha: 0.93;
+      --bg-card: rgba(255, 255, 255, var(--card-alpha));
+      --bg-card-hover: rgba(255, 255, 255, calc(var(--card-alpha) + 0.04));
+      --border-glass: rgba(15, 23, 42, 0.08);
+      --border-highlight: rgba(10, 132, 255, 0.35);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.5s var(--spring-easing), color 0.4s var(--spring-easing);
+      min-height: 100vh;
+    }
+    .ambient-mesh {
+      position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+      opacity: var(--orb-opacity); transition: opacity 0.25s ease;
+    }
+    .aurora-orb { position: absolute; border-radius: 9999px; filter: blur(var(--orb-blur)); }
+    html.orbs-animated .aurora-orb { animation: floatOrb var(--orb-duration) infinite alternate ease-in-out; will-change: transform; }
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(35px, -30px, 0) scale(1.08); }
+      100% { transform: translate3d(-25px, 25px, 0) scale(0.95); }
+    }
+    html.orbs-on .ambient-mesh { display: block !important; }
+    html.orbs-off .ambient-mesh { display: none !important; }
+    .orb-1 { width: 520px; height: 520px; background: radial-gradient(circle, #5E5CE6 0%, #0A84FF 60%, transparent 100%); top: -12%; left: -8%; }
+    .orb-2 { width: 480px; height: 480px; background: radial-gradient(circle, #BF5AF2 0%, #FF375F 65%, transparent 100%); top: 15%; right: -10%; animation-delay: -6s; }
+    .orb-3 { width: 540px; height: 540px; background: radial-gradient(circle, #00C7BE 0%, #0A84FF 70%, transparent 100%); bottom: -15%; left: 25%; animation-delay: -11s; }
+    .cyber-grid {
+      position: fixed; inset: 0; z-index: -1;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at 50% 30%, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 35%, transparent 85%);
+      pointer-events: none;
+    }
+    html.light-mode .cyber-grid {
+      background-image: linear-gradient(to right, rgba(15,23,42,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.035) 1px, transparent 1px);
+    }
+    .ios-glass {
+      background: var(--bg-card); border: 1px solid var(--border-glass);
+      box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.35s var(--spring-easing), box-shadow 0.35s var(--spring-easing), border-color 0.3s ease, background-color 0.3s ease;
+    }
+    html.light-mode .ios-glass {
+      box-shadow: 0 14px 34px -12px rgba(15, 23, 42, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+    }
+    html.glass-on .ios-glass {
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(190%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(190%);
+    }
+    .ios-btn { transition: transform 0.28s var(--bounce-easing), background-color 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease; user-select: none; }
+    .ios-btn:active { transform: scale(0.94); }
+    #dynamic-island {
+      transition: width 0.48s var(--bounce-easing), height 0.48s var(--bounce-easing), border-radius 0.48s var(--bounce-easing), transform 0.42s var(--spring-easing), box-shadow 0.4s ease;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+    #dynamic-island.island-expanded {
+      box-shadow: 0 24px 55px rgba(10, 132, 255, 0.4), 0 0 0 1.5px rgba(100, 210, 255, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+    }
+    .ios-modal-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.32s var(--spring-easing); }
+    .ios-modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .ios-sheet { transform: translateY(42px) scale(0.95); opacity: 0; transition: transform 0.4s var(--bounce-easing), opacity 0.28s var(--spring-easing); }
+    .ios-modal-backdrop.open .ios-sheet { transform: translateY(0) scale(1); opacity: 1; }
+    .dock-item { transition: transform 0.32s var(--bounce-easing), background-color 0.25s ease; }
+    .dock-item:hover { transform: translateY(-5px) scale(1.06); }
+    .dock-item:active { transform: translateY(-2px) scale(0.95); }
+    input[type="range"].ios-range { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: transparent; outline: none; }
+    input[type="range"].ios-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, #0A84FF, #5E5CE6); opacity: 0.85; }
+    input[type="range"].ios-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; border: 1px solid rgba(0, 0, 0, 0.12); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
+    @media (max-width: 767px) {
+      .ambient-mesh { display: none; }
+      .cyber-grid { display: none; }
+      body {
+        background-image: radial-gradient(700px circle at 15% 0%, rgba(94, 92, 230, 0.16), transparent 60%), radial-gradient(620px circle at 95% 28%, rgba(191, 90, 242, 0.10), transparent 60%);
+      }
+      html.light-mode body {
+        background-image: radial-gradient(700px circle at 15% 0%, rgba(10, 132, 255, 0.10), transparent 60%), radial-gradient(620px circle at 95% 28%, rgba(191, 90, 242, 0.08), transparent 60%);
+      }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("rulehub_theme_v1");
+        if (theme === "light") document.documentElement.classList.add("light-mode");
+        var raw = localStorage.getItem("rulehub_appearance_v1");
+        if (!raw) return;
+        var s = JSON.parse(raw) || {};
+        var d = document.documentElement;
+        if (typeof s.glass === "number") { d.style.setProperty("--glass-blur", s.glass + "px"); d.classList.toggle("glass-on", s.glass > 0); }
+        if (typeof s.alpha === "number") { d.style.setProperty("--card-alpha", (s.alpha / 100).toFixed(3)); }
+        if (typeof s.orb === "number") { d.style.setProperty("--orb-opacity", (s.orb / 100).toFixed(3)); d.classList.toggle("orbs-on", s.orb > 0); d.classList.toggle("orbs-off", s.orb <= 0); }
+        if (typeof s.orbBlur === "number") { d.style.setProperty("--orb-blur", s.orbBlur + "px"); }
+        if (typeof s.orbSpeed === "number") { d.style.setProperty("--orb-duration", (s.orbSpeed || 18) + "s"); d.classList.toggle("orbs-animated", s.orbSpeed > 0); }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="selection:bg-ios-blue selection:text-white pb-32">
+
+  <div class="ambient-mesh">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+  <div class="cyber-grid"></div>
+
+  <!-- Dynamic Island -->
+  <div class="fixed top-3 left-0 right-0 z-50 flex justify-center pointer-events-none px-4">
+    <div id="dynamic-island" onclick="BuilderApp.toggleIslandDetail()" class="pointer-events-auto cursor-pointer bg-black/90 text-white rounded-full w-[260px] h-[38px] flex items-center justify-between px-3.5 overflow-hidden select-none">
+      <div id="island-compact" class="flex items-center justify-between w-full gap-2 text-xs font-medium">
+        <div class="flex items-center gap-2">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.8)]"></span>
+          </span>
+          <span id="island-status-text" class="truncate tracking-tight text-slate-200">Stash 配置工坊</span>
+        </div>
+        <div class="flex items-center gap-1 text-[11px] font-mono text-cyan-400 bg-cyan-500/15 px-2 py-0.5 rounded-full">
+          <span id="island-count">仅 Stash</span>
+        </div>
+      </div>
+      <div id="island-expanded-content" class="hidden w-full flex-col justify-between py-2.5 px-1 text-left">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="island-exp-icon" class="w-9 h-9 rounded-2xl bg-gradient-to-br from-ios-blue to-ios-purple flex items-center justify-center text-lg shadow-md shrink-0">✈️</div>
+            <div class="min-w-0">
+              <div id="island-exp-title" class="text-xs font-semibold text-white leading-tight truncate">Stash 在线配置工坊</div>
+              <div id="island-exp-sub" class="text-[11px] text-slate-400 font-mono truncate max-w-[215px]">本机处理 · 仅导出 Stash 配置</div>
+            </div>
+          </div>
+          <span id="island-exp-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">Stash</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 pt-14 pb-3 px-4 sm:px-8 backdrop-blur-xl bg-transparent">
+    <div class="max-w-7xl mx-auto ios-glass rounded-3xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <a href="./index.html" class="relative group cursor-pointer block">
+          <img src="https://raw.githubusercontent.com/your98k/Icon-Hub/main/icons/Rule-Hub.png" alt="Rule-Hub Logo" class="w-11 h-11 rounded-[14px] object-cover shadow-lg ring-1 ring-white/25 group-hover:scale-105 transition-transform duration-300" />
+        </a>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-bold tracking-tight">Rule-Hub · Stash 在线配置工坊</h1>
+            <span class="badge-soft badge-cyan">Stash 专属</span>
+          </div>
+          <p class="text-xs text-[var(--text-muted)] mt-0.5">
+            纯浏览器本地解析订阅与自定义分流规则 · 仅生成 Stash 配置与覆写
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <nav class="builder-pill-nav" aria-label="页面切换">
+          <a href="./index.html" class="builder-pill-link">🧩 覆写画廊</a>
+          <a href="./builder.html" class="builder-pill-link active" aria-current="page">✈️ 配置工坊</a>
+        </nav>
+
+        <button id="sound-toggle-btn" onclick="BuilderApp.toggleSound()" title="声效反馈" class="ios-btn ios-glass w-10 h-10 rounded-2xl flex items-center justify-center text-sm hover:border-ios-cyan/50">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button onclick="BuilderApp.openAppearanceModal()" title="外观与性能设置" class="ios-btn ios-glass w-10 h-10 rounded-2xl flex items-center justify-center text-sm hover:border-ios-cyan/50">
+          <span>🎛️</span>
+        </button>
+        <button id="theme-toggle-btn" onclick="BuilderApp.toggleTheme()" title="切换深空暗黑 / 冰晶浅色" class="ios-btn ios-glass w-10 h-10 rounded-2xl flex items-center justify-center text-sm hover:border-ios-cyan/50">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <a href="https://github.com/your98k/Rule-Hub" target="_blank" rel="noopener noreferrer" class="ios-btn ios-glass px-3 h-10 rounded-2xl flex items-center gap-1.5 text-xs font-medium hover:border-purple-400/50">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          <span class="hidden sm:inline">GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-2">
+
+    <!-- Bento Summary Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
+      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.setTab('rules')">
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">当前规则方案</p>
+          <div id="bento-scheme-name" class="text-base sm:text-lg font-bold tracking-tight mt-1 truncate">ACL4SSR 全分组</div>
+          <div id="bento-scheme-sub" class="text-xs text-cyan-400 font-mono mt-0.5">-</div>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-ios-blue/15 border border-ios-blue/30 flex items-center justify-center text-xl shrink-0">🧭</div>
+      </div>
+
+      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.setTab('sources')">
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">订阅与节点</p>
+          <div id="bento-sources-val" class="text-base sm:text-lg font-bold tracking-tight mt-1 text-emerald-400">0 订阅 · 0 节点</div>
+          <div class="text-xs text-[var(--text-muted)] mt-0.5">纯本机保存不上传</div>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xl shrink-0">📡</div>
+      </div>
+
+      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.openRulesWorkshop()">
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">我的定制规则</p>
+          <div id="bento-custom-val" class="text-base sm:text-lg font-bold tracking-tight mt-1 text-amber-400">0 项规则流</div>
+          <div id="bento-catalog-sub" class="text-xs text-[var(--text-muted)] mt-0.5">871 项在线规则库</div>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">✨</div>
+      </div>
+
+      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.setTab('export')">
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">导出目标客户端</p>
+          <div class="text-base sm:text-lg font-bold tracking-tight mt-1 text-purple-300">Stash 专属</div>
+          <div class="text-xs text-[var(--text-muted)] mt-0.5">完整配置 .yaml / 覆写 .stoverride</div>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-xl shrink-0">⚡</div>
+      </div>
+    </section>
+
+    <!-- Main Workflow Step Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div class="builder-stage-tabs" role="tablist" aria-label="Stash 配置步骤">
+        <button id="stage-btn-sources" onclick="BuilderApp.setTab('sources')" class="builder-stage-btn" role="tab">📡 1. 订阅与节点</button>
+        <button id="stage-btn-rules" onclick="BuilderApp.setTab('rules')" class="builder-stage-btn active" role="tab">🧭 2. 分流规则</button>
+        <button id="stage-btn-export" onclick="BuilderApp.setTab('export')" class="builder-stage-btn" role="tab">⚡ 3. 导出 Stash</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="BuilderApp.openProbeModal()" class="ios-btn ios-glass px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 hover:border-ios-cyan/50">
+          <span>🔍</span><span>分流测试</span>
+        </button>
+        <button onclick="BuilderApp.openDnsModal()" class="ios-btn ios-glass px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 hover:border-ios-cyan/50">
+          <span>🌐</span><span>DNS 与网络</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: 订阅与节点 -->
+    <!-- =================================================================== -->
+    <section id="tab-sources" class="hidden space-y-5">
+      <div class="ios-glass rounded-3xl p-4 border-l-4 border-l-cyan-400 flex items-start gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-base shrink-0">🛡️</div>
+        <div class="text-xs leading-relaxed text-[var(--text-muted)]">
+          <span class="font-semibold text-cyan-300">纯本机生成，不上传机场凭据：</span>
+          你填写的订阅链接与节点仅保存在当前浏览器的 <span class="font-mono">localStorage</span> 中，仅在你的设备本地组装 Stash 配置，不经过任何后端或第三方转换服务。导出后可配合 Stash 原生 <span class="font-mono">proxy-providers</span> 自动更新机场节点。
+        </div>
+      </div>
+
+      <div class="builder-two-col">
+        <!-- Left: Proxy Providers (机场订阅) -->
+        <div class="ios-glass rounded-[28px] p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold">远程代理集（机场订阅）</h2>
+              <p class="text-xs text-[var(--text-muted)] mt-0.5">写入 Stash <span class="font-mono">proxy-providers</span>，策略组通过 <span class="font-mono">use</span> 与 <span class="font-mono">filter</span> 自动筛选节点</p>
+            </div>
+            <button onclick="BuilderApp.fillSampleSub()" class="ios-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold shrink-0">填入示例</button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-black/20 border border-white/10 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-[var(--text-muted)] mb-1">订阅名称</label>
+                <input id="sub-name-input" type="text" class="b-input" placeholder="如：主力机场" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-[var(--text-muted)] mb-1">User-Agent（可选）</label>
+                <input id="sub-ua-input" type="text" class="b-input" placeholder="如：Stash/5.1 或 Clash" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-[var(--text-muted)] mb-1">订阅地址（Clash YAML / Stash Provider URL）</label>
+              <input id="sub-url-input" type="url" class="b-input font-mono" placeholder="https://example.com/api/v1/client/subscribe?token=..." />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] text-[var(--text-muted)] mb-1">保留筛选 filter</label>
+                <input id="sub-filter-input" type="text" class="b-input font-mono" placeholder="可选，如 HK|JP|SG" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-[var(--text-muted)] mb-1">排除正则 exclude-filter</label>
+                <input id="sub-exclude-input" type="text" class="b-input font-mono" placeholder="如：官网|到期|流量" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-[var(--text-muted)] mb-1">更新间隔（秒）</label>
+                <input id="sub-interval-input" type="number" class="b-input font-mono" value="86400" min="600" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="BuilderApp.addSubscription()" class="ios-btn px-4 py-2 rounded-xl bg-gradient-to-r from-ios-blue to-ios-indigo text-white text-xs font-semibold shadow-md">
+                ＋ 添加远程代理集
+              </button>
+            </div>
+          </div>
+
+          <div id="sub-list-container" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Right: Own Proxy Nodes (自有节点) -->
+        <div class="ios-glass rounded-[28px] p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold">自有节点导入与管理</h2>
+              <p class="text-xs text-[var(--text-muted)] mt-0.5">支持 SS / VMess / VLESS (含 Reality) / Trojan / Hysteria2 / TUIC / SOCKS5 / Base64 / Clash YAML</p>
+            </div>
+            <button onclick="BuilderApp.clearAllNodes()" class="ios-btn px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-400/25 text-xs font-semibold shrink-0">清空节点</button>
+          </div>
+
+          <div class="space-y-2.5">
+            <textarea id="node-import-textarea" rows="5" class="b-textarea" placeholder="在此粘贴节点分享链接（每行一条）、Base64 订阅内容或 Clash YAML proxies: 片段..."></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="BuilderApp.fillSampleNodes()" class="ios-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold">填入测试节点</button>
+              <button onclick="BuilderApp.importNodesFromTextarea()" class="ios-btn px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-ios-blue text-white text-xs font-semibold shadow-md">
+                ⚡ 解析并导入节点
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+            <input id="node-search-input" type="text" oninput="BuilderApp.renderSourcesTab()" class="b-input max-w-xs" placeholder="搜索已导入节点名称或地区..." />
+            <span id="node-count-badge" class="text-xs font-mono text-[var(--text-muted)]">0 个节点</span>
+          </div>
+
+          <div id="node-list-container" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: 分流规则 (View A 方案列表 / View B 规则定制工作台) -->
+    <!-- =================================================================== -->
+    <section id="tab-rules" class="space-y-5">
+
+      <!-- View A: 方案列表（对应塔台截图 2） -->
+      <div id="rules-overview-view" class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">分流规则</h2>
+            <p class="text-xs text-[var(--text-muted)] mt-0.5">本机方案，离线可用；点击任意方案卡片即可进入「规则定制」</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="BuilderApp.openImportSchemeModal()" class="ios-btn ios-glass px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 hover:border-ios-cyan/50">
+              <span>🔗</span><span>导入规则方案</span>
+            </button>
+            <button onclick="BuilderApp.createBlankScheme()" class="ios-btn ios-glass px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5 hover:border-ios-cyan/50">
+              <span>➕</span><span>新建空白方案</span>
+            </button>
+            <button onclick="BuilderApp.openRulesWorkshop()" class="ios-btn px-4 py-2 rounded-2xl bg-gradient-to-r from-ios-blue to-ios-indigo text-white text-xs font-semibold shadow-md flex items-center gap-1.5">
+              <span>🎛️</span><span>定制当前规则</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 内置 ACL4SSR 方案 -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span>本机规则（内置 ACL4SSR）</span></h3>
+            <span class="text-xs text-[var(--text-muted)]">点击方案卡片修改规则，右侧圆圈切换启用</span>
+          </div>
+          <div id="bundled-schemes-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- 在线导入与 Self-Configuration -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">在线方案与已导入规则</h3>
+            <span id="custom-schemes-count" class="text-xs text-[var(--text-muted)] font-mono"></span>
+          </div>
+          <div id="imported-schemes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- View B: 规则定制工作台（对应塔台截图 1） -->
+      <div id="rules-workshop-view" class="hidden space-y-5">
+        <!-- Workshop Top Bar -->
+        <div class="ios-glass rounded-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button onclick="BuilderApp.closeRulesWorkshop()" class="ios-btn px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold">
+              ← 返回方案
+            </button>
+            <div>
+              <div class="text-sm sm:text-base font-bold flex items-center gap-2">
+                <span>规则定制</span>
+                <span class="text-[var(--text-muted)] font-normal">·</span>
+                <span id="workshop-scheme-title" class="text-ios-cyan">-</span>
+              </div>
+              <p class="text-[11px] text-[var(--text-muted)]">新建规则与在线规则库按独立定制层保存，更新上游方案不会被覆盖</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="more-menu-wrap">
+              <button onclick="BuilderApp.toggleMoreMenu(event)" class="ios-btn px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold">
+                ⋯ 更多
+              </button>
+              <div id="workshop-more-menu" class="more-menu-popover hidden">
+                <button onclick="BuilderApp.toggleShowEmojis()" class="more-menu-item">
+                  <span>😊</span><span id="menu-emoji-toggle-label">隐藏策略组 Emoji</span>
+                </button>
+                <button onclick="BuilderApp.openDnsModal(); BuilderApp.closeMoreMenu()" class="more-menu-item">
+                  <span>🌐</span><span>DNS 与网络设置</span>
+                </button>
+                <button onclick="BuilderApp.openProbeModal(); BuilderApp.closeMoreMenu()" class="more-menu-item">
+                  <span>🔍</span><span>分流测试探测</span>
+                </button>
+                <button onclick="BuilderApp.openSaveAsModal(); BuilderApp.closeMoreMenu()" class="more-menu-item">
+                  <span>💾</span><span>另存为新方案</span>
+                </button>
+                <button onclick="BuilderApp.restoreCurrentScheme(); BuilderApp.closeMoreMenu()" class="more-menu-item danger">
+                  <span>↺</span><span>恢复初始规则</span>
+                </button>
+              </div>
+            </div>
+            <button onclick="BuilderApp.setTab('export')" class="ios-btn px-4 py-1.5 rounded-full bg-gradient-to-r from-ios-blue to-ios-indigo text-white text-xs font-semibold shadow-md">
+              完成 · 去导出 →
+            </button>
+          </div>
+        </div>
+
+        <!-- Unified Search Bar -->
+        <div class="b-search-wrap">
+          <svg class="b-search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/>
+          </svg>
+          <input id="workshop-search-input" type="text" oninput="BuilderApp.handleWorkshopSearch(this.value)" placeholder="搜索规则或策略组：如 YouTube OpenAI Netflix 广告..." class="b-input b-input-search" />
+          <button id="workshop-search-clear" type="button" onclick="BuilderApp.handleWorkshopSearch('', true)" class="b-search-clear hidden">清除</button>
+        </div>
+
+        <!-- Mobile Subtab Switcher -->
+        <div class="mobile-subtab-bar">
+          <button id="msub-catalog" onclick="BuilderApp.setMobileSubtab('catalog')" class="cat-chip active flex-1 text-center">🌐 在线规则库 (871)</button>
+          <button id="msub-groups" onclick="BuilderApp.setMobileSubtab('groups')" class="cat-chip flex-1 text-center">🎛️ 策略组与自定义</button>
+        </div>
+
+        <!-- Two Column Workspace -->
+        <div class="builder-two-col catalog-split">
+          <!-- Left Column: Online Rule Catalog (871) + Local RuleSets -->
+          <div id="workshop-pane-catalog" class="space-y-5">
+            <!-- Online Rule Catalog Card -->
+            <div class="ios-glass rounded-[28px] p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold">在线规则库</h3>
+                  <p class="text-[11px] text-[var(--text-muted)] mt-0.5">规则按需从 ACL4SSR 与 blackmatrix7 官方仓库引用；点击右侧 <span class="text-cyan-400 font-bold">+</span> 即刻加入当前方案</p>
+                </div>
+                <span id="catalog-total-badge" class="text-xs font-mono text-cyan-400 shrink-0">871 项</span>
+              </div>
+
+              <!-- Provider Filter -->
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="BuilderApp.setCatalogProvider('all')" data-cat-provider="all" class="cat-chip active">全部来源</button>
+                <button onclick="BuilderApp.setCatalogProvider('acl4ssr')" data-cat-provider="acl4ssr" class="cat-chip">ACL4SSR (182)</button>
+                <button onclick="BuilderApp.setCatalogProvider('blackmatrix7')" data-cat-provider="blackmatrix7" class="cat-chip">blackmatrix7 (689)</button>
+              </div>
+
+              <!-- Category Filter Strip (Screenshot 1 exact categories) -->
+              <div id="catalog-category-strip" class="cat-strip"></div>
+
+              <!-- Catalog Rows -->
+              <div id="catalog-list-box" class="catalog-list-box"></div>
+              <div id="catalog-load-more-wrap" class="hidden text-center pt-1">
+                <button onclick="BuilderApp.loadMoreCatalog()" class="ios-btn px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-xs font-semibold">
+                  加载更多规则（剩余 <span id="catalog-remaining-count">0</span> 项）
+                </button>
+              </div>
+            </div>
+
+            <!-- Local Custom RuleSets -->
+            <div class="ios-glass rounded-[28px] p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold">我的自建规则集</h3>
+                  <p class="text-[11px] text-[var(--text-muted)] mt-0.5">支持手写多条规则或输入规则集 HTTPS URL，按需勾选加入任意方案</p>
+                </div>
+                <button onclick="BuilderApp.openLocalRuleSetModal()" class="ios-btn px-3 py-1.5 rounded-full bg-ios-blue/20 text-ios-cyan border border-ios-cyan/30 text-xs font-semibold shrink-0">
+                  ＋ 新建规则集
+                </button>
+              </div>
+              <div id="local-rulesets-box" class="catalog-list-box"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Policy Groups -->
+          <div id="workshop-pane-groups" class="space-y-4">
+            <div class="ios-glass rounded-[28px] p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold">当前方案策略组</h3>
+                  <p class="text-[11px] text-[var(--text-muted)] mt-0.5">点击策略组编辑类型、正则筛选、候选成员与分组补充规则</p>
+                </div>
+                <button onclick="BuilderApp.openNewGroupModal()" class="ios-btn px-3 py-1.5 rounded-full bg-ios-blue/20 text-ios-cyan border border-ios-cyan/30 text-xs font-semibold shrink-0">
+                  ＋ 新建策略组
+                </button>
+              </div>
+              <div id="scheme-groups-box" class="catalog-list-box"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: 导出 Stash -->
+    <!-- =================================================================== -->
+    <section id="tab-export" class="hidden space-y-5">
+      <div class="builder-two-col">
+        <!-- Left: Options & Actions -->
+        <div class="ios-glass rounded-[28px] p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold">导出 Stash 配置</h2>
+              <p class="text-xs text-[var(--text-muted)] mt-0.5">严格遵循 Stash 官方 YAML 规范，仅支持导出 Stash 格式</p>
+            </div>
+            <span class="badge-soft badge-cyan">仅 Stash</span>
+          </div>
+
+          <!-- Output Format Switcher -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="mode-card-config" onclick="BuilderApp.setExportOption('outputMode', 'config')" class="export-mode-card active">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold">📄 完整 Stash 配置</span>
+                <span class="badge-soft badge-blue font-mono">.yaml</span>
+              </div>
+              <p class="text-[11px] text-[var(--text-muted)] mt-1.5 leading-relaxed">
+                包含通用设置、DNS、节点/订阅代理集、策略组与完整分流规则，直接导入 Stash 使用。
+              </p>
+            </button>
+            <button id="mode-card-override" onclick="BuilderApp.setExportOption('outputMode', 'override')" class="export-mode-card">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold">🧩 Stash 分流覆写</span>
+                <span class="badge-soft badge-purple font-mono">.stoverride</span>
+              </div>
+              <p class="text-[11px] text-[var(--text-muted)] mt-1.5 leading-relaxed">
+                生成带 <span class="font-mono">#!replace</span> 与 <span class="font-mono">include-all</span> 的纯分流覆写，叠加现有配置文件接管机场节点。
+              </p>
+            </button>
+          </div>
+
+          <!-- Override Metadata (when override mode) -->
+          <div id="override-meta-fields" class="hidden p-4 rounded-2xl bg-black/20 border border-white/10 space-y-3">
+            <div>
+              <label class="block text-[11px] text-[var(--text-muted)] mb-1">覆写名称 (name)</label>
+              <input id="ov-name-input" type="text" oninput="BuilderApp.setExportOption('overrideName', this.value)" class="b-input" placeholder="如：ACL4SSR 自定义分流" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-[var(--text-muted)] mb-1">覆写说明 (desc，单行)</label>
+              <input id="ov-desc-input" type="text" oninput="BuilderApp.setExportOption('overrideDesc', this.value)" class="b-input" placeholder="一句话说明用途..." />
+            </div>
+          </div>
+
+          <!-- Stash Feature Toggles -->
+          <div class="space-y-3 p-4 rounded-2xl bg-black/20 border border-white/10">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold">优先使用 MRS 二进制规则集（Stash 3.1+）</div>
+                <div class="text-[11px] text-[var(--text-muted)]">32 份 ACL4SSR 自动转高压缩 .mrs，并无损保留 DOMAIN-KEYWORD 残余规则</div>
+              </div>
+              <button id="opt-preferMrs" onclick="BuilderApp.toggleExportOption('preferMrs')" class="ios-switch on" role="switch" aria-checked="true"></button>
+            </div>
+            <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10">
+              <div>
+                <div class="text-xs font-semibold">策略组写入 Fluent 3D / 圆旗图标 (icon)</div>
+                <div class="text-[11px] text-[var(--text-muted)]">在 Stash 策略组列表左侧渲染高清图标</div>
+              </div>
+              <button id="opt-useGroupIcons" onclick="BuilderApp.toggleExportOption('useGroupIcons')" class="ios-switch on" role="switch" aria-checked="true"></button>
+            </div>
+            <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10">
+              <div>
+                <div class="text-xs font-semibold">启用图标时隐藏非地区组名 Emoji</div>
+                <div class="text-[11px] text-[var(--text-muted)]">避免图标与组名 Emoji 重复，地区组仍保留国旗标识</div>
+              </div>
+              <button id="opt-hideEmojiWhenIcon" onclick="BuilderApp.toggleExportOption('hideEmojiWhenIcon')" class="ios-switch on" role="switch" aria-checked="true"></button>
+            </div>
+            <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10">
+              <div>
+                <div class="text-xs font-semibold">自建规则集输出为 inline rule-provider（Stash 3.6+）</div>
+                <div class="text-[11px] text-[var(--text-muted)]">连续多条自建纯规则聚合为 <span class="font-mono">type: inline</span> 高效索引</div>
+              </div>
+              <button id="opt-useInlineProviders" onclick="BuilderApp.toggleExportOption('useInlineProviders')" class="ios-switch on" role="switch" aria-checked="true"></button>
+            </div>
+            <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10">
+              <div>
+                <div class="text-xs font-semibold">IP 类规则自动补全 no-resolve</div>
+                <div class="text-[11px] text-[var(--text-muted)]">防止域名在 Fake-IP 模式下触发本地 DNS 解析导致泄漏</div>
+              </div>
+              <button id="opt-enforceNoResolve" onclick="BuilderApp.toggleExportOption('enforceNoResolve')" class="ios-switch on" role="switch" aria-checked="true"></button>
+            </div>
+            <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10">
+              <div>
+                <div class="text-xs font-semibold">包含内置 DNS 配置块</div>
+                <div class="text-[11px] text-[var(--text-muted)]">使用「DNS 与网络」设置（Fake-IP + 加密 DoH）</div>
+              </div>
+              <button id="opt-includeDns" onclick="BuilderApp.toggleExportOption('includeDns')" class="ios-switch on" role="switch" aria-checked="true"></button>
+            </div>
+            <div id="row-placeholder-provider" class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10">
+              <div>
+                <div class="text-xs font-semibold">无节点时生成示例 proxy-providers 占位</div>
+                <div class="text-[11px] text-[var(--text-muted)]">关闭则改用 <span class="font-mono">include-all: true</span>，方便导出后自行粘贴</div>
+              </div>
+              <button id="opt-includePlaceholderProvider" onclick="BuilderApp.toggleExportOption('includePlaceholderProvider')" class="ios-switch on" role="switch" aria-checked="true"></button>
+            </div>
+          </div>
+
+          <!-- Validation & Warnings -->
+          <div id="export-validation-box" class="space-y-2"></div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <button onclick="BuilderApp.downloadExportFile()" class="ios-btn py-2.5 px-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-ios-blue text-white text-xs font-semibold shadow-md">
+              ⬇️ 下载配置文件
+            </button>
+            <button onclick="BuilderApp.copyExportYaml()" class="ios-btn py-2.5 px-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold">
+              📋 复制完整 YAML
+            </button>
+            <button onclick="BuilderApp.shareExportFile()" class="ios-btn py-2.5 px-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold col-span-2 sm:col-span-1">
+              📤 iOS 系统分享
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+            <span>配置备份与迁移：</span>
+            <div class="flex items-center gap-2">
+              <button onclick="BuilderApp.exportWorkspaceBackup()" class="ios-btn px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs">导出工坊备份 .json</button>
+              <label class="ios-btn px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs cursor-pointer">
+                导入备份
+                <input type="file" accept=".json" class="hidden" onchange="BuilderApp.importWorkspaceBackup(this)" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Preview -->
+        <div class="ios-glass rounded-[28px] p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">Stash 配置实时预览</h3>
+              <p id="export-stats-label" class="text-xs font-mono text-[var(--text-muted)] mt-0.5">-</p>
+            </div>
+            <button onclick="BuilderApp.copyExportYaml()" class="text-xs text-ios-cyan hover:underline font-semibold">复制代码</button>
+          </div>
+          <pre id="export-yaml-preview" class="yaml-preview-box"></pre>
+          <div class="p-3.5 rounded-2xl bg-purple-500/10 border border-purple-400/25 text-xs text-[var(--text-muted)] leading-relaxed">
+            💡 提示：导入配置到 Stash 后，可在 <a href="./index.html" class="text-cyan-400 hover:underline font-semibold">Rule-Hub 覆写画廊</a> 继续一键叠加 <span class="font-mono">DNS 防泄漏</span>、<span class="font-mono">HTTPDNS 防绕行</span> 与各类去广告覆写。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-14 mb-6 text-center text-xs text-[var(--text-muted)] space-y-1.5">
+      <div>✈️ Rule-Hub · Stash 在线配置工坊 · 规则框架与在线库设计致敬 <a href="https://github.com/pengchujin/tower" target="_blank" rel="noopener noreferrer" class="hover:text-ios-cyan">Tower（塔台）</a> (MIT)</div>
+      <div class="text-[11px] opacity-75">所有节点、订阅与分流配置均在浏览器本地生成，仅支持导出 Stash 配置</div>
+    </footer>
+  </main>
+
+  <!-- Floating Bottom Dock -->
+  <nav aria-label="工坊快捷导航" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[95vw]">
+    <div class="ios-glass rounded-full px-3 sm:px-5 py-2 flex items-center gap-1.5 sm:gap-2.5 shadow-2xl border border-white/20">
+      <a href="./index.html" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full hover:bg-white/10 text-xs font-medium text-[var(--text-main)] no-underline">
+        <span>🧩</span><span class="hidden sm:inline">覆写画廊</span>
+      </a>
+      <button id="dock-sources" onclick="BuilderApp.setTab('sources')" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full hover:bg-white/10 text-xs font-medium">
+        <span>📡</span><span>订阅</span>
+      </button>
+      <button id="dock-rules" onclick="BuilderApp.setTab('rules')" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full bg-ios-blue/25 text-cyan-300 text-xs font-semibold">
+        <span>🧭</span><span>规则</span>
+      </button>
+      <button id="dock-export" onclick="BuilderApp.setTab('export')" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full hover:bg-white/10 text-xs font-medium">
+        <span>⚡</span><span>导出 Stash</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: Appearance & Performance -->
+  <div id="appearance-modal" class="ios-modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)BuilderApp.closeModal('appearance-modal')">
+    <div class="ios-sheet ios-glass w-full sm:max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-7 max-h-[88vh] overflow-y-auto border border-white/20">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">外观与性能</h3>
+          <p class="text-[11px] text-[var(--text-muted)] mt-1">与画廊页共享本地外观设置。</p>
+        </div>
+        <button onclick="BuilderApp.closeModal('appearance-modal')" class="ios-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="grid grid-cols-4 gap-2 mb-5">
+        <button onclick="BuilderApp.applyPreset('smooth')" class="ios-btn py-2 rounded-xl text-xs font-semibold bg-white/10">流畅</button>
+        <button onclick="BuilderApp.applyPreset('balanced')" class="ios-btn py-2 rounded-xl text-xs font-semibold bg-white/10">均衡</button>
+        <button onclick="BuilderApp.applyPreset('visual')" class="ios-btn py-2 rounded-xl text-xs font-semibold bg-white/10">视觉</button>
+        <button onclick="BuilderApp.applyPreset('reset')" class="ios-btn py-2 rounded-xl text-xs font-semibold bg-ios-blue/20 text-ios-cyan border border-ios-cyan/25">默认</button>
+      </div>
+      <div class="space-y-4">
+        <label class="block"><div class="flex justify-between text-xs mb-1"><span>毛玻璃模糊</span><span id="val-glass" class="font-mono text-ios-cyan">0 px</span></div><input id="set-glass" type="range" min="0" max="30" value="0" oninput="BuilderApp.onAppearanceInput('glass',this.value)" class="ios-range"></label>
+        <label class="block"><div class="flex justify-between text-xs mb-1"><span>卡片不透明度</span><span id="val-alpha" class="font-mono text-ios-cyan">90%</span></div><input id="set-alpha" type="range" min="55" max="100" value="90" oninput="BuilderApp.onAppearanceInput('alpha',this.value)" class="ios-range"></label>
+        <label class="block"><div class="flex justify-between text-xs mb-1"><span>光斑强度</span><span id="val-orb" class="font-mono text-ios-cyan">0%</span></div><input id="set-orb" type="range" min="0" max="100" value="0" oninput="BuilderApp.onAppearanceInput('orb',this.value)" class="ios-range"></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Import Rule Scheme -->
+  <div id="import-scheme-modal" class="ios-modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)BuilderApp.closeModal('import-scheme-modal')">
+    <div class="ios-sheet ios-glass w-full sm:max-w-xl rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-7 max-h-[90vh] overflow-y-auto border border-white/20 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">导入规则方案</h3>
+          <p class="text-xs text-[var(--text-muted)]">支持在线 `.ini` / Clash YAML URL、粘贴文本或选择本地配置文件</p>
+        </div>
+        <button onclick="BuilderApp.closeModal('import-scheme-modal')" class="ios-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-[var(--text-muted)] mb-1">方案名称（留空则自动识别）</label>
+          <input id="import-scheme-name" type="text" class="b-input" placeholder="如：Self-Configuration" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs text-[var(--text-muted)]">从 URL 在线拉取</label>
+            <button onclick="BuilderApp.fillSelfConfigUrl()" class="text-xs text-ios-cyan hover:underline font-semibold">一键填入 Self-Configuration</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="import-scheme-url" type="url" class="b-input font-mono" placeholder="https://raw.githubusercontent.com/.../Clash.yaml" />
+            <button id="btn-fetch-scheme-url" onclick="BuilderApp.fetchImportSchemeUrl()" class="ios-btn px-4 py-2 rounded-xl bg-ios-blue text-white text-xs font-semibold shrink-0">拉取并解析</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span class="text-xs text-[var(--text-muted)]">或直接粘贴 INI / YAML 文本 / 上传文件：</span>
+          <label class="ios-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold cursor-pointer">
+            📄 选择本地文件
+            <input type="file" accept=".ini,.yaml,.yml,.conf,.txt" class="hidden" onchange="BuilderApp.loadSchemeFile(this)" />
+          </label>
+        </div>
+        <textarea id="import-scheme-text" rows="6" class="b-textarea" placeholder="粘贴 ACL4SSR .ini 或 Clash/Stash .yaml 内容..."></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
+        <button onclick="BuilderApp.closeModal('import-scheme-modal')" class="ios-btn px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold">取消</button>
+        <button onclick="BuilderApp.confirmImportSchemeText()" class="ios-btn px-4 py-2 rounded-xl bg-gradient-to-r from-ios-blue to-ios-indigo text-white text-xs font-semibold">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Policy Group Detail & Supplement Rules -->
+  <div id="group-detail-modal" class="ios-modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)BuilderApp.closeModal('group-detail-modal')">
+    <div class="ios-sheet ios-glass w-full sm:max-w-2xl rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-7 max-h-[90vh] overflow-y-auto border border-white/20">
+      <div id="group-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Catalog Item / Local RuleSet Flow Editor -->
+  <div id="flow-route-modal" class="ios-modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)BuilderApp.closeModal('flow-route-modal')">
+    <div class="ios-sheet ios-glass w-full sm:max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-7 max-h-[88vh] overflow-y-auto border border-white/20">
+      <div id="flow-route-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Local RuleSet Editor -->
+  <div id="local-ruleset-modal" class="ios-modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)BuilderApp.closeModal('local-ruleset-modal')">
+    <div class="ios-sheet ios-glass w-full sm:max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-7 max-h-[90vh] overflow-y-auto border border-white/20 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 id="local-rs-modal-title" class="text-base sm:text-lg font-bold">新建自建规则集</h3>
+        <button onclick="BuilderApp.closeModal('local-ruleset-modal')" class="ios-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-[var(--text-muted)] mb-1">规则集名称</label>
+          <input id="local-rs-name" type="text" class="b-input" placeholder="如：公司内网 / Emby 专属" />
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--text-muted)] mb-1">目标策略组（若不存在将自动新建）</label>
+          <input id="local-rs-policy" type="text" list="policy-group-datalist" class="b-input" placeholder="如：🚀 节点选择 或 DIRECT 或 🍿 Emby" />
+          <datalist id="policy-group-datalist"></datalist>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--text-muted)] mb-1">规则内容（输入单个 https:// 链接为远程规则集，或每行一条规则）</label>
+          <textarea id="local-rs-body" rows="6" class="b-textarea" placeholder="DOMAIN-SUFFIX,example.com&#10;DOMAIN-KEYWORD,myserver&#10;IP-CIDR,10.0.0.0/8,no-resolve"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
+        <button onclick="BuilderApp.closeModal('local-ruleset-modal')" class="ios-btn px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold">取消</button>
+        <button onclick="BuilderApp.saveLocalRuleSet()" class="ios-btn px-4 py-2 rounded-xl bg-gradient-to-r from-ios-blue to-ios-indigo text-white text-xs font-semibold">保存规则集</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DNS & Network Settings -->
+  <div id="dns-modal" class="ios-modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)BuilderApp.closeModal('dns-modal')">
+    <div class="ios-sheet ios-glass w-full sm:max-w-xl rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-7 max-h-[90vh] overflow-y-auto border border-white/20 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">DNS 与网络设置</h3>
+          <p class="text-xs text-[var(--text-muted)]">仅作用于当前方案导出的 Stash <span class="font-mono">dns</span> 与基础字段</p>
+        </div>
+        <button onclick="BuilderApp.closeModal('dns-modal')" class="ios-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs text-[var(--text-muted)] mb-1">出站模式 (mode)</label>
+          <select id="dns-mode-select" class="b-select">
+            <option value="rule">rule（规则分流）</option>
+            <option value="global">global（全局代理）</option>
+            <option value="direct">direct（全局直连）</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--text-muted)] mb-1">日志等级 (log-level)</label>
+          <select id="dns-log-select" class="b-select">
+            <option value="warning">warning</option>
+            <option value="info">info</option>
+            <option value="error">error</option>
+            <option value="debug">debug</option>
+            <option value="silent">silent</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--text-muted)] mb-1">DNS 增强模式</label>
+          <select id="dns-enhanced-select" class="b-select">
+            <option value="fake-ip">fake-ip（推荐）</option>
+            <option value="normal">常规解析（无 fake-ip）</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex items-center justify-between py-2 border-y border-white/10">
+        <span class="text-xs font-semibold">启用 IPv6 (ipv6)</span>
+        <button id="dns-ipv6-switch" onclick="this.classList.toggle('on')" class="ios-switch on" role="switch"></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-[var(--text-muted)] mb-1">Bootstrap DNS（default-nameserver，每行一个纯 IP）</label>
+          <textarea id="dns-default-input" rows="2" class="b-textarea"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--text-muted)] mb-1">代理域名解析（proxy-server-nameserver，每行一个）</label>
+          <textarea id="dns-proxy-input" rows="2" class="b-textarea"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--text-muted)] mb-1">主 DNS 上游（nameserver，每行一个）</label>
+          <textarea id="dns-nameserver-input" rows="3" class="b-textarea"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs text-[var(--text-muted)] mb-1">Fake-IP 过滤列表（fake-ip-filter，每行一个）</label>
+          <textarea id="dns-fakeip-filter-input" rows="2" class="b-textarea"></textarea>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-white/10">
+        <button onclick="BuilderApp.resetDnsDefaults()" class="ios-btn px-3 py-2 rounded-xl bg-white/10 text-xs font-semibold">填入 Tower 默认值</button>
+        <div class="flex gap-2">
+          <button onclick="BuilderApp.closeModal('dns-modal')" class="ios-btn px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold">取消</button>
+          <button onclick="BuilderApp.saveDnsSettings()" class="ios-btn px-4 py-2 rounded-xl bg-gradient-to-r from-ios-blue to-ios-indigo text-white text-xs font-semibold">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Rule Probe (这个网站走哪个策略) -->
+  <div id="probe-modal" class="ios-modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)BuilderApp.closeModal('probe-modal')">
+    <div class="ios-sheet ios-glass w-full sm:max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-7 max-h-[88vh] overflow-y-auto border border-white/20 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">分流测试探测</h3>
+          <p class="text-xs text-[var(--text-muted)]">输入域名、URL 或 IPv4，按当前导出顺序本地模拟匹配</p>
+        </div>
+        <button onclick="BuilderApp.closeModal('probe-modal')" class="ios-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="probe-host-input" type="text" class="b-input font-mono" placeholder="如：api.openai.com 或 https://youtube.com" onkeydown="if(event.key==='Enter')BuilderApp.runHostProbe()" />
+        <button onclick="BuilderApp.runHostProbe()" class="ios-btn px-4 py-2 rounded-xl bg-ios-blue text-white text-xs font-semibold shrink-0">探测</button>
+      </div>
+      <div id="probe-result-box" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Save As New Scheme -->
+  <div id="save-as-modal" class="ios-modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)BuilderApp.closeModal('save-as-modal')">
+    <div class="ios-sheet ios-glass w-full sm:max-w-md rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-7 border border-white/20 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h3 class="text-base font-bold">另存为新方案</h3>
+        <button onclick="BuilderApp.closeModal('save-as-modal')" class="ios-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs text-[var(--text-muted)] mb-1">新方案名称</label>
+        <input id="save-as-name" type="text" class="b-input" placeholder="如：我的 Stash 极简定制" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="BuilderApp.closeModal('save-as-modal')" class="ios-btn px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold">取消</button>
+        <button onclick="BuilderApp.confirmSaveAsScheme()" class="ios-btn px-4 py-2 rounded-xl bg-gradient-to-r from-ios-blue to-ios-indigo text-white text-xs font-semibold">保存副本</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__BUILDER_PRESETS__={"revision":"079be51298965266e62a319d2f5770622314fc10","artifactCommit":"e84432bc247ccf9dd141a444b445658afaf33b78","schemes":[{"id":"acl4ssr-default","name":"ACL4SSR 默认","summary":"去广告、自动测速，含国外媒体、电报、微软和苹果分流。","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/config/ACL4SSR_Online.ini","isBundled":true,"rawIni":"[custom]\n;不要随意改变关键字，否则会导致出错\n;acl4SSR规则-在线更新版\n\n;去广告：支持\n;自动测速：支持\n;微软分流：支持\n;苹果分流：支持\n;增强中国IP段：不支持\n;增强国外GFW：不支持\n\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/LocalAreaNetwork.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/UnBan.list\nruleset=🛑 全球拦截,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanAD.list\nruleset=🍃 应用净化,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanProgramAD.list\nruleset=📢 谷歌FCM,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/GoogleFCM.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/GoogleCN.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/SteamCN.list\nruleset=Ⓜ️ 微软服务,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Microsoft.list\nruleset=🍎 苹果服务,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Apple.list\nruleset=📲 电报信息,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Telegram.list\nruleset=🌍 国外媒体,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyMedia.list\nruleset=🚀 节点选择,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyLite.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaDomain.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaCompanyIp.list\n;ruleset=🎯 全球直连,[]GEOIP,LAN\nruleset=🎯 全球直连,[]GEOIP,CN\nruleset=🐟 漏网之鱼,[]FINAL\n\ncustom_proxy_group=🚀 节点选择`select`[]♻️ 自动选择`[]DIRECT`.*\ncustom_proxy_group=♻️ 自动选择`url-test`.*`http://www.gstatic.com/generate_204`300,,50\ncustom_proxy_group=🌍 国外媒体`select`[]🚀 节点选择`[]♻️ 自动选择`[]🎯 全球直连`.*\ncustom_proxy_group=📲 电报信息`select`[]🚀 节点选择`[]🎯 全球直连`.*\ncustom_proxy_group=Ⓜ️ 微软服务`select`[]🎯 全球直连`[]🚀 节点选择`.*\ncustom_proxy_group=🍎 苹果服务`select`[]🚀 节点选择`[]🎯 全球直连`.*\ncustom_proxy_group=📢 谷歌FCM`select`[]🚀 节点选择`[]🎯 全球直连`[]♻️ 自动选择`.*\ncustom_proxy_group=🎯 全球直连`select`[]DIRECT`[]🚀 节点选择`[]♻️ 自动选择\ncustom_proxy_group=🛑 全球拦截`select`[]REJECT`[]DIRECT\ncustom_proxy_group=🍃 应用净化`select`[]REJECT`[]DIRECT\ncustom_proxy_group=🐟 漏网之鱼`select`[]🚀 节点选择`[]🎯 全球直连`[]♻️ 自动选择`.*\n\nenable_rule_generator=true\noverwrite_original_rules=true\n\n","groups":[{"name":"🚀 节点选择","kind":"select","members":[{"type":"ref","value":"♻️ 自动选择"},{"type":"ref","value":"DIRECT"},{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"♻️ 自动选择","kind":"url-test","members":[{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🌍 国外媒体","kind":"select","members":[{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"♻️ 自动选择"},{"type":"ref","value":"🎯 全球直连"},{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"📲 电报信息","kind":"select","members":[{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🎯 全球直连"},{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"Ⓜ️ 微软服务","kind":"select","members":[{"type":"ref","value":"🎯 全球直连"},{"type":"ref","value":"🚀 节点选择"},{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🍎 苹果服务","kind":"select","members":[{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🎯 全球直连"},{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"📢 谷歌FCM","kind":"select","members":[{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🎯 全球直连"},{"type":"ref","value":"♻️ 自动选择"},{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🎯 全球直连","kind":"select","members":[{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"♻️ 自动选择"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🛑 全球拦截","kind":"select","members":[{"type":"ref","value":"REJECT"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🍃 应用净化","kind":"select","members":[{"type":"ref","value":"REJECT"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🐟 漏网之鱼","kind":"select","members":[{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🎯 全球直连"},{"type":"ref","value":"♻️ 自动选择"},{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50}],"rulesets":[{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/LocalAreaNetwork.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/UnBan.list"},{"groupName":"🛑 全球拦截","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanAD.list"},{"groupName":"🍃 应用净化","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanProgramAD.list"},{"groupName":"📢 谷歌FCM","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/GoogleFCM.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/GoogleCN.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/SteamCN.list"},{"groupName":"Ⓜ️ 微软服务","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Microsoft.list"},{"groupName":"🍎 苹果服务","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Apple.list"},{"groupName":"📲 电报信息","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Telegram.list"},{"groupName":"🌍 国外媒体","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyMedia.list"},{"groupName":"🚀 节点选择","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyLite.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaDomain.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaCompanyIp.list"},{"groupName":"🎯 全球直连","kind":"inline","rule":"GEOIP,CN"},{"groupName":"🐟 漏网之鱼","kind":"inline","rule":"FINAL"}],"stats":{"groupCount":11,"rulesetCount":16,"ruleCount":3545}},{"id":"acl4ssr-full","name":"ACL4SSR 全分组","summary":"最完整的分组：流媒体、AI、游戏、音乐，并按节点名分出地区组。","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/config/ACL4SSR_Online_Full.ini","isBundled":true,"rawIni":"[custom]\n;不要随意改变关键字，否则会导致出错\n;acl4SSR规则\n\n;去广告：支持\n;自动测速：支持\n;微软分流：支持\n;苹果分流：支持\n;增强中国IP段：支持\n;增强国外GFW：支持\n\n;设置规则标志位\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/LocalAreaNetwork.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/UnBan.list\nruleset=🛑 广告拦截,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanAD.list\nruleset=🍃 应用净化,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanProgramAD.list\nruleset=📢 谷歌FCM,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/GoogleFCM.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/GoogleCN.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/SteamCN.list\nruleset=Ⓜ️ 微软Bing,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Bing.list\nruleset=Ⓜ️ 微软云盘,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/OneDrive.list\nruleset=Ⓜ️ 微软服务,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Microsoft.list\nruleset=🍎 苹果服务,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Apple.list\nruleset=📲 电报消息,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Telegram.list\nruleset=💬 Ai平台,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/AI.list\nruleset=💬 Ai平台,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/OpenAi.list\nruleset=🎶 网易音乐,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/NetEaseMusic.list\nruleset=🎮 游戏平台,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Epic.list\nruleset=🎮 游戏平台,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Origin.list\nruleset=🎮 游戏平台,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Sony.list\nruleset=🎮 游戏平台,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Steam.list\nruleset=🎮 游戏平台,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Nintendo.list\nruleset=📹 油管视频,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/YouTube.list\nruleset=🎥 奈飞视频,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Netflix.list\nruleset=📺 巴哈姆特,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Bahamut.list\nruleset=📺 哔哩哔哩,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/BilibiliHMT.list\nruleset=📺 哔哩哔哩,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Bilibili.list\nruleset=🌏 国内媒体,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaMedia.list\nruleset=🌍 国外媒体,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyMedia.list\nruleset=🚀 节点选择,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyGFWlist.list\n;ruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaIp.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaDomain.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaCompanyIp.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Download.list\n;ruleset=🎯 全球直连,[]GEOIP,LAN\nruleset=🎯 全球直连,[]GEOIP,CN\nruleset=🐟 漏网之鱼,[]FINAL\n;设置规则标志位\n\n;设置分组标志位\ncustom_proxy_group=🚀 节点选择`select`[]♻️ 自动选择`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 狮城节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🇰🇷 韩国节点`[]🚀 手动切换`[]DIRECT\ncustom_proxy_group=🚀 手动切换`select`.*\ncustom_proxy_group=♻️ 自动选择`url-test`.*`http://www.gstatic.com/generate_204`300,,50\ncustom_proxy_group=📲 电报消息`select`[]🚀 节点选择`[]♻️ 自动选择`[]🇸🇬 狮城节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🇰🇷 韩国节点`[]🚀 手动切换`[]DIRECT\ncustom_proxy_group=💬 Ai平台`select`[]🚀 节点选择`[]♻️ 自动选择`[]🇸🇬 狮城节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🇰🇷 韩国节点`[]🚀 手动切换`[]DIRECT\ncustom_proxy_group=📹 油管视频`select`[]🚀 节点选择`[]♻️ 自动选择`[]🇸🇬 狮城节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🇰🇷 韩国节点`[]🚀 手动切换`[]DIRECT\ncustom_proxy_group=🎥 奈飞视频`select`[]🎥 奈飞节点`[]🚀 节点选择`[]♻️ 自动选择`[]🇸🇬 狮城节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🇰🇷 韩国节点`[]🚀 手动切换`[]DIRECT\ncustom_proxy_group=📺 巴哈姆特`select`[]🇨🇳 台湾节点`[]🚀 节点选择`[]🚀 手动切换`[]DIRECT\ncustom_proxy_group=📺 哔哩哔哩`select`[]🎯 全球直连`[]🇨🇳 台湾节点`[]🇭🇰 香港节点\ncustom_proxy_group=🌍 国外媒体`select`[]🚀 节点选择`[]♻️ 自动选择`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 狮城节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🇰🇷 韩国节点`[]🚀 手动切换`[]DIRECT\ncustom_proxy_group=🌏 国内媒体`select`[]DIRECT`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 狮城节点`[]🇯🇵 日本节点`[]🚀 手动切换\ncustom_proxy_group=📢 谷歌FCM`select`[]DIRECT`[]🚀 节点选择`[]🇺🇲 美国节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 狮城节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🚀 手动切换\ncustom_proxy_group=Ⓜ️ 微软Bing`select`[]DIRECT`[]🚀 节点选择`[]🇺🇲 美国节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 狮城节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🚀 手动切换\ncustom_proxy_group=Ⓜ️ 微软云盘`select`[]DIRECT`[]🚀 节点选择`[]🇺🇲 美国节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 狮城节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🚀 手动切换\ncustom_proxy_group=Ⓜ️ 微软服务`select`[]DIRECT`[]🚀 节点选择`[]🇺🇲 美国节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 狮城节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🚀 手动切换\ncustom_proxy_group=🍎 苹果服务`select`[]DIRECT`[]🚀 节点选择`[]🇺🇲 美国节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 狮城节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🚀 手动切换\ncustom_proxy_group=🎮 游戏平台`select`[]DIRECT`[]🚀 节点选择`[]🇺🇲 美国节点`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 狮城节点`[]🇯🇵 日本节点`[]🇰🇷 韩国节点`[]🚀 手动切换\ncustom_proxy_group=🎶 网易音乐`select`[]DIRECT`[]🚀 节点选择`[]♻️ 自动选择`(网易|音乐|解锁|Music|NetEase)\ncustom_proxy_group=🎯 全球直连`select`[]DIRECT`[]🚀 节点选择`[]♻️ 自动选择\ncustom_proxy_group=🛑 广告拦截`select`[]REJECT`[]DIRECT\ncustom_proxy_group=🍃 应用净化`select`[]REJECT`[]DIRECT\ncustom_proxy_group=🐟 漏网之鱼`select`[]🚀 节点选择`[]♻️ 自动选择`[]DIRECT`[]🇭🇰 香港节点`[]🇨🇳 台湾节点`[]🇸🇬 狮城节点`[]🇯🇵 日本节点`[]🇺🇲 美国节点`[]🇰🇷 韩国节点`[]🚀 手动切换\ncustom_proxy_group=🇭🇰 香港节点`url-test`(港|HK|hk|Hong Kong|HongKong|hongkong)`http://www.gstatic.com/generate_204`300,,50\ncustom_proxy_group=🇯🇵 日本节点`url-test`(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan)`http://www.gstatic.com/generate_204`300,,50\ncustom_proxy_group=🇺🇲 美国节点`url-test`(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)`http://www.gstatic.com/generate_204`300,,150\ncustom_proxy_group=🇨🇳 台湾节点`url-test`(台|新北|彰化|TW|Taiwan)`http://www.gstatic.com/generate_204`300,,50\ncustom_proxy_group=🇸🇬 狮城节点`url-test`(新加坡|坡|狮城|SG|Singapore)`http://www.gstatic.com/generate_204`300,,50\ncustom_proxy_group=🇰🇷 韩国节点`url-test`(KR|Korea|KOR|首尔|韩|韓)`http://www.gstatic.com/generate_204`300,,50\ncustom_proxy_group=🎥 奈飞节点`select`(NF|奈飞|解锁|Netflix|NETFLIX|Media)\n;设置分组标志位\n\nenable_rule_generator=true\noverwrite_original_rules=true\n\n;clash_rule_base=https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/GeneralClashConfig.yml\n\n;luck\n","groups":[{"name":"🚀 节点选择","kind":"select","members":[{"type":"ref","value":"♻️ 自动选择"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🚀 手动切换","kind":"select","members":[{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"♻️ 自动选择","kind":"url-test","members":[{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"📲 电报消息","kind":"select","members":[{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"♻️ 自动选择"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"💬 Ai平台","kind":"select","members":[{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"♻️ 自动选择"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"📹 油管视频","kind":"select","members":[{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"♻️ 自动选择"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🎥 奈飞视频","kind":"select","members":[{"type":"ref","value":"🎥 奈飞节点"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"♻️ 自动选择"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"📺 巴哈姆特","kind":"select","members":[{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🚀 手动切换"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"📺 哔哩哔哩","kind":"select","members":[{"type":"ref","value":"🎯 全球直连"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇭🇰 香港节点"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🌍 国外媒体","kind":"select","members":[{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"♻️ 自动选择"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🌏 国内媒体","kind":"select","members":[{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🚀 手动切换"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"📢 谷歌FCM","kind":"select","members":[{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"Ⓜ️ 微软Bing","kind":"select","members":[{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"Ⓜ️ 微软云盘","kind":"select","members":[{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"Ⓜ️ 微软服务","kind":"select","members":[{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🍎 苹果服务","kind":"select","members":[{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🎮 游戏平台","kind":"select","members":[{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🎶 网易音乐","kind":"select","members":[{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"♻️ 自动选择"},{"type":"pattern","value":"(网易|音乐|解锁|Music|NetEase)"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🎯 全球直连","kind":"select","members":[{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"♻️ 自动选择"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🛑 广告拦截","kind":"select","members":[{"type":"ref","value":"REJECT"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🍃 应用净化","kind":"select","members":[{"type":"ref","value":"REJECT"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🐟 漏网之鱼","kind":"select","members":[{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"♻️ 自动选择"},{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🇭🇰 香港节点"},{"type":"ref","value":"🇨🇳 台湾节点"},{"type":"ref","value":"🇸🇬 狮城节点"},{"type":"ref","value":"🇯🇵 日本节点"},{"type":"ref","value":"🇺🇲 美国节点"},{"type":"ref","value":"🇰🇷 韩国节点"},{"type":"ref","value":"🚀 手动切换"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🇭🇰 香港节点","kind":"url-test","members":[{"type":"pattern","value":"(港|HK|hk|Hong Kong|HongKong|hongkong)"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🇯🇵 日本节点","kind":"url-test","members":[{"type":"pattern","value":"(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan)"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🇺🇲 美国节点","kind":"url-test","members":[{"type":"pattern","value":"(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":150},{"name":"🇨🇳 台湾节点","kind":"url-test","members":[{"type":"pattern","value":"(台|新北|彰化|TW|Taiwan)"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🇸🇬 狮城节点","kind":"url-test","members":[{"type":"pattern","value":"(新加坡|坡|狮城|SG|Singapore)"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🇰🇷 韩国节点","kind":"url-test","members":[{"type":"pattern","value":"(KR|Korea|KOR|首尔|韩|韓)"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🎥 奈飞节点","kind":"select","members":[{"type":"pattern","value":"(NF|奈飞|解锁|Netflix|NETFLIX|Media)"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50}],"rulesets":[{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/LocalAreaNetwork.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/UnBan.list"},{"groupName":"🛑 广告拦截","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanAD.list"},{"groupName":"🍃 应用净化","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanProgramAD.list"},{"groupName":"📢 谷歌FCM","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/GoogleFCM.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/GoogleCN.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/SteamCN.list"},{"groupName":"Ⓜ️ 微软Bing","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Bing.list"},{"groupName":"Ⓜ️ 微软云盘","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/OneDrive.list"},{"groupName":"Ⓜ️ 微软服务","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Microsoft.list"},{"groupName":"🍎 苹果服务","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Apple.list"},{"groupName":"📲 电报消息","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Telegram.list"},{"groupName":"💬 Ai平台","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/AI.list"},{"groupName":"💬 Ai平台","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/OpenAi.list"},{"groupName":"🎶 网易音乐","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/NetEaseMusic.list"},{"groupName":"🎮 游戏平台","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Epic.list"},{"groupName":"🎮 游戏平台","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Origin.list"},{"groupName":"🎮 游戏平台","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Sony.list"},{"groupName":"🎮 游戏平台","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Steam.list"},{"groupName":"🎮 游戏平台","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Nintendo.list"},{"groupName":"📹 油管视频","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/YouTube.list"},{"groupName":"🎥 奈飞视频","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Netflix.list"},{"groupName":"📺 巴哈姆特","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Bahamut.list"},{"groupName":"📺 哔哩哔哩","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/BilibiliHMT.list"},{"groupName":"📺 哔哩哔哩","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Bilibili.list"},{"groupName":"🌏 国内媒体","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaMedia.list"},{"groupName":"🌍 国外媒体","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyMedia.list"},{"groupName":"🚀 节点选择","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyGFWlist.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaDomain.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaCompanyIp.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Download.list"},{"groupName":"🎯 全球直连","kind":"inline","rule":"GEOIP,CN"},{"groupName":"🐟 漏网之鱼","kind":"inline","rule":"FINAL"}],"stats":{"groupCount":29,"rulesetCount":33,"ruleCount":10768}},{"id":"acl4ssr-mini","name":"ACL4SSR 精简","summary":"只保留节点选择、自动选择、直连与拦截，策略组最少。","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/config/ACL4SSR_Online_Mini.ini","isBundled":true,"rawIni":"[custom]\n;不要随意改变关键字，否则会导致出错\n;acl4SSR规则-在线版\n\n;去广告：支持\n;自动测速：支持\n;微软分流：不支持\n;苹果分流：不支持\n;增强中国IP段：不支持\n;增强国外GFW：不支持\n\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/LocalAreaNetwork.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/UnBan.list\nruleset=🛑 全球拦截,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanAD.list\nruleset=🛑 全球拦截,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanProgramAD.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/GoogleCN.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/SteamCN.list\nruleset=🚀 节点选择,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Telegram.list\nruleset=🚀 节点选择,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyMedia.list\nruleset=🚀 节点选择,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyLite.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaDomain.list\nruleset=🎯 全球直连,https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaCompanyIp.list\n;ruleset=🎯 全球直连,[]GEOIP,LAN\nruleset=🎯 全球直连,[]GEOIP,CN\nruleset=🐟 漏网之鱼,[]FINAL\n\ncustom_proxy_group=🚀 节点选择`select`[]♻️ 自动选择`[]DIRECT`.*\ncustom_proxy_group=♻️ 自动选择`url-test`.*`http://www.gstatic.com/generate_204`300,,50\ncustom_proxy_group=🎯 全球直连`select`[]DIRECT`[]🚀 节点选择`[]♻️ 自动选择\ncustom_proxy_group=🛑 全球拦截`select`[]REJECT`[]DIRECT\ncustom_proxy_group=🐟 漏网之鱼`select`[]🚀 节点选择`[]🎯 全球直连`[]♻️ 自动选择`.*\n\nenable_rule_generator=true\noverwrite_original_rules=true\n","groups":[{"name":"🚀 节点选择","kind":"select","members":[{"type":"ref","value":"♻️ 自动选择"},{"type":"ref","value":"DIRECT"},{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"♻️ 自动选择","kind":"url-test","members":[{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🎯 全球直连","kind":"select","members":[{"type":"ref","value":"DIRECT"},{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"♻️ 自动选择"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🛑 全球拦截","kind":"select","members":[{"type":"ref","value":"REJECT"},{"type":"ref","value":"DIRECT"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50},{"name":"🐟 漏网之鱼","kind":"select","members":[{"type":"ref","value":"🚀 节点选择"},{"type":"ref","value":"🎯 全球直连"},{"type":"ref","value":"♻️ 自动选择"},{"type":"pattern","value":".*"}],"testUrl":"http://www.gstatic.com/generate_204","interval":300,"tolerance":50}],"rulesets":[{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/LocalAreaNetwork.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/UnBan.list"},{"groupName":"🛑 全球拦截","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanAD.list"},{"groupName":"🛑 全球拦截","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanProgramAD.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/GoogleCN.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/SteamCN.list"},{"groupName":"🚀 节点选择","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Telegram.list"},{"groupName":"🚀 节点选择","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyMedia.list"},{"groupName":"🚀 节点选择","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyLite.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaDomain.list"},{"groupName":"🎯 全球直连","kind":"remote","url":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaCompanyIp.list"},{"groupName":"🎯 全球直连","kind":"inline","rule":"GEOIP,CN"},{"groupName":"🐟 漏网之鱼","kind":"inline","rule":"FINAL"}],"stats":{"groupCount":5,"rulesetCount":13,"ruleCount":3393}}],"rulesetMeta":{"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Apple.list":{"filename":"ACL4SSR_Apple.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Apple.list","ruleCount":29,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Apple_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Apple_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Apple.list":{"filename":"ACL4SSR_Apple.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Apple.list","ruleCount":29,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Apple_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Apple_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanAD.list":{"filename":"ACL4SSR_BanAD.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanAD.list","ruleCount":589,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_BanAD_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,admarvel","DOMAIN-KEYWORD,admaster","DOMAIN-KEYWORD,adsage","DOMAIN-KEYWORD,adsensor","DOMAIN-KEYWORD,adsmogo","DOMAIN-KEYWORD,adsrvmedia","DOMAIN-KEYWORD,adsserving","DOMAIN-KEYWORD,adsystem","DOMAIN-KEYWORD,adwords","DOMAIN-KEYWORD,applovin","DOMAIN-KEYWORD,appsflyer","DOMAIN-KEYWORD,domob","DOMAIN-KEYWORD,duomeng","DOMAIN-KEYWORD,dwtrack","DOMAIN-KEYWORD,guanggao","DOMAIN-KEYWORD,omgmta","DOMAIN-KEYWORD,omniture","DOMAIN-KEYWORD,partnerad","DOMAIN-KEYWORD,pingfore","DOMAIN-KEYWORD,socdm","DOMAIN-KEYWORD,supersonicads","DOMAIN-KEYWORD,wlmonitor","DOMAIN-KEYWORD,zjtoolbar"],"skippedProcessCount":0},"/Clash/BanAD.list":{"filename":"ACL4SSR_BanAD.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanAD.list","ruleCount":589,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_BanAD_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,admarvel","DOMAIN-KEYWORD,admaster","DOMAIN-KEYWORD,adsage","DOMAIN-KEYWORD,adsensor","DOMAIN-KEYWORD,adsmogo","DOMAIN-KEYWORD,adsrvmedia","DOMAIN-KEYWORD,adsserving","DOMAIN-KEYWORD,adsystem","DOMAIN-KEYWORD,adwords","DOMAIN-KEYWORD,applovin","DOMAIN-KEYWORD,appsflyer","DOMAIN-KEYWORD,domob","DOMAIN-KEYWORD,duomeng","DOMAIN-KEYWORD,dwtrack","DOMAIN-KEYWORD,guanggao","DOMAIN-KEYWORD,omgmta","DOMAIN-KEYWORD,omniture","DOMAIN-KEYWORD,partnerad","DOMAIN-KEYWORD,pingfore","DOMAIN-KEYWORD,socdm","DOMAIN-KEYWORD,supersonicads","DOMAIN-KEYWORD,wlmonitor","DOMAIN-KEYWORD,zjtoolbar"],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanProgramAD.list":{"filename":"ACL4SSR_BanProgramAD.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanProgramAD.list","ruleCount":1016,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_BanProgramAD_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_BanProgramAD_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,omgmtaw"],"skippedProcessCount":0},"/Clash/BanProgramAD.list":{"filename":"ACL4SSR_BanProgramAD.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/BanProgramAD.list","ruleCount":1016,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_BanProgramAD_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_BanProgramAD_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,omgmtaw"],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Bing.list":{"filename":"ACL4SSR_Bing.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Bing.list","ruleCount":3,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Bing_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Bing.list":{"filename":"ACL4SSR_Bing.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Bing.list","ruleCount":3,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Bing_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaCompanyIp.list":{"filename":"ACL4SSR_ChinaCompanyIp.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaCompanyIp.list","ruleCount":208,"mrs":{"ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ChinaCompanyIp_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/ChinaCompanyIp.list":{"filename":"ACL4SSR_ChinaCompanyIp.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaCompanyIp.list","ruleCount":208,"mrs":{"ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ChinaCompanyIp_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaDomain.list":{"filename":"ACL4SSR_ChinaDomain.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaDomain.list","ruleCount":643,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ChinaDomain_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ChinaDomain_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,360buy","DOMAIN-KEYWORD,alicdn","DOMAIN-KEYWORD,alimama","DOMAIN-KEYWORD,alipay","DOMAIN-KEYWORD,appzapp","DOMAIN-KEYWORD,baidupcs","DOMAIN-KEYWORD,bilibili","DOMAIN-KEYWORD,ccgslb","DOMAIN-KEYWORD,chinacache","DOMAIN-KEYWORD,duobao","DOMAIN-KEYWORD,jdpay","DOMAIN-KEYWORD,moke","DOMAIN-KEYWORD,qhimg","DOMAIN-KEYWORD,vpimg","DOMAIN-KEYWORD,xiami","DOMAIN-KEYWORD,xiaomi"],"skippedProcessCount":0},"/Clash/ChinaDomain.list":{"filename":"ACL4SSR_ChinaDomain.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaDomain.list","ruleCount":643,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ChinaDomain_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ChinaDomain_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,360buy","DOMAIN-KEYWORD,alicdn","DOMAIN-KEYWORD,alimama","DOMAIN-KEYWORD,alipay","DOMAIN-KEYWORD,appzapp","DOMAIN-KEYWORD,baidupcs","DOMAIN-KEYWORD,bilibili","DOMAIN-KEYWORD,ccgslb","DOMAIN-KEYWORD,chinacache","DOMAIN-KEYWORD,duobao","DOMAIN-KEYWORD,jdpay","DOMAIN-KEYWORD,moke","DOMAIN-KEYWORD,qhimg","DOMAIN-KEYWORD,vpimg","DOMAIN-KEYWORD,xiami","DOMAIN-KEYWORD,xiaomi"],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaMedia.list":{"filename":"ACL4SSR_ChinaMedia.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaMedia.list","ruleCount":39,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ChinaMedia_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ChinaMedia_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":1},"/Clash/ChinaMedia.list":{"filename":"ACL4SSR_ChinaMedia.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ChinaMedia.list","ruleCount":39,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ChinaMedia_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ChinaMedia_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":1},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Download.list":{"filename":"ACL4SSR_Download.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Download.list","ruleCount":22,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Download_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,aria2"],"skippedProcessCount":20},"/Clash/Download.list":{"filename":"ACL4SSR_Download.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Download.list","ruleCount":22,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Download_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,aria2"],"skippedProcessCount":20},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/GoogleCN.list":{"filename":"ACL4SSR_GoogleCN.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/GoogleCN.list","ruleCount":29,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_GoogleCN_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/GoogleCN.list":{"filename":"ACL4SSR_GoogleCN.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/GoogleCN.list","ruleCount":29,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_GoogleCN_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/LocalAreaNetwork.list":{"filename":"ACL4SSR_LocalAreaNetwork.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/LocalAreaNetwork.list","ruleCount":37,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_LocalAreaNetwork_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_LocalAreaNetwork_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/LocalAreaNetwork.list":{"filename":"ACL4SSR_LocalAreaNetwork.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/LocalAreaNetwork.list","ruleCount":37,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_LocalAreaNetwork_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_LocalAreaNetwork_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Microsoft.list":{"filename":"ACL4SSR_Microsoft.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Microsoft.list","ruleCount":79,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Microsoft_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,1drv","DOMAIN-KEYWORD,microsoft"],"skippedProcessCount":0},"/Clash/Microsoft.list":{"filename":"ACL4SSR_Microsoft.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Microsoft.list","ruleCount":79,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Microsoft_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,1drv","DOMAIN-KEYWORD,microsoft"],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/OneDrive.list":{"filename":"ACL4SSR_OneDrive.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/OneDrive.list","ruleCount":17,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_OneDrive_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,1drv","DOMAIN-KEYWORD,onedrive","DOMAIN-KEYWORD,skydrive"],"skippedProcessCount":2},"/Clash/OneDrive.list":{"filename":"ACL4SSR_OneDrive.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/OneDrive.list","ruleCount":17,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_OneDrive_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,1drv","DOMAIN-KEYWORD,onedrive","DOMAIN-KEYWORD,skydrive"],"skippedProcessCount":2},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyGFWlist.list":{"filename":"ACL4SSR_ProxyGFWlist.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyGFWlist.list","ruleCount":7381,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyGFWlist_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyGFWlist_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,1e100","DOMAIN-KEYWORD,abema","DOMAIN-KEYWORD,appledaily","DOMAIN-KEYWORD,avtb","DOMAIN-KEYWORD,beetalk","DOMAIN-KEYWORD,blogspot","DOMAIN-KEYWORD,dropbox","DOMAIN-KEYWORD,facebook","DOMAIN-KEYWORD,fbcdn","DOMAIN-KEYWORD,github","DOMAIN-KEYWORD,gmail","DOMAIN-KEYWORD,google","DOMAIN-KEYWORD,instagram","DOMAIN-KEYWORD,porn","DOMAIN-KEYWORD,sci-hub","DOMAIN-KEYWORD,spotify","DOMAIN-KEYWORD,telegram","DOMAIN-KEYWORD,twitter","DOMAIN-KEYWORD,whatsapp","DOMAIN-KEYWORD,youtube","DOMAIN-KEYWORD,anthropic","DOMAIN-KEYWORD,antigravity","DOMAIN-KEYWORD,claude","DOMAIN-KEYWORD,openai","DOMAIN-KEYWORD,openai","DOMAIN-KEYWORD,uk-live","DOMAIN-KEYWORD,1drv","DOMAIN-KEYWORD,onedrive","DOMAIN-KEYWORD,skydrive","DOMAIN-KEYWORD,porn","DOMAIN-KEYWORD,ttvnw"],"skippedProcessCount":0},"/Clash/ProxyGFWlist.list":{"filename":"ACL4SSR_ProxyGFWlist.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyGFWlist.list","ruleCount":7381,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyGFWlist_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyGFWlist_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,1e100","DOMAIN-KEYWORD,abema","DOMAIN-KEYWORD,appledaily","DOMAIN-KEYWORD,avtb","DOMAIN-KEYWORD,beetalk","DOMAIN-KEYWORD,blogspot","DOMAIN-KEYWORD,dropbox","DOMAIN-KEYWORD,facebook","DOMAIN-KEYWORD,fbcdn","DOMAIN-KEYWORD,github","DOMAIN-KEYWORD,gmail","DOMAIN-KEYWORD,google","DOMAIN-KEYWORD,instagram","DOMAIN-KEYWORD,porn","DOMAIN-KEYWORD,sci-hub","DOMAIN-KEYWORD,spotify","DOMAIN-KEYWORD,telegram","DOMAIN-KEYWORD,twitter","DOMAIN-KEYWORD,whatsapp","DOMAIN-KEYWORD,youtube","DOMAIN-KEYWORD,anthropic","DOMAIN-KEYWORD,antigravity","DOMAIN-KEYWORD,claude","DOMAIN-KEYWORD,openai","DOMAIN-KEYWORD,openai","DOMAIN-KEYWORD,uk-live","DOMAIN-KEYWORD,1drv","DOMAIN-KEYWORD,onedrive","DOMAIN-KEYWORD,skydrive","DOMAIN-KEYWORD,porn","DOMAIN-KEYWORD,ttvnw"],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyLite.list":{"filename":"ACL4SSR_ProxyLite.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyLite.list","ruleCount":499,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyLite_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyLite_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,1e100","DOMAIN-KEYWORD,abema","DOMAIN-KEYWORD,appledaily","DOMAIN-KEYWORD,avtb","DOMAIN-KEYWORD,beetalk","DOMAIN-KEYWORD,blogspot","DOMAIN-KEYWORD,dropbox","DOMAIN-KEYWORD,facebook","DOMAIN-KEYWORD,fbcdn","DOMAIN-KEYWORD,github","DOMAIN-KEYWORD,gmail","DOMAIN-KEYWORD,google","DOMAIN-KEYWORD,instagram","DOMAIN-KEYWORD,porn","DOMAIN-KEYWORD,sci-hub","DOMAIN-KEYWORD,spotify","DOMAIN-KEYWORD,telegram","DOMAIN-KEYWORD,twitter","DOMAIN-KEYWORD,whatsapp","DOMAIN-KEYWORD,youtube","DOMAIN-KEYWORD,anthropic","DOMAIN-KEYWORD,antigravity","DOMAIN-KEYWORD,claude","DOMAIN-KEYWORD,openai","DOMAIN-KEYWORD,uk-live","DOMAIN-KEYWORD,openai","DOMAIN-KEYWORD,1drv","DOMAIN-KEYWORD,onedrive","DOMAIN-KEYWORD,skydrive","DOMAIN-KEYWORD,porn","DOMAIN-KEYWORD,ttvnw"],"skippedProcessCount":0},"/Clash/ProxyLite.list":{"filename":"ACL4SSR_ProxyLite.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyLite.list","ruleCount":499,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyLite_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyLite_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,1e100","DOMAIN-KEYWORD,abema","DOMAIN-KEYWORD,appledaily","DOMAIN-KEYWORD,avtb","DOMAIN-KEYWORD,beetalk","DOMAIN-KEYWORD,blogspot","DOMAIN-KEYWORD,dropbox","DOMAIN-KEYWORD,facebook","DOMAIN-KEYWORD,fbcdn","DOMAIN-KEYWORD,github","DOMAIN-KEYWORD,gmail","DOMAIN-KEYWORD,google","DOMAIN-KEYWORD,instagram","DOMAIN-KEYWORD,porn","DOMAIN-KEYWORD,sci-hub","DOMAIN-KEYWORD,spotify","DOMAIN-KEYWORD,telegram","DOMAIN-KEYWORD,twitter","DOMAIN-KEYWORD,whatsapp","DOMAIN-KEYWORD,youtube","DOMAIN-KEYWORD,anthropic","DOMAIN-KEYWORD,antigravity","DOMAIN-KEYWORD,claude","DOMAIN-KEYWORD,openai","DOMAIN-KEYWORD,uk-live","DOMAIN-KEYWORD,openai","DOMAIN-KEYWORD,1drv","DOMAIN-KEYWORD,onedrive","DOMAIN-KEYWORD,skydrive","DOMAIN-KEYWORD,porn","DOMAIN-KEYWORD,ttvnw"],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyMedia.list":{"filename":"ACL4SSR_ProxyMedia.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyMedia.list","ruleCount":310,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyMedia_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyMedia_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,abematv.akamaized.net","DOMAIN-KEYWORD,avoddashs","DOMAIN-KEYWORD,bbcfmt","DOMAIN-KEYWORD,uk-live","DOMAIN-KEYWORD,voddazn","DOMAIN-KEYWORD,hbogoasia","DOMAIN-KEYWORD,jooxweb-api","DOMAIN-KEYWORD,japonx","DOMAIN-KEYWORD,japronx","DOMAIN-KEYWORD,nowtv100","DOMAIN-KEYWORD,rthklive","DOMAIN-KEYWORD,apiproxy-device-prod-nlb-","DOMAIN-KEYWORD,dualstack.apiproxy-","DOMAIN-KEYWORD,netflixdnstest","DOMAIN-KEYWORD,nivod","DOMAIN-KEYWORD,olevod","DOMAIN-KEYWORD,-spotify-","DOMAIN-KEYWORD,spotify.com","DOMAIN-KEYWORD,tiktokcdn","DOMAIN-KEYWORD,ttvnw","DOMAIN-KEYWORD,youtube"],"skippedProcessCount":4},"/Clash/ProxyMedia.list":{"filename":"ACL4SSR_ProxyMedia.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/ProxyMedia.list","ruleCount":310,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyMedia_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_ProxyMedia_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,abematv.akamaized.net","DOMAIN-KEYWORD,avoddashs","DOMAIN-KEYWORD,bbcfmt","DOMAIN-KEYWORD,uk-live","DOMAIN-KEYWORD,voddazn","DOMAIN-KEYWORD,hbogoasia","DOMAIN-KEYWORD,jooxweb-api","DOMAIN-KEYWORD,japonx","DOMAIN-KEYWORD,japronx","DOMAIN-KEYWORD,nowtv100","DOMAIN-KEYWORD,rthklive","DOMAIN-KEYWORD,apiproxy-device-prod-nlb-","DOMAIN-KEYWORD,dualstack.apiproxy-","DOMAIN-KEYWORD,netflixdnstest","DOMAIN-KEYWORD,nivod","DOMAIN-KEYWORD,olevod","DOMAIN-KEYWORD,-spotify-","DOMAIN-KEYWORD,spotify.com","DOMAIN-KEYWORD,tiktokcdn","DOMAIN-KEYWORD,ttvnw","DOMAIN-KEYWORD,youtube"],"skippedProcessCount":4},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/AI.list":{"filename":"ACL4SSR_Ruleset_AI.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/AI.list","ruleCount":55,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_AI_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,anthropic","DOMAIN-KEYWORD,antigravity","DOMAIN-KEYWORD,claude","DOMAIN-KEYWORD,openai"],"skippedProcessCount":0},"/Clash/Ruleset/AI.list":{"filename":"ACL4SSR_Ruleset_AI.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/AI.list","ruleCount":55,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_AI_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,anthropic","DOMAIN-KEYWORD,antigravity","DOMAIN-KEYWORD,claude","DOMAIN-KEYWORD,openai"],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Bahamut.list":{"filename":"ACL4SSR_Ruleset_Bahamut.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Bahamut.list","ruleCount":5,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Bahamut_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Ruleset/Bahamut.list":{"filename":"ACL4SSR_Ruleset_Bahamut.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Bahamut.list","ruleCount":5,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Bahamut_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Bilibili.list":{"filename":"ACL4SSR_Ruleset_Bilibili.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Bilibili.list","ruleCount":21,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Bilibili_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Ruleset/Bilibili.list":{"filename":"ACL4SSR_Ruleset_Bilibili.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Bilibili.list","ruleCount":21,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Bilibili_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/BilibiliHMT.list":{"filename":"ACL4SSR_Ruleset_BilibiliHMT.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/BilibiliHMT.list","ruleCount":21,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_BilibiliHMT_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_BilibiliHMT_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Ruleset/BilibiliHMT.list":{"filename":"ACL4SSR_Ruleset_BilibiliHMT.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/BilibiliHMT.list","ruleCount":21,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_BilibiliHMT_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_BilibiliHMT_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Epic.list":{"filename":"ACL4SSR_Ruleset_Epic.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Epic.list","ruleCount":6,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Epic_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Ruleset/Epic.list":{"filename":"ACL4SSR_Ruleset_Epic.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Epic.list","ruleCount":6,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Epic_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/GoogleFCM.list":{"filename":"ACL4SSR_Ruleset_GoogleFCM.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/GoogleFCM.list","ruleCount":44,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_GoogleFCM_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_GoogleFCM_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Ruleset/GoogleFCM.list":{"filename":"ACL4SSR_Ruleset_GoogleFCM.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/GoogleFCM.list","ruleCount":44,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_GoogleFCM_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_GoogleFCM_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/NetEaseMusic.list":{"filename":"ACL4SSR_Ruleset_NetEaseMusic.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/NetEaseMusic.list","ruleCount":37,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_NetEaseMusic_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_NetEaseMusic_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Ruleset/NetEaseMusic.list":{"filename":"ACL4SSR_Ruleset_NetEaseMusic.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/NetEaseMusic.list","ruleCount":37,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_NetEaseMusic_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_NetEaseMusic_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Netflix.list":{"filename":"ACL4SSR_Ruleset_Netflix.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Netflix.list","ruleCount":40,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Netflix_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Netflix_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,apiproxy-device-prod-nlb-","DOMAIN-KEYWORD,dualstack.apiproxy-","DOMAIN-KEYWORD,netflixdnstest"],"skippedProcessCount":0},"/Clash/Ruleset/Netflix.list":{"filename":"ACL4SSR_Ruleset_Netflix.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Netflix.list","ruleCount":40,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Netflix_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Netflix_ipcidr.mrs"},"residualRules":["DOMAIN-KEYWORD,apiproxy-device-prod-nlb-","DOMAIN-KEYWORD,dualstack.apiproxy-","DOMAIN-KEYWORD,netflixdnstest"],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Nintendo.list":{"filename":"ACL4SSR_Ruleset_Nintendo.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Nintendo.list","ruleCount":15,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Nintendo_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Ruleset/Nintendo.list":{"filename":"ACL4SSR_Ruleset_Nintendo.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Nintendo.list","ruleCount":15,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Nintendo_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/OpenAi.list":{"filename":"ACL4SSR_Ruleset_OpenAi.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/OpenAi.list","ruleCount":17,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_OpenAi_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,openai"],"skippedProcessCount":0},"/Clash/Ruleset/OpenAi.list":{"filename":"ACL4SSR_Ruleset_OpenAi.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/OpenAi.list","ruleCount":17,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_OpenAi_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,openai"],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Origin.list":{"filename":"ACL4SSR_Ruleset_Origin.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Origin.list","ruleCount":7,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Origin_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Ruleset/Origin.list":{"filename":"ACL4SSR_Ruleset_Origin.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Origin.list","ruleCount":7,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Origin_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Sony.list":{"filename":"ACL4SSR_Ruleset_Sony.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Sony.list","ruleCount":5,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Sony_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Ruleset/Sony.list":{"filename":"ACL4SSR_Ruleset_Sony.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Sony.list","ruleCount":5,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Sony_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Steam.list":{"filename":"ACL4SSR_Ruleset_Steam.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Steam.list","ruleCount":17,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Steam_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Ruleset/Steam.list":{"filename":"ACL4SSR_Ruleset_Steam.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/Steam.list","ruleCount":17,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_Steam_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/SteamCN.list":{"filename":"ACL4SSR_Ruleset_SteamCN.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/SteamCN.list","ruleCount":17,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_SteamCN_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Ruleset/SteamCN.list":{"filename":"ACL4SSR_Ruleset_SteamCN.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/SteamCN.list","ruleCount":17,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_SteamCN_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/YouTube.list":{"filename":"ACL4SSR_Ruleset_YouTube.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/YouTube.list","ruleCount":14,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_YouTube_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,youtube"],"skippedProcessCount":0},"/Clash/Ruleset/YouTube.list":{"filename":"ACL4SSR_Ruleset_YouTube.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Ruleset/YouTube.list","ruleCount":14,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Ruleset_YouTube_domain.mrs"},"residualRules":["DOMAIN-KEYWORD,youtube"],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Telegram.list":{"filename":"ACL4SSR_Telegram.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Telegram.list","ruleCount":13,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Telegram_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Telegram_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/Telegram.list":{"filename":"ACL4SSR_Telegram.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/Telegram.list","ruleCount":13,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Telegram_domain.mrs","ipcidr":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_Telegram_ipcidr.mrs"},"residualRules":[],"skippedProcessCount":0},"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/UnBan.list":{"filename":"ACL4SSR_UnBan.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/UnBan.list","ruleCount":31,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_UnBan_domain.mrs"},"residualRules":[],"skippedProcessCount":0},"/Clash/UnBan.list":{"filename":"ACL4SSR_UnBan.list","sourceUrl":"https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/Clash/UnBan.list","ruleCount":31,"mrs":{"domain":"https://raw.githubusercontent.com/pengchujin/tower/e84432bc247ccf9dd141a444b445658afaf33b78/Rulesets/ACL4SSR/079be51298965266e62a319d2f5770622314fc10/ACL4SSR_UnBan_domain.mrs"},"residualRules":[],"skippedProcessCount":0}},"onlineTemplates":[{"id":"self-configuration","name":"Self-Configuration","summary":"AI、流媒体、广告和国内外流量精细分流（来自 GitHub ClashConnectRules）。","url":"https://raw.githubusercontent.com/ClashConnectRules/Self-Configuration/main/Clash.yaml","fallbackUrl":"https://cdn.jsdelivr.net/gh/ClashConnectRules/Self-Configuration@main/Clash.yaml","projectUrl":"https://github.com/ClashConnectRules/Self-Configuration"}]};
+    window.__BUILDER_ICONS__={"fluentBase":"https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/","flagBase":"https://cdn.jsdelivr.net/gh/pengchujin/tower@425b0a7acce67b19f442d01a0722c2ae4cf8a477/Rulesets/PolicyGroupIcons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/","flagAliases":{"UM":"US"},"flagCodes":["AD","AE","AF","AL","AM","AO","AQ","AR","AT","AU","AZ","BA","BD","BE","BF","BG","BH","BI","BJ","BN","BO","BR","BS","BT","BW","BY","BZ","CA","CD","CF","CG","CH","CI","CL","CM","CN","CO","CR","CU","CY","CZ","DE","DJ","DK","DO","DZ","EC","EE","EG","EH","ER","ES","ET","FI","FJ","FK","FR","GA","GB","GE","GH","GI","GL","GM","GN","GQ","GR","GT","GW","GY","HK","HN","HR","HT","HU","ID","IE","IL","IN","IQ","IR","IS","IT","JM","JO","JP","KE","KG","KH","KP","KR","KW","KZ","LA","LB","LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MG","MK","ML","MM","MN","MO","MR","MT","MU","MW","MX","MY","MZ","NA","NC","NE","NG","NI","NL","NO","NP","NZ","OM","PA","PE","PG","PH","PK","PL","PR","PS","PT","PY","QA","RO","RS","RU","RW","SA","SB","SC","SD","SE","SG","SI","SK","SL","SM","SN","SO","SR","SS","SV","SY","SZ","TD","TF","TG","TH","TJ","TL","TM","TN","TR","TT","TW","TZ","UA","UG","US","UY","UZ","VE","VN","VU","XK","YE","ZA","ZM","ZW"],"emojiPaths":{"Ⓜ":"assets/Circled m/3D/circled_m_3d.png","☁":"assets/Cloud/3D/cloud_3d.png","♻":"assets/Recycling symbol/3D/recycling_symbol_3d.png","♾":"assets/Infinity/3D/infinity_3d.png","⚖":"assets/Balance scale/3D/balance_scale_3d.png","⚡":"assets/High voltage/3D/high_voltage_3d.png","⚽":"assets/Soccer ball/3D/soccer_ball_3d.png","✈":"assets/Airplane/3D/airplane_3d.png","✨":"assets/Sparkles/3D/sparkles_3d.png","⭐":"assets/Star/3D/star_3d.png","🌍":"assets/Globe showing europe-africa/3D/globe_showing_europe-africa_3d.png","🌏":"assets/Globe showing asia-australia/3D/globe_showing_asia-australia_3d.png","🌐":"assets/Globe with meridians/3D/globe_with_meridians_3d.png","🍃":"assets/Leaf fluttering in wind/3D/leaf_fluttering_in_wind_3d.png","🍎":"assets/Red apple/3D/red_apple_3d.png","🍿":"assets/Popcorn/3D/popcorn_3d.png","🎓":"assets/Graduation cap/3D/graduation_cap_3d.png","🎙":"assets/Studio microphone/3D/studio_microphone_3d.png","🎛":"assets/Control knobs/3D/control_knobs_3d.png","🎞":"assets/Film frames/3D/film_frames_3d.png","🎥":"assets/Movie camera/3D/movie_camera_3d.png","🎦":"assets/Cinema/3D/cinema_3d.png","🎧":"assets/Headphone/3D/headphone_3d.png","🎨":"assets/Artist palette/3D/artist_palette_3d.png","🎬":"assets/Clapper board/3D/clapper_board_3d.png","🎮":"assets/Video game/3D/video_game_3d.png","🎯":"assets/Bullseye/3D/bullseye_3d.png","🎵":"assets/Musical note/3D/musical_note_3d.png","🎶":"assets/Musical notes/3D/musical_notes_3d.png","🏠":"assets/House/3D/house_3d.png","🏡":"assets/House with garden/3D/house_with_garden_3d.png","🏦":"assets/Bank/3D/bank_3d.png","🐙":"assets/Octopus/3D/octopus_3d.png","🐟":"assets/Fish/3D/fish_3d.png","🐦":"assets/Bird/3D/bird_3d.png","🐳":"assets/Spouting whale/3D/spouting_whale_3d.png","👥":"assets/Busts in silhouette/3D/busts_in_silhouette_3d.png","👽":"assets/Alien/3D/alien_3d.png","💬":"assets/Speech balloon/3D/speech_balloon_3d.png","💰":"assets/Money bag/3D/money_bag_3d.png","💳":"assets/Credit card/3D/credit_card_3d.png","📌":"assets/Pushpin/3D/pushpin_3d.png","📕":"assets/Closed book/3D/closed_book_3d.png","📝":"assets/Memo/3D/memo_3d.png","📞":"assets/Telephone receiver/3D/telephone_receiver_3d.png","📡":"assets/Satellite antenna/3D/satellite_antenna_3d.png","📢":"assets/Loudspeaker/3D/loudspeaker_3d.png","📣":"assets/Megaphone/3D/megaphone_3d.png","📥":"assets/Inbox tray/3D/inbox_tray_3d.png","📦":"assets/Package/3D/package_3d.png","📧":"assets/E-mail/3D/e-mail_3d.png","📰":"assets/Newspaper/3D/newspaper_3d.png","📱":"assets/Mobile phone/3D/mobile_phone_3d.png","📲":"assets/Mobile phone with arrow/3D/mobile_phone_with_arrow_3d.png","📶":"assets/Antenna bars/3D/antenna_bars_3d.png","📹":"assets/Video camera/3D/video_camera_3d.png","📺":"assets/Television/3D/television_3d.png","🔀":"assets/Shuffle tracks button/3D/shuffle_tracks_button_3d.png","🔁":"assets/Repeat button/3D/repeat_button_3d.png","🔍":"assets/Magnifying glass tilted left/3D/magnifying_glass_tilted_left_3d.png","🔎":"assets/Magnifying glass tilted right/3D/magnifying_glass_tilted_right_3d.png","🔞":"assets/No one under eighteen/3D/no_one_under_eighteen_3d.png","🔷":"assets/Large blue diamond/3D/large_blue_diamond_3d.png","🕊":"assets/Dove/3D/dove_3d.png","🗺":"assets/World map/3D/world_map_3d.png","🚀":"assets/Rocket/3D/rocket_3d.png","🚫":"assets/Prohibited/3D/prohibited_3d.png","🛑":"assets/Stop sign/3D/stop_sign_3d.png","🛒":"assets/Shopping cart/3D/shopping_cart_3d.png","🛠":"assets/Hammer and wrench/3D/hammer_and_wrench_3d.png","🛡":"assets/Shield/3D/shield_3d.png","🟢":"assets/Green circle/3D/green_circle_3d.png","🤖":"assets/Robot/3D/robot_3d.png","🧩":"assets/Puzzle piece/3D/puzzle_piece_3d.png","🧭":"assets/Compass/3D/compass_3d.png","🧸":"assets/Teddy bear/3D/teddy_bear_3d.png","🪙":"assets/Coin/3D/coin_3d.png","🪟":"assets/Window/3D/window_3d.png"}};
+  </script>
+  <script src="./assets/builder-data/rule-catalog.js"></script>
+  <script src="./assets/stash-engine.js"></script>
+  <script src="./assets/builder.js"></script>
+</body>
+</html>
