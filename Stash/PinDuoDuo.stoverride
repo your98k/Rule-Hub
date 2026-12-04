@@ -1,5 +1,5 @@
 name: '拼多多 去广告'
-desc: '拼多多开屏、首页图标、搜索扩展、个人页活动、商详弹窗与订单横幅纯原生声明式净化（mock + response-jq），支持开关，需 MitM。'
+desc: '拼多多开屏、首页、搜索、个人页、商详、订单及评价/取件 H5 页纯原生声明式净化，支持开关，需 MitM。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id1044283059'
@@ -49,6 +49,7 @@ http:
   mitm:
     - 'api.pinduoduo.com'
     - 'api.yangkeduo.com'
+    - 'm.pinduoduo.net'
 
   mock:
     - match: '^https://api\.(?:pinduoduo|yangkeduo)\.com/api/cappuccino/splash\?'
@@ -73,9 +74,11 @@ http:
       text: '{}'
 
   body-rewrite:
-    - '^https://api\.pinduoduo\.com/api/alexa/homepage/hub\? response-jq ["index.html","chat_list.html","personal.html"] as $keep_tab | ["irregular_banner","ad_module","timeline"] as $drop_mod | if (${args.clean_home_hub} and type == "object" and (.result | type) == "object") then .result |= (del(.icon_set, .search_bar_hot_query) | .all_top_opts = [] | (if (.dy_module | type) == "object" then .dy_module |= del(.irregular_banner_dy) else . end) | (if (.bottom_tabs | type) == "array" then .bottom_tabs |= map(select(type == "object" and ((.link? // "") as $l | ($keep_tab | index($l)) != null))) else . end) | (if (.buffer_bottom_tabs | type) == "array" then .buffer_bottom_tabs |= map(select(type == "object" and ((.link? // "") as $l | ($keep_tab | index($l)) != null))) else . end) | (if (.module_order | type) == "array" then .module_order |= map(select(type != "object" or ((.module_name? // "") as $m | ($drop_mod | index($m)) == null))) else . end)) else . end'
+    - '^https://api\.pinduoduo\.com/api/alexa/homepage/hub\? response-jq ["index.html","chat_list.html","personal.html"] as $keep_tab | ["irregular_banner","ad_module","timeline"] as $drop_mod | if (${args.clean_home_hub} and type == "object" and (.result | type) == "object") then .result |= (del(.icon_set, .search_bar_hot_query, .top_skin) | .all_top_opts = [] | (if (.dy_module | type) == "object" then .dy_module |= del(.irregular_banner_dy) else . end) | (if (.bottom_tabs | type) == "array" then .bottom_tabs |= map(select(type == "object" and ((.link? // "") as $l | ($keep_tab | index($l)) != null))) else . end) | (if (.buffer_bottom_tabs | type) == "array" then .buffer_bottom_tabs |= map(select(type == "object" and ((.link? // "") as $l | ($keep_tab | index($l)) != null))) else . end) | (if (.module_order | type) == "array" then .module_order |= map(select(type != "object" or ((.module_name? // "") as $m | ($drop_mod | index($m)) == null))) else . end)) else . end'
     - '^https://api\.pinduoduo\.com/search\? response-jq if (${args.clean_personal_hub} and type == "object") then del(.expansion) else . end'
     - '^https://api\.pinduoduo\.com/api/philo/personal/hub\? response-jq def hub_keys: "monthly_card_entrance personal_center_style_v2_vo title_bar_items personal_banner" | split(" ") | map([.]); if (${args.clean_personal_hub} and type == "object") then (delpaths(hub_keys) | if (.icon_set | type) == "object" then .icon_set |= del(.icons, .top_personal_icons) else . end) else . end'
     - '^https://api\.pinduoduo\.com/api/oak/integration/render\? response-jq if (${args.clean_order_render} and type == "object") then (del(.bottom_section_list) | if (.ui | type) == "object" then .ui |= (del(.bottom_section) | if (.live_section | type) == "object" then .live_section |= del(.float_info) else . end) else . end) else . end'
     - '^https://api\.pinduoduo\.com/order/ response-jq if (${args.clean_order_render} and type == "object") then (del(.marketing_banner_vo) | if (.shipping | type) == "object" then .shipping |= del(.banner_above_recommend) else . end) else . end'
     - '^https://api\.pinduoduo\.com/api/aristotle/order_list_v4\? response-jq if (${args.clean_order_render} and type == "object" and (.orders | type) == "array") then .orders |= map(if (type == "object" and (.order_buttons | type) == "array") then .order_buttons |= map(if type == "object" then del(.order_growth_tip) else . end) else . end) else . end'
+    - '^https://m\.pinduoduo\.net/comment_result\.html\? response-replace-regex </head> <style>#recommend-wrapper,#downloader-container{display:none!important;height:0!important;overflow:hidden!important}</style></head> "has_more":true "has_more":false'
+    - '^https://m\.pinduoduo\.net/mdkd/package\? response-replace-regex </head> <style>#goods-list-big-container,[class^="index_goods-list-big-container"],.goods-list-container{display:none!important;height:0!important;overflow:hidden!important}[class^="index_gif-container"]{display:none!important}</style></head>'

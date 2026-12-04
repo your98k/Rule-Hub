@@ -19,8 +19,12 @@ arguments:
 http:
   mitm:
     - 'pan.baidu.com'
+    - 'afd.baidu.com'
     - 'baidu.com'
     - 'zhangyuyidong.cn'
+
+  url-rewrite:
+    - '^https://pan\.baidu\.com/api/streaming\?(app_id=\d+&type=)M3U8_HQ_1080(.*)$ https://pan.baidu.com/api/streaming?$1M3U8_AUTO_1080$2 transparent'
 
   mock:
     - match: '^https://pan\.baidu\.com/(?:api/(?:getconfig|getsyscfg|taskscore/tasklist|plugin/get)|act/api/activityentry|rest/\d\.\d/pcs/adv|recommend/query/list)\?'
@@ -42,6 +46,7 @@ http:
 
   body-rewrite:
     - '^https://pan\.baidu\.com/feed/kingkongdistrict\? response-jq ["novel","shortplay","print","job_hunt"] as $drop | if (${args.clean_kingkong} and type == "object" and (.data | type) == "object" and (.data.data | type) == "array") then .data.data |= map(select(type != "object" or ((.type? // "") as $t | ($drop | index($t)) == null))) else . end'
+    - '^https?://afd\.baidu\.com/afd/entry response-jq if (type == "object" and (.res | type) == "object") then .res |= ((if has("ad") then .ad = [] else . end) | (if has("splash") then .splash = {} else . end)) else . end'
 
   script:
     - name: 'bdcloud'

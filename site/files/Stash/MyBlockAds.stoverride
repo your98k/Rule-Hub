@@ -244,6 +244,7 @@ http:
     - 'app-cdn.2q10.com:80'
     - 'wmapi.meituan.com:80'
     - 'ad.5tao5ai.com:80'
+    - 'adserviceretry.kglink.cn:80'
   mitm:
     - 'ad.12306.cn'
     - 'list-app-m.i4.cn'
@@ -266,6 +267,8 @@ http:
     - 'acs-m.freshippo.com'
     - 'gab.122.gov.cn'
     - 'api.coolapk.com'
+    - 'adserviceretry.kglink.cn'
+    - 'gateway.kugou.com'
     - 'p0.pipi.cn'
     - 'mme.api.moji.com'
     - 'sns.api.moji.com'
@@ -300,6 +303,8 @@ http:
     - 'image1.ccb.com'
     - 'reddit.com'
     - 'wmapi.meituan.com'
+    - 'ad.mcloud.139.com'
+    - 'jzts.cmpassport.com'
   mock:
     - match: '^https://acs\.m\.taobao\.com(?:/gw/mtop\.fliggy\.crm\.screen\.(?:allresource|predict)|/gw/mtop\.alibaba\.advertisementservice\.getadv|/gw/mtop\.alimama\.etao\.config\.query/.+?etao_advertise|/gw/mtop\.alimusic\.common\.mobileservice\.startinit|/gw/mtop\.etao\.noah\.query/.+tao_splash|/gw/mtop\.film\.mtopadvertiseapi\.queryadvertise)'
       status-code: 200
@@ -390,6 +395,12 @@ http:
     - '^https://shop-api\.retail\.mi\.com/mtop/mf/usercenter/personalHome response-jq if (${args.clean_body_ads} and type == "object" and (.data | type) == "object") then .data |= del(.carouselAD) else . end'
     - '^https://xiaomishop\.retail\.mi\.com/mtop/xiaomishop/product/info response-jq if (${args.clean_body_ads} and type == "object" and (.data | type) == "object") then .data |= (del(.carouselAdInfo) | if (.product | type) == "object" then .product |= del(.floatWindow) else . end) else . end'
     - '^https://conf-m-ssl\.xunlei\.com/external/[0-9-a-z]+\? response-jq if (${args.clean_body_ads} and type == "object" and (.values | type) == "object" and (.values.me_config | type) == "object") then .values.me_config |= del(.common_service_list) else . end'
+    - '^https://www\.washpayer\.com/user/message/equipmentPara\? response-jq if (${args.clean_body_ads} and type == "object" and (.payload | type) == "object") then .payload |= (del(.bottomAd, .insurance, .popTips) | if .payAfterAd then .payAfterAd = false else . end) else . end'
+    - '^https?://adserviceretry\.kglink\.cn/v[24]/mobile_window response-jq if (${args.clean_body_ads} and type == "object" and (.data | type) == "object" and (.data.ads | type) == "array") then .data.ads |= map(if type == "object" then (.BannerUrl = "" | .start_time = 3818332800 | .end_time = 3818419199) else . end) else . end'
+    - '^https?://adserviceretry\.kglink\.cn/v4/mobile_splash response-jq def neuter: map(if type == "object" then (.duration = 0 | .image = "" | .miit_button_extra_info = {} | .miit_button_text = "" | .show_times = 0 | .start_time = "2090-12-31 00:00:00" | .end_time = "2090-12-31 23:59:59") else . end); if (${args.clean_body_ads} and type == "object" and (.data | type) == "object") then .data |= ((if (.ads | type) == "array" then .ads |= neuter else . end) | (if (.boot_ads | type) == "array" then .boot_ads |= neuter else . end) | (if (.front_ads | type) == "array" then .front_ads |= neuter else . end) | (if (.retry_ads | type) == "array" then .retry_ads = [] else . end) | (if (.config | type) == "object" then .config |= (.gdt_policy_config = {preload_interval_front:0,young_preload:0,fetch_mode:0,use_guarantee:0,vip_preload:0,preload_interval_boot:0} | .limit_times = 0 | .front_request_interval = 31536000 | .boot_display_interval = 31536000 | .duration_config = {boot_fetch_ms:31536000,front_fetch_ms:31536000,front_timeout_ms:31536000,boot_timeout_ms:31536000}) else . end)) else . end'
+    - '^https://gateway\.kugou\.com/(?:adp/ad/v1/mine_top_banner|ads\.gateway/v2/home_card) response-jq if (${args.clean_body_ads} and type == "object" and (.data | type) == "object" and (.data.ads | type) == "array") then .data.ads |= map(if type == "object" then (.image = "" | .start_time = 3818332800 | .end_time = 3818419199) else . end) else . end'
+    - '^https://ad\.mcloud\.139\.com/advertapi/adv-filter/ response-jq ["APP-启动页","APP-我的-底部卡片","APP-我的-悬浮窗","APP-我的-文字链","APP-我的-活动推广专区","APP-相册上传界面-banner","APP-首页-云朵中心卡片"] as $drop | if (${args.clean_body_ads} and type == "object" and has("body") and .body != null) then (if (.body | type) == "array" then .body |= map(select(type != "object" or ((.adposname? // "") as $n | ($drop | index($n)) == null))) else .body = {} end) else . end'
+    - '^https://jzts\.cmpassport\.com/personalized/getPushContent response-jq if (${args.clean_body_ads} and type == "object" and (.data | type) == "array") then .data |= map(if (type == "object" and (.actsList | type) == "array") then .actsList |= map(if type == "object" then ((if .putStartTime then .putStartTime = "2090-12-31 00:00:00.0" else . end) | (if .putEndTime then .putEndTime = "2090-12-31 23:59:59.0" else . end) | (if .adUrl then .adUrl = "" else . end)) else . end) else . end) else . end'
   script:
     - name: 'a_12306'
       match: '^https://ad\.12306\.cn/ad/ser/getAdList$'

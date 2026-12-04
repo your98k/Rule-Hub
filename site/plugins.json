@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04 14:49",
+  "generated_at": "2026-12-04 15:36",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
@@ -216,6 +216,7 @@
       "rulesCount": 0,
       "mitmHosts": [
         "pan.baidu.com",
+        "afd.baidu.com",
         "baidu.com",
         "zhangyuyidong.cn"
       ],
@@ -1915,7 +1916,7 @@
     {
       "id": "miguvideo-stash",
       "name": "咪咕视频 去广告",
-      "desc": "咪咕视频广告调度与贴片拦截、推荐与热词接口声明式清理，并结合脚本去除内嵌广告，需 MitM。",
+      "desc": "咪咕视频广告调度与贴片拦截，推荐、热词、底栏导航与个人中心声明式净化，并结合 VIP 脚本增强，需 MitM。",
       "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/migushipin.png",
       "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/migushipin.png",
       "date": "2026-12-04",
@@ -2030,6 +2031,8 @@
         "acs-m.freshippo.com",
         "gab.122.gov.cn",
         "api.coolapk.com",
+        "adserviceretry.kglink.cn",
+        "gateway.kugou.com",
         "p0.pipi.cn",
         "mme.api.moji.com",
         "sns.api.moji.com",
@@ -2062,7 +2065,9 @@
         "app-cdn.2q10.com",
         "image1.ccb.com",
         "reddit.com",
-        "wmapi.meituan.com"
+        "wmapi.meituan.com",
+        "ad.mcloud.139.com",
+        "jzts.cmpassport.com"
       ],
       "needsMitm": true,
       "urls": {
@@ -2116,7 +2121,7 @@
     {
       "id": "pinduoduo-stash",
       "name": "拼多多 去广告",
-      "desc": "拼多多开屏、首页图标、搜索扩展、个人页活动、商详弹窗与订单横幅纯原生声明式净化（mock + response-jq），支持开关，需 MitM。",
+      "desc": "拼多多开屏、首页、搜索、个人页、商详、订单及评价/取件 H5 页纯原生声明式净化，支持开关，需 MitM。",
       "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/pinduoduo.png",
       "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/pinduoduo.png",
       "date": "2026-12-04",
@@ -2136,7 +2141,8 @@
       "rulesCount": 7,
       "mitmHosts": [
         "api.pinduoduo.com",
-        "api.yangkeduo.com"
+        "api.yangkeduo.com",
+        "m.pinduoduo.net"
       ],
       "needsMitm": true,
       "urls": {
@@ -3241,6 +3247,43 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Umetrip.stoverride"
       },
       "imageUrl": "./assets/icons/43d22e25ff-hanglvzonghengumetrip.png"
+    },
+    {
+      "id": "v2ex-stash",
+      "name": "V2EX",
+      "desc": "过滤 V2EX 网页广告；每日签到，访问 V2EX 个人主页自动获取并保存 Cookie，需 MitM。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/V2ex.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/V2ex.png",
+      "date": "2026-12-04",
+      "version": "",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 1,
+      "mitmHosts": [
+        "*.v2ex.com",
+        "v2ex.com",
+        "pagead*.googlesyndication.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/V2EX.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/V2EX.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/V2EX.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/V2EX.stoverride"
+      },
+      "imageUrl": "./assets/icons/598206bffe-V2ex.png"
     },
     {
       "id": "webpage-stash",
@@ -5767,42 +5810,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/UAPI_HotBoard.stoverride"
       },
       "imageUrl": "./assets/icons/0daf0aa3a0-FlameFill.png"
-    },
-    {
-      "id": "v2ex-stash",
-      "name": "V2EX",
-      "desc": "V2EX 每日签到，访问 V2EX 个人主页自动获取并保存 Cookie，需 MitM。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/V2ex.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/V2ex.png",
-      "date": "2026-10-02 12:00",
-      "version": "",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 1,
-      "mitmHosts": [
-        "*.v2ex.com",
-        "v2ex.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/V2EX.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/V2EX.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/V2EX.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/V2EX.stoverride"
-      },
-      "imageUrl": "./assets/icons/598206bffe-V2ex.png"
     },
     {
       "id": "x-web-stash",
