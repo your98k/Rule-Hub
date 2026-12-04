@@ -6,7 +6,7 @@
 
 🌐 **在线覆写画廊**：[your98k.github.io/Rule-Hub](https://your98k.github.io/Rule-Hub/)（支持搜索、标签筛选、一键安装）
 
-> ⚠️ **带「自定义参数」的覆写需要 Stash 3.7 及以上版本。** 低于 3.7 导入会失败（报错类似 `the override is invalid`）。涉及：Porntube、哔哩哔哩、YouTube、京东、Reven、Telegram、Trakt、去上网、纯净广告过滤、广告联盟拦截、HTTPDNS 防绕行、开屏广告净化、高德地图、百度地图、Pinterest、酷安、百度贴吧、DJ多多等。
+> ⚠️ **带「自定义参数」的覆写需要 Stash 3.7 及以上版本。** 低于 3.7 导入会失败（报错类似 `the override is invalid`）。涉及：Porntube、哔哩哔哩、YouTube、京东、Reven、Telegram、Trakt、去上网、纯净广告过滤、广告联盟拦截、HTTPDNS 防绕行、开屏广告净化、高德地图、百度地图、Pinterest、酷安、百度贴吧、DJ多多、Uki 界面净化等。
 
 ## 安装
 
@@ -51,6 +51,7 @@
 | DNS 防泄漏 | Stash 3.7+ | 海外与未归类 DNS 只走一家 DoH 并经指定代理出站（16 个公共上游可选），`geosite:cn` 国内域名分域直连加密 DoH（防拿到海外 CDN IP 击穿 `GEOIP,CN` 导致国内软件误走代理），`geosite:private` 保留 `system` 并放行局域网 53/853；7 个直连引导，拦截外部 53/853。需填「DNS 出口」，无需 MitM；[新手教程](docs/DNSLeakGuard-新手教程.md) · [设置与验证](docs/DNSLeakGuard.md) | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DNSLeakGuard.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/DNSLeakGuard.stoverride) |
 | DNS 防泄漏（私人 DoH 版） | Stash 3.7+ | 纯自定义私人 DoH 版：移除公共海外上游防抢跑，支持 3 槽（域名/IPv4，可配海外/国内与代理/直连），国内默认阿里 DoH（可关）；勿与标准版同时启用。[设置与自定义说明](docs/DNSLeakGuard.md) | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DNSLeakGuard_Custom.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/DNSLeakGuard_Custom.stoverride) |
 | 志愿汇去广告 | Stash 3.7+ | 静态度量 iOS 5.9.5，拦 11 家广告 SDK（AnyThink/TopOn、GDT、快手、趣盟、Smartdigimkt、AdGain/YFAds、BeiZi、Tianmu、AdScope、JADYun、穿山甲）共 50 条域名规则；**纯域名层不开 MitM**——包内含 Wultra SSLPinning，碰自有 API 会让登录打卡失效；推送通道单列放行。2 项原生参数 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Volunteer.AdBlock.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Volunteer.AdBlock.stoverride) |
+| Uki 界面净化 | Stash 3.7+ | 纯声明式 `mock` + `response-jq` 净化开屏、弹窗、各类横幅、娱乐浮窗、个人页推广与搜索推荐词，零外部脚本，4 项分模块开关，需 MitM | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/UkiPure.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/UkiPure.stoverride) |
 
 ## 使用要点
 
@@ -78,6 +79,7 @@
 - **DNS 防泄漏**：必须先在参数里填「DNS 出口」（配置里真实存在的节点或策略组），不填不生效；不知道怎么填就抄 Stash 首页「代理」里正在用的那个名字，[新手教程](docs/DNSLeakGuard-新手教程.md) 有一分钟清单。默认海外与未归类域名走选定的代理 DoH 上游，`geosite:cn` 国内域名走「国内域名 DNS」（默认阿里 `223.6.6.6` 直连加密 DoH）拿到大陆 IP 以确保 `GEOIP,CN` 正常直连、不让国内软件误走代理；`geosite:private` 走 `system` 并放行局域网 53/853。引导 DNS 默认阿里 `223.6.6.6`——它是直连出站、国内可达；换成 Cloudflare/Google 的引导在国内网络常连不通，表现为节点域名解析失败、整条 VPN 起不来。上游选带「拦」字的（Cloudflare 1.1.1.2 / 1.1.1.3、AdGuard 去广告档与拦成人档）会真的屏蔽域名，个别 App 可能因此报错；AdGuard 的「不过滤」档不做任何过滤。IPv6 上游要求节点支持 IPv6。依赖自定义公司/校园专用域名分域解析的场景，注意原 `nameserver-policy` 会被替换。有私人 DoH 需求请改用独立覆写 `DNSLeakGuard_Custom.stoverride`（支持 3 个域名/IPv4 槽，与标准版二选一，不要同时启用）。
 - **志愿汇**：纯域名拦截，无需 MitM，也不改任何接口响应。**不要**给它开 MitM——该 App 带 Wultra SSL Pinning，解密自有域名会让登录、打卡、志愿时长全部失效。推送通道（友盟 utoken、个推/个验）已单列放行，拦掉会收不到活动与审核通知；「统计与埋点」只覆盖日志上报端点。若某版本启动变慢，把「广告拦截方式」从 pre-matching 切成 REJECT。
 - **开屏广告净化**（`SplashAdGuard.stoverride`）：纯声明式规则与响应改写，无远程脚本，需信任 MitM CA。提供 2 项原生参数：「纯广告域拦截方式」控制 5 条建连前 `pre-matching` 规则（默认 `REJECT-DROP`）；「响应体结构化广告净化」控制全部 15 条 `response-jq` 清洗逻辑（默认开启），遇个别应用布局异常时可关闭排查。
+- **Uki 界面净化**（`UkiPure.stoverride`）：纯声明式 `mock` 与 `response-jq` 实现，无外部脚本依赖，需信任 MitM CA；启用或修改模块开关后请彻底退出 Uki 再重新打开。
 
 ## 鸣谢
 

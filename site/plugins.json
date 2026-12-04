@@ -1,8 +1,43 @@
 {
-  "generated_at": "2026-12-03 03:13",
+  "generated_at": "2026-12-04 06:00",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
+    {
+      "id": "ukipure-stash",
+      "name": "Uki 界面净化",
+      "desc": "Uki 开屏、弹窗、横幅、娱乐浮窗与搜索推荐纯声明式净化，支持分模块开关，需 MitM。",
+      "icon": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/UkiPure.png",
+      "iconUrl": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/UkiPure.png",
+      "date": "2026-12-04",
+      "version": "1.0.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 0,
+      "mitmHosts": [
+        "api.chenlongtech.cn"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/UkiPure.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/UkiPure.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/UkiPure.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/UkiPure.stoverride"
+      },
+      "imageUrl": "./assets/icons/6666667242-UkiPure.png"
+    },
     {
       "id": "adfilter-stash",
       "name": "纯净广告过滤",
