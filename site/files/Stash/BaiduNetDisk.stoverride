@@ -19,7 +19,6 @@ arguments:
 http:
   mitm:
     - 'pan.baidu.com'
-    - 'afd.baidu.com'
     - 'baidu.com'
     - 'zhangyuyidong.cn'
 
@@ -45,27 +44,6 @@ http:
     - '^https://pan\.baidu\.com/feed/kingkongdistrict\? response-jq ["novel","shortplay","print","job_hunt"] as $drop | if (${args.clean_kingkong} and type == "object" and (.data | type) == "object" and (.data.data | type) == "array") then .data.data |= map(select(type != "object" or ((.type? // "") as $t | ($drop | index($t)) == null))) else . end'
 
   script:
-    - name: 'bdpan_ads'
-      match: '^https?://afd\.baidu\.com/afd/entry'
-      type: 'response'
-      require-body: true
-      max-size: 5242880
-      timeout: 10
-      engine: 'auto'
-    - name: 'bdpan_ads'
-      match: '^https://pan\.baidu\.com/feed/cardinfos'
-      type: 'response'
-      require-body: true
-      max-size: 5242880
-      timeout: 10
-      engine: 'auto'
-    - name: 'bdpan_ads'
-      match: '^https://pan\.baidu\.com/rest/.*/membership/user\?method=gamecenter'
-      type: 'response'
-      require-body: true
-      max-size: 5242880
-      timeout: 10
-      engine: 'auto'
     - name: 'bdcloud'
       match: '^https?://pan\.baidu\.com/(?:act/.+/(?:activityentry|bchannel|cardwelfare|skin)|rest/.+/(?:membership/user|pcs/adv)|feed/cardinfos|api/(?:user/getinfo|quota|loginstatus|account/getprivilege)|buy/ad/conf|wap/vip|coins/taskcenter/homensr)'
       type: 'response'
@@ -73,26 +51,8 @@ http:
       max-size: 5242880
       timeout: 10
       engine: 'auto'
-    - name: 'bdpan_unlock'
-      match: '^https://pan\.baidu\.com/api/streaming\?app_id=\d+&type=M3U8_HQ_1080'
-      type: 'request'
-      timeout: 10
-      engine: 'auto'
-    - name: 'bdpan_unlock'
-      match: '^https://pan\.baidu\.com/rest/.*/membership/user'
-      type: 'response'
-      require-body: true
-      max-size: 5242880
-      timeout: 10
-      engine: 'auto'
 
 script-providers:
-  bdpan_ads:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/ddgksf2013.top/scripts/bdpan.ads.js'
-    interval: 86400
   bdcloud:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/raw.githubusercontent.com/chxm1023__Rewrite/main/bdcloud.js'
-    interval: 86400
-  bdpan_unlock:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/ddgksf2013.top/scripts/bdpan.unlock.js'
+    url: 'https://raw.githubusercontent.com/chxm1023/Rewrite/main/bdcloud.js'
     interval: 86400

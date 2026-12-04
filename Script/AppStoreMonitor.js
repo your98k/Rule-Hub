@@ -21,7 +21,7 @@ const MONITORED_APPS_KEY = 'AppStore_Monitored_Apps';
 const CONCURRENCY = 5;
 
 // App Store 系统通知图标
-const APP_STORE_ICON_URL = "https://loon.103516.xyz/Icon/App-Icon/AppStore-01.png";
+const APP_STORE_ICON_URL = "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/AppStore-01.png";
 
 // --- 工具函数 ---
 function extractAppIds(rawArg) {

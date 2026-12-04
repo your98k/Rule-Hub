@@ -882,7 +882,7 @@
     };
 
     try {
-      const savedFavs = localStorage.getItem("rulehub_favs") || localStorage.getItem("loonlab_favs");
+      const savedFavs = localStorage.getItem("rulehub_favs");
       if (savedFavs) {
         state.favorites = new Set(JSON.parse(savedFavs));
         localStorage.setItem("rulehub_favs", savedFavs);

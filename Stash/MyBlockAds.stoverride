@@ -246,7 +246,6 @@ http:
     - 'ad.5tao5ai.com:80'
   mitm:
     - 'ad.12306.cn'
-    - 'mobile.12306.cn'
     - 'list-app-m.i4.cn'
     - '*api.alipan.com'
     - 'member.alipan.com'
@@ -267,8 +266,6 @@ http:
     - 'acs-m.freshippo.com'
     - 'gab.122.gov.cn'
     - 'api.coolapk.com'
-    - 'adserviceretry.kglink.cn'
-    - 'gateway.kugou.com'
     - 'p0.pipi.cn'
     - 'mme.api.moji.com'
     - 'sns.api.moji.com'
@@ -295,9 +292,6 @@ http:
     - 'conf-m-ssl.xunlei.com'
     - 'login-service.mobile-bank.psbc.com'
     - 'wallet.95516.com'
-    - 'mobilepaas.abchina.com.cn'
-    - 'ad.mcloud.139.com'
-    - 'jzts.cmpassport.com'
     - '3.doubanio.com'
     - 'ad.5tao5ai.com'
     - 'alicdn.com'
@@ -401,9 +395,6 @@ http:
       match: '^https://ad\.12306\.cn/ad/ser/getAdList$'
       type: 'request'
       timeout: 10
-    - name: 'header'
-      match: '^https://mobile\.12306\.cn/otsmobile/app/mgs/mgw\.htm$'
-      type: 'request'
     - name: 'adrive'
       match: '^https://(biz)?api\.alipan\.com/apps/v\d/users?/home/(?:news|widgets)'
       type: 'response'
@@ -429,23 +420,8 @@ http:
       type: 'response'
       require-body: true
       timeout: 10
-    - name: 'changyuan'
-      match: '^https://www\.washpayer\.com/user/message/equipmentPara\?'
-      type: 'response'
-      require-body: true
-      timeout: 10
     - name: 'coolapk'
       match: '^https://api\.coolapk\.com/v6/(?:feed/detail|feed/replyList|page/dataList|main/dataList|main/indexV8|main/init)'
-      type: 'response'
-      require-body: true
-      timeout: 10
-    - name: 'kugou'
-      match: '^https://gateway\.kugou\.com/(?:adp/ad/v1/mine_top_banner|ads\.gateway/v2/home_card)'
-      type: 'response'
-      require-body: true
-      timeout: 10
-    - name: 'kugou'
-      match: '^https?://adserviceretry\.kglink\.cn/v\d/mobile\w+'
       type: 'response'
       require-body: true
       timeout: 10
@@ -459,19 +435,6 @@ http:
       type: 'response'
       require-body: true
       timeout: 10
-    - name: 'header'
-      match: '^https://mobilepaas\.abchina\.com\.cn:441/mgw\.htm$'
-      type: 'request'
-    - name: 'cloud139'
-      match: '^https://ad\.mcloud\.139\.com/advertapi/adv-filter/'
-      type: 'response'
-      require-body: true
-      timeout: 10
-    - name: 'cloud139'
-      match: '^https://jzts\.cmpassport\.com/personalized/getPushContent'
-      type: 'response'
-      require-body: true
-      timeout: 10
 
 script-providers:
   a_12306:
@@ -479,9 +442,6 @@ script-providers:
     interval: 86400
     headers:
       User-Agent: 'Loon/3.2.4'
-  header:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/header.js'
-    interval: 86400
   adrive:
     url: 'https://rucu6.pages.dev/Scripts/adrive.js'
     interval: 86400
@@ -492,17 +452,8 @@ script-providers:
     interval: 86400
     headers:
       User-Agent: 'Loon/3.2.4'
-  changyuan:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/changyuan.js'
-    interval: 86400
   coolapk:
     url: 'https://rucu6.pages.dev/Scripts/coolapk.js'
     interval: 86400
     headers:
       User-Agent: 'Loon/3.2.4'
-  kugou:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/kugou.js'
-    interval: 86400
-  cloud139:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/cloud139.js'
-    interval: 86400

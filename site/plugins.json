@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04 14:20",
+  "generated_at": "2026-12-04 14:49",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
@@ -216,7 +216,6 @@
       "rulesCount": 0,
       "mitmHosts": [
         "pan.baidu.com",
-        "afd.baidu.com",
         "baidu.com",
         "zhangyuyidong.cn"
       ],
@@ -2011,7 +2010,6 @@
       "rulesCount": 211,
       "mitmHosts": [
         "ad.12306.cn",
-        "mobile.12306.cn",
         "list-app-m.i4.cn",
         "*api.alipan.com",
         "member.alipan.com",
@@ -2032,8 +2030,6 @@
         "acs-m.freshippo.com",
         "gab.122.gov.cn",
         "api.coolapk.com",
-        "adserviceretry.kglink.cn",
-        "gateway.kugou.com",
         "p0.pipi.cn",
         "mme.api.moji.com",
         "sns.api.moji.com",
@@ -2059,9 +2055,6 @@
         "conf-m-ssl.xunlei.com",
         "login-service.mobile-bank.psbc.com",
         "wallet.95516.com",
-        "mobilepaas.abchina.com.cn",
-        "ad.mcloud.139.com",
-        "jzts.cmpassport.com",
         "3.doubanio.com",
         "ad.5tao5ai.com",
         "alicdn.com",
@@ -2123,7 +2116,7 @@
     {
       "id": "pinduoduo-stash",
       "name": "拼多多 去广告",
-      "desc": "拼多多开屏、首页图标、搜索扩展、个人页活动、商详弹窗与订单横幅净化，支持开关，需 MitM。",
+      "desc": "拼多多开屏、首页图标、搜索扩展、个人页活动、商详弹窗与订单横幅纯原生声明式净化（mock + response-jq），支持开关，需 MitM。",
       "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/pinduoduo.png",
       "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/pinduoduo.png",
       "date": "2026-12-04",
@@ -2143,8 +2136,7 @@
       "rulesCount": 7,
       "mitmHosts": [
         "api.pinduoduo.com",
-        "api.yangkeduo.com",
-        "m.pinduoduo.net"
+        "api.yangkeduo.com"
       ],
       "needsMitm": true,
       "urls": {
@@ -3489,7 +3481,7 @@
     {
       "id": "zhihu-stash",
       "name": "知乎 去广告",
-      "desc": "知乎开屏、推荐流、回答页、热搜、弹窗与会员推广卡片净化，支持分模块开关，需 MitM。",
+      "desc": "知乎开屏、推荐流、回答页、热搜、弹窗与会员推广纯原生声明式净化（mock + response-jq），支持分模块开关，需 MitM。",
       "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/zhihu.png",
       "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/zhihu.png",
       "date": "2026-12-04",
@@ -5779,7 +5771,7 @@
     {
       "id": "v2ex-stash",
       "name": "V2EX",
-      "desc": "过滤V2EX社区广告；V2EX每日签到，访问V2EX个人主页自动获取保存Cookie。",
+      "desc": "V2EX 每日签到，访问 V2EX 个人主页自动获取并保存 Cookie，需 MitM。",
       "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/V2ex.png",
       "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/V2ex.png",
       "date": "2026-10-02 12:00",
@@ -5799,7 +5791,6 @@
       "rulesCount": 1,
       "mitmHosts": [
         "*.v2ex.com",
-        "pagead*.googlesyndication.com",
         "v2ex.com"
       ],
       "needsMitm": true,

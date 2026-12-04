@@ -48,18 +48,8 @@ arguments:
   jdprice_detail_table:
     type: select
     title: '[京东比价]详情嵌入版（表格图）'
-    description: '点击商品详情页即可直接查看嵌入式历史价格；与折线图、通知版互斥'
+    description: '点击商品详情页即可直接查看嵌入式历史价格；与通知版互斥'
     default: '(?:)'
-    options:
-      - value: '(?:)'
-        label: '开启'
-      - value: '(?!)'
-        label: '关闭'
-  jdprice_detail_line:
-    type: select
-    title: '[京东比价]详情嵌入版（折线图）'
-    description: '点击商品详情页即可直接查看嵌入式历史价格；与表格图、通知版互斥'
-    default: '(?!)'
     options:
       - value: '(?:)'
         label: '开启'
@@ -125,13 +115,6 @@ http:
       engine: auto
     - name: 'jd-price-detail-embed-table'
       match: '^${args.jdprice_detail_table}https?://in\.m\.jd\.com/product/graphext/\d+\.html'
-      type: response
-      require-body: true
-      max-size: 2097152
-      timeout: 15
-      engine: auto
-    - name: 'jd-price-detail-embed-line'
-      match: '^${args.jdprice_detail_line}https?://in\.m\.jd\.com/product/graphext/\d+\.html'
       type: response
       require-body: true
       max-size: 2097152
@@ -527,8 +510,3 @@ script-providers:
   jd-price-detail-embed-table:
     url: 'https://raw.githubusercontent.com/wf021325/qx/master/js/jd_price.js'
     interval: 86400
-  jd-price-detail-embed-line:
-    url: 'https://loon.103516.xyz/Script/JingDong/JingDong.price.js'
-    interval: 86400
-    headers:
-      User-Agent: 'Loon/3.2.4'

@@ -1,6 +1,5 @@
 name: 'V2EX'
-desc: |-
-  过滤V2EX社区广告；V2EX每日签到，访问V2EX个人主页自动获取保存Cookie。
+desc: 'V2EX 每日签到，访问 V2EX 个人主页自动获取并保存 Cookie，需 MitM。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/V2ex.png
@@ -27,23 +26,15 @@ arguments:
 http:
   mitm:
     - '*.v2ex.com'
-    - 'pagead*.googlesyndication.com'
     - 'v2ex.com'
   script:
     - name: 'v2ex'
       match: '^https?://www\.v2ex\.com/(mission|member).*$'
       type: 'request'
       timeout: 10
-    - name: 'v2ex_ads'
-      match: '^https?://.*v2ex\.com/(?!(.*(api|login|cdn-cgi|verify|auth|captch|(\.(js|css|jpg|jpeg|png|webp|gif|zip|woff|woff2|m3u8|mp4|mov|m4v|avi|mkv|flv|rmvb|wmv|rm|asf|asx|mp3|json|ico|otf|ttf)))))'
-      type: 'response'
-      require-body: true
 rules:
   - 'DOMAIN-SUFFIX,v2ex.com,PROXY'
 script-providers:
   v2ex:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/raw.githubusercontent.com/curtinp118__Scripthub/main/scripts/v2ex/v2ex.js'
-    interval: 86400
-  v2ex_ads:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/ddgksf2013.top/scripts/v2ex.ads.js'
+    url: 'https://raw.githubusercontent.com/curtinp118/Scripthub/main/scripts/v2ex/v2ex.js'
     interval: 86400
