@@ -1,20 +1,22 @@
 name: 'QQ 链接解锁'
-desc: 'QQ 链接解锁，共 1 条规则。'
-openUrl: 'https://apps.apple.com/app/id444934666'
+desc: '通过请求重定向解析 QQ 内置浏览器中转链接中的真实目标地址，直连访问免除跳转提示，需 MitM。'
 author: 'your98k'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/qq.png
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id444934666'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/qq.png'
 category: '功能增强'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
 
 http:
   mitm:
     - 'c.pc.qq.com'
     - 'pingtas.qq.com'
     - 'cgi.connect.qq.com'
+
   script:
     - name: 'qq-unlock'
-      match: '^https://(?:c\.pc\.qq\.com/(?:middlem|middlect|index|ios)\.html|pingtas\.qq\.com/webview/pingd|cgi\.connect\.qq\.com/qqconnectopen/get_urlinfoForQQV2)'
+      match: '^https://(?:c\.pc\.qq\.com/(?:middle[mt]|index|ios)\.html|pingtas\.qq\.com/webview/pingd|cgi\.connect\.qq\.com/qqconnectopen/get_urlinfoForQQV2)'
       type: request
       timeout: 10
       engine: auto

@@ -5,8 +5,8 @@ icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/CoolApk.
 openUrl: 'https://apps.apple.com/app/id1422581869'
 homepage: 'https://github.com/your98k/Rule-Hub'
 author: 'your98k'
-date: '2026-12-03'
-version: '2.0.0'
+date: '2026-12-04'
+version: '2.1.0'
 
 arguments-version: 1
 arguments:
@@ -30,15 +30,15 @@ http:
   mitm:
     - 'api.coolapk.com'
   mock:
-    - match: '(?i)^https://api\.coolapk\.com/v6/search\?.*type=hotSearch'
+    - match: '^https://api\.coolapk\.com/v6/search\?.*type=hot[Ss]earch'
       text: '{"data":[]}'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
   body-rewrite:
-    - '(?i)^https://api\.coolapk\.com/v6/feed/detail\? response-jq def valid_reply: select(type == "object" and has("id") and .id != null); if (${args.clean_comments} and type == "object" and (.data | type) == "object") then .data |= ((if (.hotReplyRows | type) == "array" then .hotReplyRows |= map(valid_reply) else . end) | (if (.topReplyRows | type) == "array" then .topReplyRows |= map(valid_reply) else . end) | .detailSponsorCard = [] | .include_goods = [] | .include_goods_ids = []) else . end'
-    - '(?i)^https://api\.coolapk\.com/v6/feed/replyList response-jq if (${args.clean_comments} and type == "object" and (.data | type) == "array") then .data |= map(select(type == "object" and has("id") and .id != null)) else . end'
-    - '(?i)^https://api\.coolapk\.com/v6/main/dataList response-jq if (${args.clean_home_feed} and type == "object" and (.data | type) == "array") then .data |= map(select(type != "object" or (.entityTemplate != "sponsorCard" and .title != "精选配件"))) else . end'
-    - '(?i)^https://api\.coolapk\.com/v6/page/dataList response-jq if (${args.clean_home_feed} and type == "object" and (.data | type) == "array") then .data |= map(select(type != "object" or (.entityTemplate != "sponsorCard" and .entityTemplate != "imageScaleCard" and .title != "酷安热搜"))) else . end'
-    - '(?i)^https://api\.coolapk\.com/v6/main/indexV8 response-jq if (${args.clean_home_feed} and type == "object" and (.data | type) == "array") then .data |= map(select(type != "object" or ((.entityId != 8639 and .entityId != 29349 and .entityId != 33006 and .entityId != 32557) and .entityTemplate != "sponsorCard" and (((.title // "") | tostring | test("值得买|红包")) | not)))) else . end'
-    - '(?i)^https://api\.coolapk\.com/v6/main/init response-jq if (${args.clean_init_tabs} and type == "object" and (.data | type) == "array") then .data |= map(select(type != "object" or (.entityId != 944 and .entityId != 945 and .entityId != 6390)) | if (type == "object" and .entityId == 20131 and (.entities | type) == "array") then .entities |= map(select(type != "object" or .title != "酷品")) else . end) else . end'
+    - '^https://api\.coolapk\.com/v6/feed/detail\? response-jq def valid_reply: select(type == "object" and has("id") and .id != null); if (${args.clean_comments} and type == "object" and (.data? | type) == "object") then .data |= ((if (.hotReplyRows? | type) == "array" then .hotReplyRows |= map(valid_reply) else . end) | (if (.topReplyRows? | type) == "array" then .topReplyRows |= map(valid_reply) else . end) | .detailSponsorCard = [] | .include_goods = [] | .include_goods_ids = []) else . end'
+    - '^https://api\.coolapk\.com/v6/feed/replyList response-jq if (${args.clean_comments} and type == "object" and (.data? | type) == "array") then .data |= map(select(type == "object" and has("id") and .id != null)) else . end'
+    - '^https://api\.coolapk\.com/v6/main/dataList response-jq if (${args.clean_home_feed} and type == "object" and (.data? | type) == "array") then .data |= map(select(type != "object" or (.entityTemplate? != "sponsorCard" and .title? != "精选配件"))) else . end'
+    - '^https://api\.coolapk\.com/v6/page/dataList response-jq if (${args.clean_home_feed} and type == "object" and (.data? | type) == "array") then .data |= map(select(type != "object" or (.entityTemplate? != "sponsorCard" and .entityTemplate? != "imageScaleCard" and .title? != "酷安热搜"))) else . end'
+    - '^https://api\.coolapk\.com/v6/main/indexV8 response-jq [8639,29349,33006,32557] as $drop_ids | if (${args.clean_home_feed} and type == "object" and (.data? | type) == "array") then .data |= map(select(type != "object" or (((.entityId? // -1) as $id | ($drop_ids | index($id)) == null) and .entityTemplate? != "sponsorCard" and (((.title? // "") | tostring | test("值得买|红包")) | not)))) else . end'
+    - '^https://api\.coolapk\.com/v6/main/init response-jq [944,945,6390] as $drop_ids | if (${args.clean_init_tabs} and type == "object" and (.data? | type) == "array") then .data |= map(select(type != "object" or ((.entityId? // -1) as $id | ($drop_ids | index($id)) == null)) | if (type == "object" and .entityId? == 20131 and (.entities? | type) == "array") then .entities |= map(select(type != "object" or .title? != "酷品")) else . end) else . end'

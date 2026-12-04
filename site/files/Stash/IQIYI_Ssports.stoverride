@@ -1,19 +1,34 @@
 name: '爱奇艺体育 去广告'
-desc: '爱奇艺体育 去广告，共 4 条规则。'
+desc: '爱奇艺体育开屏接口拦截，以及推荐横幅与我的页回放/集锦模块纯声明式过滤，支持开关，需 MitM。'
 openUrl: 'https://apps.apple.com/app/id1478240836'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/aiqiyitiyu.png
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/aiqiyitiyu.png'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_banners_tabs:
+    type: switch
+    title: '清理推荐横幅与我的页推广模块'
+    description: '移除推荐接口中的横幅广告字段，并在我的页过滤广告位及回放/集锦推广模块；关闭则保留。'
+    default: true
 
 http:
   mitm:
     - 'json.ssports.com'
     - 'show.ssports.com'
-  url-rewrite:
-    - '^https://show\.ssports\.com/s\?brand - reject-dict'
+
+  mock:
+    - match: '^https://show\.ssports\.com/s\?brand'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://json\.ssports\.com/json/recommend response-jq .retData |= (del(.mybanner, .databanner10) | select(. != {}))'
-    - '^https://show\.ssports\.com/x\?brand response-jq del(.retData.mybanner, .retData.databanner10)'
-    - '^https://json\.ssports\.com/json/channel/ios/v2/newMy\.json$ response-jq (.retData.moduleList) |= map(select((.isAd != 1) and (.moduleName | test("回放|集锦") | not)))'
+    - '^https://json\.ssports\.com/json/recommend response-jq if (${args.clean_banners_tabs} and type == "object" and (.retData | type) == "object") then .retData |= del(.mybanner, .databanner10) | if .retData == {} then del(.retData) else . end else . end'
+    - '^https://show\.ssports\.com/x\?brand response-jq if (${args.clean_banners_tabs} and type == "object" and (.retData | type) == "object") then .retData |= del(.mybanner, .databanner10) else . end'
+    - '^https://json\.ssports\.com/json/channel/ios/v2/newMy\.json$ response-jq if (${args.clean_banners_tabs} and type == "object" and (.retData | type) == "object" and (.retData.moduleList | type) == "array") then .retData.moduleList |= map(select(type != "object" or (.isAd? != 1 and (((.moduleName? // "") | tostring | test("回放|集锦")) | not)))) else . end'

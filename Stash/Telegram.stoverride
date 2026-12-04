@@ -3,7 +3,7 @@ desc: '把 t.me 等网页链接交给指定的 Telegram 客户端。'
 
 openUrl: 'https://apps.apple.com/app/id686449807'
 author: 'your98k'
-homepage: 'https://loonlab.103516.xyz/Plugin/'
+homepage: 'https://github.com/your98k/Rule-Hub'
 icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/telegram.png
 category: '功能增强'
 date: '2026-11-02'

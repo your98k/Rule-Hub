@@ -1,21 +1,21 @@
 name: '瑞幸咖啡 去广告'
-desc: '瑞幸咖啡 去广告，共 8 条规则。'
-openUrl: 'https://apps.apple.com/app/id1450089146'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/06jichang/luckin.png
+desc: '瑞幸咖啡开屏广告位、会员弹窗、成长日历与商品推广入口纯声明式拦截，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1450089146'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/06jichang/luckin.png'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
 
 http:
   mitm:
     - 'capi.lkcoffee.com'
-  url-rewrite:
-    - '^https://capi\.lkcoffee\.com/resource/m/growUp/calendarList - reject'
-    - '^https://capi\.lkcoffee\.com/resource/m/promotion/giftCard/topPage - reject'
-    - '^https://capi\.lkcoffee\.com/resource/m/sys/base/myLittleLuck - reject'
-    - '^https://capi\.lkcoffee\.com/resource/core/v2/menu/ordinaryUserLayeredArea - reject'
-    - '^https://capi\.lkcoffee\.com/resource/m/sys/common/modules - reject'
-    - '^https://capi\.lkcoffee\.com/resource/core/v2/homepage/homePageCoffeeList - reject'
-    - '^https://capi\.lkcoffee\.com/resource/m/eorder/product/popAppTagProductList - reject'
-    - '^https://capi\.lkcoffee\.com/resource/m/sys/app/adposNew - reject'
+
+  mock:
+    - match: '^https://capi\.lkcoffee\.com/resource/m/(?:growUp/calendarList|promotion/giftCard/topPage|sys/(?:base/myLittleLuck|common/modules|app/adposNew)|eorder/product/popAppTagProductList)'
+      status-code: 404
+      base64: ''
+    - match: '^https://capi\.lkcoffee\.com/resource/core/v2/(?:menu/ordinaryUserLayeredArea|homepage/homePageCoffeeList)'
+      status-code: 404
+      base64: ''

@@ -1,14 +1,11 @@
 name: 'RevenueCat'
-desc: |-
-  RevenueCat系列解锁合集，在设置中选择需要使用的原作者脚本以使用此插件。
+desc: 'RevenueCat 系列会员订阅解锁合集，支持按作者脚本分流开关，需 MitM。'
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
+homepage: 'https://github.com/your98k/Rule-Hub'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/RevenueCat.png'
-date: '2026-10-02 12:00'
+date: '2026-12-04'
+version: '2.0.0'
 category: '解锁会员'
-# 由 Loon 插件自动转换：RevenueCat.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：chxm1023[https://github.com/chxm1023], ddgksf2013[https://github.com/ddgksf2013], Guding88[https://github.com/Guding88]
 arguments-version: 1
 arguments:
   RevenueCat_chxm1023:
@@ -27,8 +24,10 @@ arguments:
     default: false
     description: 开关：按作者分包，开启后对 ddgksf2013 提供的目标 App 生效。若某 App 崩溃或报错，先关闭此项排除。默认关闭。
 http:
-  url-rewrite:
-    - '^https://api\.lianjiu\.fun/app/api/v1/profile - reject'
+  mock:
+    - match: '^https://api\.lianjiu\.fun/app/api/v1/profile'
+      status-code: 404
+      base64: ''
   mitm:
     - 'api.revenuecat.com'
     - 'api.rc-backup.com'

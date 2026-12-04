@@ -2,14 +2,11 @@ name: 'GLaDOS'
 desc: |-
   GLaDOS每日签到。访问网页登录账号，进入账户页面后，手动刷新一次网页自动获取保存Cookie。Cookie存在有效期，失效后需重新获取。
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
+homepage: 'https://github.com/your98k/Rule-Hub'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Airport/GLaDOS-01.png'
 date: '2026-10-02 12:00'
 openUrl: 'https://glados.cloud/'
 category: '定时任务'
-# 由 Loon 插件自动转换：GLaDOS.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：curtinp118[https://github.com/curtinp118]
 arguments-version: 1
 arguments:
   Cookie_GLaDOS:

@@ -1,14 +1,11 @@
 name: '美团'
 desc: '过滤美团开屏、热搜与信息流广告；若卡顿请确认已信任 MitM 证书或重装。'
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
+homepage: 'https://github.com/your98k/Rule-Hub'
 icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/meituan.png
 date: '2026-11-27 12:18'
 openUrl: 'https://apps.apple.com/app/id423084029'
 category: '去广告'
-# 由 Loon 插件自动转换：MeiTuan.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：ZenmoFeiShi[https://github.com/ZenmoFeiShi]
 http:
   mitm:
     - 'apimobile.meituan.com'

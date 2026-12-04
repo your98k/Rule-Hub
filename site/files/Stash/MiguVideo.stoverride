@@ -1,27 +1,37 @@
-name: '咪咕视频'
-desc: |-
-  过滤咪咕视频广告
+name: '咪咕视频 去广告'
+desc: '咪咕视频广告调度与贴片拦截、推荐与热词接口声明式清理，并结合脚本去除内嵌广告，需 MitM。'
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/migushipin.png
-date: '2026-10-02 12:00'
+homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id787130974'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/migushipin.png'
 category: '去广告, 解锁会员'
-# 由 Loon 插件自动转换：MiguVideo.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：ddgksf2013[https://github.com/ddgksf2013]
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_rec_hotword:
+    type: switch
+    title: '清空推荐流与搜索热词数据'
+    description: '清空推荐数据源列表与热词接口 body 内容；若发现频道或搜索建议异常可关闭排查。'
+    default: true
+
 http:
-  url-rewrite:
-    - '^https://.*miguvideo\.com/request/sdk - reject'
-    - '^https://.*miguvideo\.com/deliver/site/batchMatch/mergeSpot/miguvideo - reject'
-  body-rewrite:
-    - '^https://.*miguvideo\.com/recommend-dynamic/dataSource/v\d/recommend response-jq .body.data=[]'
-    - '^https://.*migu\.cn/search/hotword response-jq .body={}'
   mitm:
     - '*.miguvideo.com'
     - '*.migu.cn'
     - 'migu.cn'
     - 'miguvideo.com'
+
+  mock:
+    - match: '^https://.*miguvideo\.com/(?:request/sdk|deliver/site/batchMatch/mergeSpot/miguvideo)'
+      status-code: 404
+      base64: ''
+
+  body-rewrite:
+    - '^https://.*miguvideo\.com/recommend-dynamic/dataSource/v\d/recommend response-jq if (${args.clean_rec_hotword} and type == "object" and (.body | type) == "object") then .body.data = [] else . end'
+    - '^https://.*migu\.cn/search/hotword response-jq if (${args.clean_rec_hotword} and type == "object") then .body = {} else . end'
+
   script:
     - name: 'migu_vip'
       match: '^https?://(play|play-pre|v|v[0-9]?-sc|vmesh|app-sc|vms-sc|display(-sc)?|common-sc|program-sc|d[0-9]-sc|fs-sc|fsdv-sc|mp-user|recommend-dy|chat|chat-wx|public-deliver[0-9]?|public-operbiz[0-9]?|public-img)\.miguvideo\.com/.+'
@@ -37,6 +47,7 @@ http:
       match: '^https://.*miguvideo\.com/display/v\d/static/PERSONAL_CENTER'
       type: 'response'
       require-body: true
+
 script-providers:
   migu_vip:
     url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/raw.githubusercontent.com/ZenmoFeiShi__Qx/main/migu_vip.js'

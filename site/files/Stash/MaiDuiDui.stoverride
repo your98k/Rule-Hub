@@ -1,24 +1,36 @@
 name: '买单侠 去广告'
-desc: '买单侠 去广告，共 7 条规则。'
+desc: '买单侠弹窗与广告接口拦截，及运营配置、模块列表与入口导航纯声明式净化，支持开关，需 MitM。'
 openUrl: 'https://apps.apple.com/app/id1440046879'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/MaiDuiDui.png'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_layout_ads:
+    type: switch
+    title: '净化运营配置、模块与搜索热词'
+    description: '清空运营推广、隐藏广告模块并精简入口为首页/会员与默认搜索词；关闭后恢复原生配置。'
+    default: true
 
 rules:
-  - 'DOMAIN,ubixioe.com,REJECT'
+  - 'DOMAIN,ubixioe.com,REJECT,pre-matching'
 
 http:
   mitm:
     - 'mob.mddcloud.com.cn'
     - 'maiduidui.*.saas.sensorsdata.cn'
-  url-rewrite:
-    - '^https?://maiduidui.*sensorsdata\.cn/api/v\d/sfo/(user_)?popup_displays - reject-200'
-    - '^https?://mob\.mddcloud\.com\.cn/adApi - reject-200'
+
+  mock:
+    - match: '^https?://(?:maiduidui.*sensorsdata\.cn/api/v\d/sfo/(?:user_)?popup_displays|mob\.mddcloud\.com\.cn/adApi)'
+      status-code: 200
+      base64: ''
+
   body-rewrite:
-    - '^https?://mob\.mddcloud\.com\.cn/api/app/getConfigList396\.action response-jq .data.appOprConfigs=[]'
-    - '^https?://mob\.mddcloud\.com\.cn/api/module/listTabModules\.action response-jq .data |= map(select(.moduleType!=16)) | .data |= map(if .moduleType==21 then .moduleData |= map(select(.redirectType == 2)) else . end)'
-    - '^https?://mob\.mddcloud\.com\.cn/api/layout/info response-jq .data.layoutInfo.entranceList |= map(select(.name | IN("首页", "会员")))'
-    - '^https?://mob\.mddcloud\.com\.cn/api/search/hotKeyword\.action response-jq .data=[{"isAppointRedirect":0,"iconImg":"","category":11,"keyword":"搜索","uuid":"","seq":1}]'
+    - '^https?://mob\.mddcloud\.com\.cn/api/app/getConfigList396\.action response-jq if (${args.clean_layout_ads} and type == "object" and (.data | type) == "object") then .data.appOprConfigs = [] else . end'
+    - '^https?://mob\.mddcloud\.com\.cn/api/module/listTabModules\.action response-jq if (${args.clean_layout_ads} and type == "object" and (.data | type) == "array") then .data |= map(select(type != "object" or .moduleType? != 16) | if (type == "object" and .moduleType? == 21 and (.moduleData | type) == "array") then .moduleData |= map(select(type == "object" and .redirectType? == 2)) else . end) else . end'
+    - '^https?://mob\.mddcloud\.com\.cn/api/layout/info response-jq if (${args.clean_layout_ads} and type == "object" and (.data | type) == "object" and (.data.layoutInfo | type) == "object" and (.data.layoutInfo.entranceList | type) == "array") then .data.layoutInfo.entranceList |= map(select(type == "object" and (.name? == "首页" or .name? == "会员"))) else . end'
+    - '^https?://mob\.mddcloud\.com\.cn/api/search/hotKeyword\.action response-jq if (${args.clean_layout_ads} and type == "object") then .data = [{"isAppointRedirect":0,"iconImg":"","category":11,"keyword":"搜索","uuid":"","seq":1}] else . end'

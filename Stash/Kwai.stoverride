@@ -1,11 +1,30 @@
 name: '快手 去广告'
-desc: '快手 去广告，共 10 条规则。'
-openUrl: 'https://apps.apple.com/app/id436507552'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/kuaishou.png
+desc: '快手启动侧栏、信息流推广、直播广场横幅与私信运营推荐纯声明式净化，支持分模块开关，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id436507552'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/kuaishou.png'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_startup_sidebar:
+    type: switch
+    title: '精简启动侧栏与活动换肤'
+    description: '移除启动换肤配置，并将侧边栏常用入口收口为设置、历史、草稿、钱包等 12 项核心功能；关闭后保留全部侧栏项。'
+    default: true
+  clean_feed_ads:
+    type: switch
+    title: '过滤精选与快速信息流广告'
+    description: '剔除精选视频流中包含推广标记的条目；关闭后恢复原生视频流。'
+    default: true
+  clean_live_im:
+    type: switch
+    title: '净化直播横幅与主页推荐'
+    description: '清除直播广场横幅、个人主页作品推荐与私信顶栏运营会话；若需查看运营推荐请关闭。'
+    default: true
 
 http:
   mitm:
@@ -16,15 +35,17 @@ http:
     - 'apissl.ksapisrv.com'
     - 'az*-api-js.gifshow.com'
     - 'az*-live.ksapisrv.com'
-  url-rewrite:
-    - '^https://(apissl|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com/rest/n/nearby/widget/info\? - reject-dict'
-    - '^https://(apissl|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com/rest/n/taskCenter/task/report\? - reject-dict'
-    - '^https://(apissl|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com/rest/n/ad/ - reject-dict'
-    - '^https://(apissl|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com/rest/n/live/feed/info/simplelive/card\? - reject-dict'
+
+  mock:
+    - match: '^https://(?:apissl|az\d-api(?:-(?:js|idc))?)\.(?:gifshow|ksapisrv)\.com/rest/n/(?:nearby/widget/info\?|taskCenter/task/report\?|ad/|live/feed/info/simplelive/card\?)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://(apissl|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com/rest/system/startup\? response-jq del(.reskinConfig, .sidebarExSquareStyle.moreList, .sidebarExSquareStyle.topList)'
-    - '^https://(apissl|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com/rest/system/startup\? response-jq .sidebarExSquareStyle.commonlyUsedList |= map(select(.title == "设置" or .title == "历史记录" or .title == "草稿箱" or .title == "我的钱包" or .title == "小程序" or .title == "未成年人模式" or .title == "官方客服" or .title == "内容偏好" or .title == "离线模式" or .title == "稍后再看" or .title == "举报中心" or .title == "挂件"))'
-    - '^https://(apissl|az\d-live|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com/rest/n/live/feed/square/refresh\? response-jq del(.data.banners)'
-    - '^https://(apissl|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com/rest/n/feed/(selection|selectionFast)\? response-jq if (.feeds | type) == "array" then .feeds |= map(select(.ad | not)) else . end'
-    - '^https://(apissl|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com/rest/n/user/profile/v2\? response-jq del(.postRecommends)'
-    - '^https://(apissl|az\d-api(-js|-idc)?)\.(gifshow|ksapisrv)\.com/rest/im/wd/top/navigation/getRecommendedSession\? response-jq del(.data.operationRecommendationList)'
+    - '^https://(?:apissl|az\d-api(?:-(?:js|idc))?)\.(?:gifshow|ksapisrv)\.com/rest/system/startup\? response-jq ["设置","历史记录","草稿箱","我的钱包","小程序","未成年人模式","官方客服","内容偏好","离线模式","稍后再看","举报中心","挂件"] as $keep | if (${args.clean_startup_sidebar} and type == "object") then (del(.reskinConfig) | if (.sidebarExSquareStyle? | type) == "object" then .sidebarExSquareStyle |= (del(.moreList, .topList) | if (.commonlyUsedList? | type) == "array" then .commonlyUsedList |= map(select(type == "object" and ((.title? // "") as $t | ($keep | index($t)) != null))) else . end) else . end) else . end'
+    - '^https://(?:apissl|az\d-live|az\d-api(?:-(?:js|idc))?)\.(?:gifshow|ksapisrv)\.com/rest/n/live/feed/square/refresh\? response-jq if (${args.clean_live_im} and type == "object" and (.data? | type) == "object") then .data |= del(.banners) else . end'
+    - '^https://(?:apissl|az\d-api(?:-(?:js|idc))?)\.(?:gifshow|ksapisrv)\.com/rest/n/feed/(?:selection|selectionFast)\? response-jq if (${args.clean_feed_ads} and type == "object" and (.feeds? | type) == "array") then .feeds |= map(select(type != "object" or (.ad | not))) else . end'
+    - '^https://(?:apissl|az\d-api(?:-(?:js|idc))?)\.(?:gifshow|ksapisrv)\.com/rest/n/user/profile/v2\? response-jq if (${args.clean_live_im} and type == "object") then del(.postRecommends) else . end'
+    - '^https://(?:apissl|az\d-api(?:-(?:js|idc))?)\.(?:gifshow|ksapisrv)\.com/rest/im/wd/top/navigation/getRecommendedSession\? response-jq if (${args.clean_live_im} and type == "object" and (.data? | type) == "object") then .data |= del(.operationRecommendationList) else . end'

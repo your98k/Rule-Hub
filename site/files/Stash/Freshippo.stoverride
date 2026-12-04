@@ -1,26 +1,45 @@
 name: '盒马 去广告'
-desc: '盒马 去广告，共 12 条规则。'
+desc: '盒马首页推广、搜索提示、推荐流、我的页与底部标签栏纯声明式净化，支持分模块开关，需 MitM。'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id1035987008'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Freshippo.png'
-author: 'your98k'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_home_feed:
+    type: switch
+    title: '净化首页与频道瀑布流'
+    description: '精简首页、标签瀑布流及逛街频道模块，仅保留核心功能区；若首页出现空缺请关闭。'
+    default: true
+  clean_mine_page:
+    type: switch
+    title: '精简我的页模块'
+    description: '仅保留我的页 6 项核心工具场景，隐藏活动与推广卡片；关闭后恢复全部模块。'
+    default: true
+  clean_bottom_tabs:
+    type: switch
+    title: '精简底部导航标签栏'
+    description: '底部导航仅保留「首页 / 分类 / 购物车 / 我的」四项核心标签；关闭后保留官方新增标签。'
+    default: true
 
 http:
   mitm:
     - 'acs-m.freshippo.com'
-  url-rewrite:
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querysinglepage/ - reject-dict'
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.sg\.queryinnerpage/ - reject-dict'
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.lbs\.address\.getshopinfolist/ - reject-dict'
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querysearchpage/ - reject-dict'
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.sg\.querysinglescene/ - reject-dict'
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.melon\.collocation/ - reject-dict'
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.fc\.recommend\.feedscommondservice/ - reject-dict'
+
+  mock:
+    - match: '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.(?:render\.query(?:single|search)page|sg\.query(?:innerpage|singlescene)|lbs\.address\.getshopinfolist|melon\.collocation|fc\.recommend\.feedscommondservice)/'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.queryindexpage/ response-jq if .data.pageType == "1" then .data.scenes |= map(select(.bizCode == "three_row_circle")) else . end'
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querytabfeedstream/ response-jq if .data.pageType == "5" then .data.scenes |= map(select(.sceneType == "100028")) else . end'
-    - '^https://acs-m\.freshippo\.com/gw/(mtop\.wdk\.render\.querychannelpage|mtop\.wdk\.render\.querysinglepage)/ response-jq if .data.pageType == "216" then .data.scenes |= map(select(.bizCode == "shop_walk_top_picture" or .bizCode == "shop_walk_shop_util" or .bizCode == "shop_walk_bistro")) else . end'
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querymypage/ response-jq .data.scenes |= map(select(.sceneType | IN("400029", "400005", "400010", "400002", "400004", "400015")))'
-    - '^https://acs-m\.freshippo\.com/gw/(mtop\.wdk\.lbs\.location\.shopdecideapi\.decideformain|mtop\.wdk\.lbs\.location\.shopdecideapi\.decidebygeocode)/ response-jq .data.groupList |= map(.ext.tabConfig |= (.normalTabList = (.normalTabList | map(select(.code as $c | ["HOME", "CLASSIFY", "CART", "MY"] | any(. == $c)))) | .normalTabListB = (.normalTabListB | map(select(.code as $c | ["HOME", "CLASSIFY", "CART", "MY"] | any(. == $c))))))'
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.queryindexpage/ response-jq if (${args.clean_home_feed} and type == "object" and (.data? | type) == "object" and .data.pageType? == "1" and (.data.scenes? | type) == "array") then .data.scenes |= map(select(type == "object" and .bizCode? == "three_row_circle")) else . end'
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querytabfeedstream/ response-jq if (${args.clean_home_feed} and type == "object" and (.data? | type) == "object" and .data.pageType? == "5" and (.data.scenes? | type) == "array") then .data.scenes |= map(select(type == "object" and .sceneType? == "100028")) else . end'
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.query(?:channel|single)page/ response-jq if (${args.clean_home_feed} and type == "object" and (.data? | type) == "object" and .data.pageType? == "216" and (.data.scenes? | type) == "array") then ["shop_walk_top_picture","shop_walk_shop_util","shop_walk_bistro"] as $keep | .data.scenes |= map(select(type == "object" and ((.bizCode? // "") as $c | ($keep | index($c)) != null))) else . end'
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querymypage/ response-jq if (${args.clean_mine_page} and type == "object" and (.data | type) == "object" and (.data.scenes | type) == "array") then ["400029","400005","400010","400002","400004","400015"] as $keep | .data.scenes |= map(select(type == "object" and ((.sceneType? // "") as $t | ($keep | index($t)) != null))) else . end'
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.lbs\.location\.shopdecideapi\.decide(?:formain|bygeocode)/ response-jq def filter_tabs: if type == "array" then map(select(type == "object" and ((.code? // "") as $c | (["HOME","CLASSIFY","CART","MY"] | index($c)) != null))) else . end; if (${args.clean_bottom_tabs} and type == "object" and (.data | type) == "object" and (.data.groupList | type) == "array") then .data.groupList |= map(if (type == "object" and (.ext?.tabConfig? | type) == "object") then .ext.tabConfig |= ((if has("normalTabList") then .normalTabList |= filter_tabs else . end) | (if has("normalTabListB") then .normalTabListB |= filter_tabs else . end)) else . end) else . end'

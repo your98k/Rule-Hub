@@ -1,21 +1,39 @@
 name: '京东外卖 去广告'
-desc: '京东外卖 去广告，共 6 条规则。'
-openUrl: 'https://apps.apple.com/app/id1661540519'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png
+desc: '京东外卖搜索热词、首页运营楼层、推荐榜与频道横幅纯声明式净化，支持分模块开关，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1661540519'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_home_floors:
+    type: switch
+    title: '净化外卖首页运营楼层与弹窗卡片'
+    description: '移除小时购/外卖首页标签推广、钱包与新闻推荐楼层并清空搜索热词；若页面排版缺失请关闭。'
+    default: true
+  clean_search_tabs:
+    type: switch
+    title: '精简外卖频道标签与搜索词'
+    description: '外卖频道仅保留「推荐」与「找美食」标签，限制推荐子标签数量并清空横幅与心愿气泡；关闭后恢复全部频道。'
+    default: true
 
 http:
   mitm:
     - 'color.jddj.com'
     - 'api.m.jd.com'
-  url-rewrite:
-    - '^https://color\.jddj\.com/client\.action\?functionId=uniformRecommend - reject-dict'
-    - '^https://color\.jddj\.com/client\.action\?functionId=search_recommendRanking$ - reject-dict'
+
+  mock:
+    - match: '^https://color\.jddj\.com/client\.action\?functionId=(?:uniformRecommend|search_recommendRanking$)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://color\.jddj\.com/client\.action\?functionId=hours_home$ response-jq del(.result.config.searchFloor.data[].searchWords) | .result.data |= map(if .tnConfigVO?.businessCode == "nearby_HourlyGo_Operation_Tags" then empty else . end)'
-    - '^https://color\.jddj\.com/client\.action\?functionId=wmHome$ response-jq (.floors |= map(del(.data.tnData.newsInfo?))) | .floors |= (map(select(.mId != "newWalletIdFloor" and .mId != "recommendfloor"))) | .floors |= (map(.data |= (if .tnData? then del(.tnData.cardList, .tnData.cardListStatic, .tnData.walletList) else . end)))'
-    - '^https://api\.m\.jd\.com/client\.action$ response-jq del(.data.searchDTO.searchWords, .data.wishlistDTO.bubbleTip)'
-    - '^https://api\.m\.jd\.com/client\.action$ response-jq .data.tabList |= (map(select(.code == "recommendation" or .code == "find_food")) | map(if .code == "recommendation" then .dpHomeFeedTabResultDTOList = .dpHomeFeedTabResultDTOList[0:2] else . end | .dpHomeBannerResultDTOList = []))'
+    - '^https://color\.jddj\.com/client\.action\?functionId=hours_home$ response-jq if (${args.clean_home_floors} and type == "object" and (.result? | type) == "object") then .result |= ((if (.config?.searchFloor?.data? | type) == "array" then .config.searchFloor.data |= map(if type == "object" then del(.searchWords) else . end) else . end) | (if (.data? | type) == "array" then .data |= map(select(type != "object" or .tnConfigVO?.businessCode? != "nearby_HourlyGo_Operation_Tags")) else . end)) else . end'
+    - '^https://color\.jddj\.com/client\.action\?functionId=wmHome$ response-jq if (${args.clean_home_floors} and type == "object" and (.floors? | type) == "array") then ["newWalletIdFloor","recommendfloor"] as $drop_floors | .floors |= map(select(type != "object" or ((.mId? // "") as $m | ($drop_floors | index($m)) == null)) | if type == "object" and (.data?.tnData? | type) == "object" then .data.tnData |= del(.newsInfo, .cardList, .cardListStatic, .walletList) else . end) else . end'
+    - '^https://api\.m\.jd\.com/client\.action$ response-jq if (${args.clean_search_tabs} and type == "object" and (.data? | type) == "object") then .data |= ((if (.searchDTO? | type) == "object" then .searchDTO |= del(.searchWords) else . end) | (if (.wishlistDTO? | type) == "object" then .wishlistDTO |= del(.bubbleTip) else . end) | (if (.tabList? | type) == "array" then .tabList |= map(select(type == "object" and (.code? == "recommendation" or .code? == "find_food")) | if (.code? == "recommendation" and (.dpHomeFeedTabResultDTOList? | type) == "array") then .dpHomeFeedTabResultDTOList |= .[0:2] else . end | .dpHomeBannerResultDTOList = []) else . end)) else . end'

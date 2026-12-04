@@ -1,27 +1,43 @@
 name: '中国联通 去广告'
-desc: '中国联通 去广告，共 10 条规则。'
+desc: '中国联通首页导航、弹窗横幅、搜索热词与我的页推广组件纯声明式净化，支持开关，需 MitM。'
 openUrl: 'https://apps.apple.com/app/id392397057'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/liantong(0).png
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/liantong(0).png'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_search_nav:
+    type: switch
+    title: '净化首页导航、浮窗与搜索词'
+    description: '移除首页顶栏签到/通通/vowifi 标签、首页背景与底角标、搜索发现列表及滚动热词；关闭则保留。'
+    default: true
+  clean_mine_assets:
+    type: switch
+    title: '清理我的页积分、钱包与设备推荐'
+    description: '关闭钱包支付引导标记并清空我的页积分、彩铃与设备推荐接口数据；关闭则保留原生展示。'
+    default: true
 
 rules:
-  - 'DOMAIN,m1.ad.10010.com,REJECT'
+  - 'DOMAIN,m1.ad.10010.com,REJECT,pre-matching'
 
 http:
   mitm:
     - 'm.client.10010.com'
     - 'img.client.10010.com'
-  url-rewrite:
-    - '^https?://m\.client\.10010\.com/mobileserviceimportant/customer/querySmartServicekhd.htm - reject'
-    - '^https?://m\.client\.10010\.com/clientIndex/api/v1/index/queryIndexExclusiveOffers - reject'
-    - '^https?://img\.client\.10010\.com/homejingxuan12/js/(pubuliu|1homeView) - reject'
+
+  mock:
+    - match: '^https?://(?:m\.client\.10010\.com/(?:mobileserviceimportant/customer/querySmartServicekhd\.htm|clientIndex/api/v1/index/queryIndexExclusiveOffers)|img\.client\.10010\.com/homejingxuan12/js/(?:pubuliu|1homeView))'
+      status-code: 404
+      base64: ''
+
   body-rewrite:
-    - '^https://m\.client\.10010\.com/search_service/tyfbSearch/searchDiscoverListExpress response-jq .data = []'
-    - '^https://m\.client\.10010\.com/search_service/search/searchScrollWord response-jq .["113000004"] = []'
-    - '^https://m\.client\.10010\.com/clientIndex/v1/api/navHome response-jq .datas.homeTopMenuItems |= map(select(.menuName != "通通" and .menuName != "vowifi" and .menuName != "签到" and .menuName != ""))'
-    - '^https://m\.client\.10010\.com/clientIndex/homefusion/fuInter response-jq del(.["HomeFusion.backGroundQuery"], .["HomeFusion.fuchuangAdv_A8"], .["HomeFusion.bottomLabel"])'
-    - '^https://m\.client\.10010\.com/clientMyPage/v1/api/myWallet response-jq .data.payShowFlag = false'
-    - '^https?://m\.client\.10010\.com/clientMyPage/v\d/api/(myWallet|myPoints|myColorfulRingtone|newUserInfo|getDeviceInfo) response-jq .data={}'
+    - '^https://m\.client\.10010\.com/search_service/tyfbSearch/searchDiscoverListExpress response-jq if (${args.clean_search_nav} and type == "object") then .data = [] else . end'
+    - '^https://m\.client\.10010\.com/search_service/search/searchScrollWord response-jq if (${args.clean_search_nav} and type == "object") then .["113000004"] = [] else . end'
+    - '^https://m\.client\.10010\.com/clientIndex/v1/api/navHome response-jq ["通通","vowifi","签到",""] as $drop | if (${args.clean_search_nav} and type == "object" and (.datas | type) == "object" and (.datas.homeTopMenuItems | type) == "array") then .datas.homeTopMenuItems |= map(select(type != "object" or ((.menuName? // "") as $m | ($drop | index($m)) == null))) else . end'
+    - '^https://m\.client\.10010\.com/clientIndex/homefusion/fuInter response-jq if (${args.clean_search_nav} and type == "object") then del(.["HomeFusion.backGroundQuery"], .["HomeFusion.fuchuangAdv_A8"], .["HomeFusion.bottomLabel"]) else . end'
+    - '^https://m\.client\.10010\.com/clientMyPage/v1/api/myWallet response-jq if (${args.clean_mine_assets} and type == "object" and (.data | type) == "object") then .data.payShowFlag = false else . end'
+    - '^https?://m\.client\.10010\.com/clientMyPage/v\d/api/(?:myWallet|myPoints|myColorfulRingtone|newUserInfo|getDeviceInfo) response-jq if (${args.clean_mine_assets} and type == "object") then .data = {} else . end'

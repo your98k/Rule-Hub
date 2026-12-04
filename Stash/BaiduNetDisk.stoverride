@@ -1,62 +1,91 @@
 name: '百度网盘'
-desc: |-
-  过滤百度网盘广告，解锁部分SVIP功能。
+desc: '百度网盘广告接口、金刚区小说短剧推广过滤与倍速/SVIP 功能增强，支持金刚区开关，需 MitM。'
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/baidunetdisk.png
-date: '2026-10-02 12:00'
+homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id547166701'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/baidunetdisk.png'
 category: '去广告, 解锁会员'
-# 由 Loon 插件自动转换：BaiduNetDisk.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：ddgksf2013[https://github.com/ddgksf2013], chxm1023[https://github.com/chxm1023]
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_kingkong:
+    type: switch
+    title: '过滤金刚区小说短剧与招工推广'
+    description: '移除金刚区列表中的小说、短剧、打印与求职推广入口；关闭后保留原金刚区条目。'
+    default: true
+
 http:
-  url-rewrite:
-    - '^https://pan\.baidu\.com/api/getconfig\? - reject-dict'
-    - '^https://pan\.baidu\.com/api/getsyscfg\? - reject-dict'
-    - '^https://pan\.baidu\.com/api/taskscore/tasklist\? - reject-dict'
-    - '^https://pan\.baidu\.com/act/api/activityentry\? - reject-dict'
-    - '^https://pan\.baidu\.com/rest/\d\.\d/pcs/adv\? - reject-dict'
-    - '^https://pan\.baidu\.com/api/plugin/get\? - reject-dict'
-    - '^https://pan\.baidu\.com/recommend/query/list\? - reject-dict'
-    - '^https?://.*baidu\.com/rest/.*/membership/proxy/guide - reject'
-    - '^https?://pan\.baidu\.com/act/v\d/(bchannel|welfare)/list - reject'
-    - '^https://pan\.baidu\.com/feed/hotlist - reject'
-    - '^https?://.*zhangyuyidong\.cn/api/zysdk - reject'
-    - '^https://pan\.baidu\.com/queryintent/queryhint - reject'
-    - '^https://pan\.baidu\.com/coins/center/notice - reject'
-    - '^https://pan\.baidu\.com/recommend/shortseries/list - reject-dict'
-  body-rewrite:
-    - '^https://pan\.baidu\.com/feed/kingkongdistrict\? response-jq .data.data |= map(select(.type != "novel" and .type != "shortplay" and .type != "print" and .type != "job_hunt"))'
   mitm:
     - 'pan.baidu.com'
     - 'afd.baidu.com'
     - 'baidu.com'
     - 'zhangyuyidong.cn'
+
+  mock:
+    - match: '^https://pan\.baidu\.com/(?:api/(?:getconfig|getsyscfg|taskscore/tasklist|plugin/get)|act/api/activityentry|rest/\d\.\d/pcs/adv|recommend/query/list)\?'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://pan\.baidu\.com/(?:queryintent/queryhint|coins/center/notice|recommend/shortseries/list)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https?://pan\.baidu\.com/(?:act/v\d/(?:bchannel|welfare)/list|feed/hotlist)'
+      status-code: 404
+      base64: ''
+    - match: '^https?://(?:.*baidu\.com/rest/.*/membership/proxy/guide|.*zhangyuyidong\.cn/api/zysdk)'
+      status-code: 404
+      base64: ''
+
+  body-rewrite:
+    - '^https://pan\.baidu\.com/feed/kingkongdistrict\? response-jq ["novel","shortplay","print","job_hunt"] as $drop | if (${args.clean_kingkong} and type == "object" and (.data | type) == "object" and (.data.data | type) == "array") then .data.data |= map(select(type != "object" or ((.type? // "") as $t | ($drop | index($t)) == null))) else . end'
+
   script:
     - name: 'bdpan_ads'
       match: '^https?://afd\.baidu\.com/afd/entry'
       type: 'response'
       require-body: true
+      max-size: 5242880
+      timeout: 10
+      engine: 'auto'
     - name: 'bdpan_ads'
       match: '^https://pan\.baidu\.com/feed/cardinfos'
       type: 'response'
       require-body: true
+      max-size: 5242880
+      timeout: 10
+      engine: 'auto'
     - name: 'bdpan_ads'
       match: '^https://pan\.baidu\.com/rest/.*/membership/user\?method=gamecenter'
       type: 'response'
       require-body: true
+      max-size: 5242880
+      timeout: 10
+      engine: 'auto'
     - name: 'bdcloud'
-      match: '^https?://pan\.baidu\.com/(act/.+/(activityentry|bchannel|cardwelfare|skin)|rest/.+/(membership/user|pcs/adv)|feed/cardinfos|api/(user/getinfo|quota|loginstatus|account/getprivilege)|buy/ad/conf|wap/vip|coins/taskcenter/homensr)'
+      match: '^https?://pan\.baidu\.com/(?:act/.+/(?:activityentry|bchannel|cardwelfare|skin)|rest/.+/(?:membership/user|pcs/adv)|feed/cardinfos|api/(?:user/getinfo|quota|loginstatus|account/getprivilege)|buy/ad/conf|wap/vip|coins/taskcenter/homensr)'
       type: 'response'
       require-body: true
+      max-size: 5242880
+      timeout: 10
+      engine: 'auto'
     - name: 'bdpan_unlock'
       match: '^https://pan\.baidu\.com/api/streaming\?app_id=\d+&type=M3U8_HQ_1080'
       type: 'request'
+      timeout: 10
+      engine: 'auto'
     - name: 'bdpan_unlock'
       match: '^https://pan\.baidu\.com/rest/.*/membership/user'
       type: 'response'
       require-body: true
+      max-size: 5242880
+      timeout: 10
+      engine: 'auto'
+
 script-providers:
   bdpan_ads:
     url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/ddgksf2013.top/scripts/bdpan.ads.js'
