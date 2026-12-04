@@ -1,11 +1,13 @@
+# 已被 AdBlock.Unified.stoverride 取代，本文件仅保留兼容旧链接，规则不再单独维护。
+# 合并版：https://github.com/your98k/Rule-Hub/blob/main/Stash/AdBlock.Unified.stoverride
 name: '广告联盟拦截'
-desc: '纯网络层拦截国内外主流移动广告联盟 SDK 与聚合变现平台，零 MitM，支持分级开关。'
+desc: '已并入 AdBlock.Unified（请改用）；原用途：国内外广告联盟 SDK 拦截。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/AdSDKShield.png'
 category: '去广告, 依赖'
 date: '2026-12-03'
-version: '2.0.0'
+version: '2.0.1'
 
 arguments-version: 1
 arguments:
