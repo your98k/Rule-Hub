@@ -1,11 +1,13 @@
+# 已被 AdBlock.Unified.stoverride 取代，本文件仅保留兼容旧链接，规则不再单独维护。
+# 合并版：https://github.com/your98k/Rule-Hub/blob/main/Stash/AdBlock.Unified.stoverride
 name: '纯净广告过滤'
-desc: '轻量级通用广告与遥测净化，纯网络层优先并支持分级策略参数。'
+desc: '已并入 AdBlock.Unified（请改用）；原用途：通用广告与遥测净化。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/AdFilter.png'
 category: '去广告'
 date: '2026-12-03'
-version: '2.0.0'
+version: '2.0.1'
 
 arguments-version: 1
 arguments:
