@@ -1,80 +1,108 @@
-name: '知乎'
-desc: |-
-  过滤知乎广告
+name: '知乎 去广告'
+desc: '知乎开屏、推荐流、回答页、热搜、弹窗与会员推广卡片净化，支持分模块开关，需 MitM。'
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/zhihu.png
-date: '2026-10-02 12:00'
+homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id432274380'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/zhihu.png'
 category: '去广告'
-# 由 Loon 插件自动转换：ZhiHu.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：RuCu6[https://github.com/RuCu6], blackmatrix7[https://github.com/blackmatrix7]
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  domain_policy:
+    type: select
+    title: '广告域建连前拦截策略'
+    description: '对知乎应用配置、埋点日志、长连接与遥测域名的建连前处理方式；默认静默丢弃减少重试。'
+    default: 'REJECT-DROP'
+    options:
+      - value: 'REJECT-DROP'
+        label: '静默丢弃（推荐）'
+      - value: 'REJECT'
+        label: '立即拒绝'
+  clean_network_cfg:
+    type: switch
+    title: '禁用云控 HTTPDNS 与 QUIC 配置'
+    description: '从云端配置下发列表中剔除 HTTPDNS、Tars 核心网与 QUIC 探测开关；若网络异常可关闭。'
+    default: true
+  clean_tabs_feed:
+    type: switch
+    title: '精简顶栏标签与推荐信息流'
+    description: '顶栏仅保留关注/推荐/热榜/圈子，推荐流过滤非标准卡片并剔除圈子子卡片、商业广告回答；关闭则保留。'
+    default: true
+  clean_detail_page:
+    type: switch
+    title: '净化内容详情与评论氛围调查'
+    description: '移除回答/文章/想法页商业推广、悬浮热搜词、圈子卡片及评论氛围投票挂件；关闭后保留原始组件。'
+    default: true
+  clean_search_mine:
+    type: switch
+    title: '净化搜索推荐、个人页与会员页'
+    description: '精简搜索标签栏、移除搜索页挂件、推荐词花样、播客横幅及我的页/会员页活动横幅；关闭则保留。'
+    default: true
+
+rules:
+  - 'DOMAIN,appcloud.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,appcloud2.in.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,crash2.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,lens.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,mqtt.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,sugar.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,zxid-m.mobileservice.cn,${args.domain_policy},pre-matching'
+
 http:
-  url-rewrite:
-    - '^https://api\.zhihu\.com/ad-style-service/request$ - reject-dict'
-    - '^https://api\.zhihu\.com/commercial_api/banners_v\d/app_float_corner\? - reject-dict'
-    - '^https://api\.zhihu\.com/next-render\?id=\d+&type=answer - reject-dict'
-    - '^https://api\.zhihu\.com/commercial_api/answer/\d+/bottom-v\d$ - reject-dict'
-    - '^https://api\.zhihu\.com/search/related_queries/question/\d+$ - reject-dict'
-    - '^https://zhida\.zhihu\.com/ai_ingress/knowledge/square/categories/feeds\?categoryId=1%7D$ - reject-dict'
-    - '^https://zhida\.zhihu\.com/ai_ingress/ai_chat/guidance$ - reject-dict'
-    - '^https://api\.zhihu\.com/content-distribution-core/bubble/common/show$ - reject-dict'
-    - '^https://www\.zhihu\.com/api/v\d/members/homepage_card$ - reject-dict'
-    - '^https://api\.zhihu\.com/people/homepage_entry_v\d$ - reject-dict'
-    - '^https://api\.zhihu\.com/kvip/right/my_card\? - reject-dict'
-    - '^https://api\.zhihu\.com/unlimited/go/my_card/v\d\? - reject-dict'
-    - '^https://api\.zhihu\.com/commercial_api/ - reject-dict'
-    - '^https://api\.zhihu\.com/content-distribution-core/bubble/common/settings - reject-dict'
-    - '^https://api\.zhihu\.com/(?:moments/lastread|drama/hot-drama-list) - reject-dict'
-    - '^https://api\.zhihu\.com/root/window - reject-dict'
-    - '^https://api\.zhihu\.com/(?:bazaar/float_window|market/popovers_v2) - reject-dict'
-    - '^https://api\.zhihu\.com/me/guides - reject-dict'
-    - '^https://api\.zhihu\.com/people/homepage_entry_v2 - reject-dict'
-    - '^https://api\.zhihu\.com/unlimited/go/my_card - reject'
-    - '^https://www\.zhihu\.com/appview/v3/zhmore - reject'
-    - '^https://api\.zhihu\.com/search/(hot_search|preset_words) - reject-dict'
-    - '^https://www\.zhihu\.com/api/v4/search/clicked_recommendation\? - reject-dict'
-    - '^https://www\.zhihu\.com/api/v4/search/related_queries/(?:article|answer)/\d+ - reject-dict'
-    - '^https://api\.zhihu\.com/comment_v5/(?:articles|answers)/\d+/list-headers - reject-dict'
-    - '^https://api\.zhihu\.com/prague/related_suggestion_native/feed\? - reject-dict'
-    - '^https://api\.zhihu\.com/related_recommend/feed/waterfall\? - reject-dict'
-    - '^https://api\.zhihu\.com/v5\.1/topics/answer/\d+/relation - reject-dict'
-    - '^https://api\.zhihu\.com/ab/api/v1/products/zhihu/platforms/ios/config - reject-dict'
-    - '^https://api\.zhihu\.com/ad-style-service/request - reject-dict'
-    - '^https://appcloud2\.zhihu\.com/v3/resource\?group_name=mp - reject-dict'
-    - '^https://api\.zhihu\.com/distribute/rhea/qa_ad_card/h5/recommendation\? - reject-dict'
-    - '^https://www\.zhihu\.com/api/v4/hot_recommendation - reject-dict'
-    - '^https://www\.zhihu\.com/api/v4/mcn/v2/linkcards\? - reject-dict'
-    - '^https://www\.zhihu\.com/api/v4/(?:answers|questions)/\d+/related-readings - reject-dict'
-    - '^https://www\.zhihu\.com/commercial_api/banners_v3/mobile_banner - reject-dict'
-    - '^https://zhuanlan\.zhihu\.com/api/articles/\d+/recommendation - reject-dict'
-  body-rewrite:
-    - '^https://m-cloud\.zhihu\.com/api/cloud/zhihu/config/all\? response-jq def drop_keys: {"km_httpdns_new_config_tars":true,"preFetchHttpDns":true,"httpdns_detector_use_concurrent":true,"httpdns_use_memory_cache":true,"httpdns_new_config_tars":true,"coreNetworkConf_useTars":true,"km_coreNetworkConf_useTars":true,"sugarQuicConfig":true,"quic_dns_detect_enable":true,"quicMixAB":true,"quic_downgrade_enable":true,"quic_priority_strategy":true,"quic_check_health_enable":true,"tquic_configuration":true,"networkExprimentList":true,"tars_ab_list":true,"zaSetExtraRequestHeader":true}; .data.configs |= map(select((drop_keys[.configKey] // false) | not) | if (.configValue | type) == "object" then del(.configValue.delayHttpdns, .configValue.dnsParser, .configValue.HTTPDNS) else . end)'
-    - '^https://api\.zhihu\.com/root/tab/v\d(?:\?.+)?$ response-jq .tab_list |= map(select(.tab_type == "follow" or .tab_type == "recommend" or .tab_type == "hot" or .tab_type == "ring_tab"))'
-    - '^https://api\.zhihu\.com/topstory/recommend\? response-jq .data |= map(select(.type == "ComponentCard"))'
-    - '^https://api\.zhihu\.com/questions/\d+/feeds\? response-json-del ad_info'
-    - '^https://(api|page-info)(?:\.zhihu)?\.com/answers/v\d/\d+(?:\?.*)?$ response-json-del third_business'
-    - '^https://(api|page-info)(?:\.zhihu)?\.com/answers/v\d/\d+(?:\?.*)?$ response-json-del float_search_word'
-    - '^https://(api|page-info)(?:\.zhihu)?\.com/answers/v\d/\d+(?:\?.*)?$ response-jq .structured_content.segments |= map(select(.type != "card"))'
-    - '^https://api\.zhihu\.com/topstory/recommend\? response-jq .data[]?.children |= (if type == "array" then map(select(.id != "ring")) else . end)'
-    - '^https://api\.zhihu\.com/(articles|answers|pins)/v\d/\d+\? response-json-del third_business'
-    - '^https://api\.zhihu\.com/(articles|answers|pins)/v\d/\d+\? response-json-del ring_info'
-    - '^https://api\.zhihu\.com/(articles|answers|pins)/v\d/\d+\? response-json-del interaction_bar_plugins'
-    - '^https://api\.zhihu\.com/podcasts/hub/v\d$ response-json-del banners'
-    - '^https://api\.zhihu\.com/search_v\d\? response-json-del pendant'
-    - '^https://api\.zhihu\.com/search/tabs\? response-jq .data |= map(select(.t | IN("general", "ai_zhida", "recent", "people", "zvideo", "ring", "topic", "podcast", "column", "pin", "favlist")))'
-    - '^https://api\.zhihu\.com/people/self$ response-json-del vip_info.entrance_new.right_button'
-    - '^https://api\.zhihu\.com/people/self$ response-json-del vip_info.entrance_v2'
-    - '^https://api\.zhihu\.com/bazaar/vip_tab/header\? response-json-del activity_banner'
-    - '^https://api\.zhihu\.com/bazaar/vip_tab/header\? response-json-del activity_window'
-    - '^https://api\.zhihu\.com/bazaar/vip_tab/header\? response-json-del vip_tip'
-    - '^https://api\.zhihu\.com/search/recommend_query/v2\? response-replace-regex recommend_queries:\{.+\} recommend_queries:{}'
-    - '^https://api\.zhihu\.com/comment_v5/(answers|pins)/\d+/root_comment\? response-json-del atmosphere_voting_config'
-    - '^https://api\.zhihu\.com/questions/\d+(?:/answers|/feeds|\?include=) response-jq del(.ad_info, .data.ad_info?, .query_info) | if (.data | type) == "array" then .data |= map(select(.target?.answer_type? // "" | tostring | contains("paid") | not)) else . end'
   mitm:
     - '*.zhihu.com'
     - 'zhihu.com'
+
+  mock:
+    - match: '^https://api\.zhihu\.com/(?:commercial_api/|ad-style-service/request(?:$|\?)|ab/api/v1/products/zhihu/platforms/ios/config|distribute/rhea/qa_ad_card/h5/recommendation\?|next-render\?id=\d+&type=answer)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://api\.zhihu\.com/(?:content-distribution-core/bubble/common/(?:show$|settings)|bazaar/float_window|market/popovers_v2|root/window|me/guides|moments/lastread|drama/hot-drama-list)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://api\.zhihu\.com/(?:people/homepage_entry_v\d|kvip/right/my_card\?|unlimited/go/my_card/v\d\?|search/(?:hot_search|preset_words|related_queries/question/\d+$)|prague/related_suggestion_native/feed\?|related_recommend/feed/waterfall\?|comment_v5/(?:articles|answers)/\d+/list-headers|v5\.1/topics/answer/\d+/relation)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://api\.zhihu\.com/unlimited/go/my_card(?:[^/]|$)'
+      status-code: 404
+      base64: ''
+    - match: '^https://www\.zhihu\.com/api/v\d/(?:members/homepage_card$|hot_recommendation|mcn/v2/linkcards\?|(?:answers|questions)/\d+/related-readings|search/(?:clicked_recommendation\?|related_queries/(?:article|answer)/\d+))|^https://www\.zhihu\.com/commercial_api/banners_v3/mobile_banner'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://www\.zhihu\.com/appview/v3/zhmore'
+      status-code: 404
+      base64: ''
+    - match: '^https://(?:zhida\.zhihu\.com/ai_ingress/(?:ai_chat/guidance$|knowledge/square/categories/feeds\?categoryId=1%7D$)|appcloud2\.zhihu\.com/v3/resource\?group_name=mp|zhuanlan\.zhihu\.com/api/articles/\d+/recommendation)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
+  body-rewrite:
+    - '^https://m-cloud\.zhihu\.com/api/cloud/zhihu/config/all\? response-jq ["km_httpdns_new_config_tars","preFetchHttpDns","httpdns_detector_use_concurrent","httpdns_use_memory_cache","httpdns_new_config_tars","coreNetworkConf_useTars","km_coreNetworkConf_useTars","sugarQuicConfig","quic_dns_detect_enable","quicMixAB","quic_downgrade_enable","quic_priority_strategy","quic_check_health_enable","tquic_configuration","networkExprimentList","tars_ab_list","zaSetExtraRequestHeader"] as $drop | if (${args.clean_network_cfg} and type == "object" and (.data | type) == "object" and (.data.configs | type) == "array") then .data.configs |= map(select(type != "object" or (((.configKey? // "") as $k | ($drop | index($k)) == null))) | if (type == "object" and (.configValue | type) == "object") then .configValue |= del(.delayHttpdns, .dnsParser, .HTTPDNS) else . end) else . end'
+    - '^https://api\.zhihu\.com/root/tab/v\d(?:\?|$) response-jq ["follow","recommend","hot","ring_tab"] as $keep | if (${args.clean_tabs_feed} and type == "object" and (.tab_list | type) == "array") then .tab_list |= map(select(type == "object" and ((.tab_type? // "") as $t | ($keep | index($t)) != null))) else . end'
+    - '^https://api\.zhihu\.com/topstory/recommend\? response-jq if (${args.clean_tabs_feed} and type == "object" and (.data | type) == "array") then .data |= map(select(type == "object" and .type? == "ComponentCard") | if (.children | type) == "array" then .children |= map(select(type != "object" or .id? != "ring")) else . end) else . end'
+    - '^https://api\.zhihu\.com/questions/\d+(?:/answers|/feeds|\?include=) response-jq if (${args.clean_tabs_feed} and type == "object") then (del(.ad_info, .query_info) | (if (.data | type) == "object" then .data |= del(.ad_info) elif (.data | type) == "array" then .data |= map(select(type != "object" or (((.target?.answer_type? // "") | tostring | contains("paid")) | not))) else . end)) else . end'
+    - '^https://(?:api|page-info)(?:\.zhihu)?\.com/answers/v\d/\d+(?:\?|$) response-jq if (${args.clean_detail_page} and type == "object") then (del(.third_business, .float_search_word) | if (.structured_content | type) == "object" and (.structured_content.segments | type) == "array" then .structured_content.segments |= map(select(type != "object" or .type? != "card")) else . end) else . end'
+    - '^https://api\.zhihu\.com/(?:articles|answers|pins)/v\d/\d+\? response-jq if (${args.clean_detail_page} and type == "object") then del(.third_business, .ring_info, .interaction_bar_plugins) else . end'
+    - '^https://api\.zhihu\.com/comment_v5/(?:answers|pins)/\d+/root_comment\? response-jq if (${args.clean_detail_page} and type == "object") then del(.atmosphere_voting_config) else . end'
+    - '^https://api\.zhihu\.com/podcasts/hub/v\d$ response-jq if (${args.clean_search_mine} and type == "object") then del(.banners) else . end'
+    - '^https://api\.zhihu\.com/search_v\d\? response-jq if (${args.clean_search_mine} and type == "object") then del(.pendant) else . end'
+    - '^https://api\.zhihu\.com/search/tabs\? response-jq ["general","ai_zhida","recent","people","zvideo","ring","topic","podcast","column","pin","favlist"] as $keep | if (${args.clean_search_mine} and type == "object" and (.data | type) == "array") then .data |= map(select(type == "object" and ((.t? // "") as $k | ($keep | index($k)) != null))) else . end'
+    - '^https://api\.zhihu\.com/people/self$ response-jq if (${args.clean_search_mine} and type == "object" and (.vip_info | type) == "object") then .vip_info |= (del(.entrance_v2) | if (.entrance_new | type) == "object" then .entrance_new |= del(.right_button) else . end) else . end'
+    - '^https://api\.zhihu\.com/bazaar/vip_tab/header\? response-jq if (${args.clean_search_mine} and type == "object") then del(.activity_banner, .activity_window, .vip_tip) else . end'
+    - '^https://api\.zhihu\.com/search/recommend_query/v2\? response-replace-regex recommend_queries:\{.+\} recommend_queries:{}'
+
   script:
     - name: 'zhihu'
       match: '^https://(?:api|page-info)\.zhihu\.com/(?:answers|articles)/v2/\d+'
@@ -116,14 +144,7 @@ http:
       match: '^https://m-cloud\.zhihu\.com/api/cloud/zhihu/config/all\?'
       type: 'response'
       require-body: true
-rules:
-  - 'DOMAIN,appcloud.zhihu.com,REJECT'
-  - 'DOMAIN,appcloud2.in.zhihu.com,REJECT'
-  - 'DOMAIN,crash2.zhihu.com,REJECT'
-  - 'DOMAIN,lens.zhihu.com,REJECT'
-  - 'DOMAIN,mqtt.zhihu.com,REJECT'
-  - 'DOMAIN,sugar.zhihu.com,REJECT'
-  - 'DOMAIN,zxid-m.mobileservice.cn,REJECT'
+
 script-providers:
   zhihu:
     url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/zhihu.js'

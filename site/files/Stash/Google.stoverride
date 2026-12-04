@@ -1,17 +1,23 @@
 name: 'Google CN 域名跳转'
-desc: 'Google CN 域名跳转，共 3 条规则。'
-openUrl: 'https://www.google.com'
+desc: '将 Google 中国区域名（主站、地图与翻译）重定向至国际版对应服务，需 MitM。'
 author: 'your98k'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/google.png
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://www.google.com'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/google.png'
 category: '功能增强'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
 
 http:
+  force-http-engine:
+    - '*.google.cn:80'
+    - '*.g.cn:80'
   mitm:
     - '*.google.cn'
     - '*.g.cn'
+
   url-rewrite:
-    - '^https?://(www\.)?(?:g|google)\.cn https://www.google.com 307'
-    - '^https?://(?:ditu|maps)\.google\.cn https://maps.google.com 307'
-    - '^https?://translate\.google\.cn https://translate.google.com 307'
+    - '^https?://(?:www\.)?google\.cn(?=/|\?|$) https://www.google.com 307'
+    - '^https?://(?:www\.)?g\.cn(?=/|\?|$) https://www.google.com 307'
+    - '^https?://(?:ditu|maps)\.google\.cn(?=/|\?|$) https://maps.google.com 307'
+    - '^https?://translate\.google\.cn(?=/|\?|$) https://translate.google.com 307'

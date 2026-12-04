@@ -1,16 +1,31 @@
 name: 'Soul 去广告'
-desc: |-
-  Soul 去广告，共 35 条规则。
-openUrl: 'https://apps.apple.com/app/id1032282853'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/soul.png
+desc: 'Soul 广告域拦截、弹窗与运营入口屏蔽、星球/聊天室声明式净化及脚本处理，支持开关，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1032282853'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/soul.png'
 category: '去广告'
-date: '2026-11-16'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_planet_tabs:
+    type: switch
+    title: '净化星球配置与广场标签页'
+    description: '关闭星球红点与福袋提示、过滤广告核心卡并隐藏「星轨」标签及热门标签池；关闭后保留原始星球布局。'
+    default: true
+  clean_live_chatroom:
+    type: switch
+    title: '净化直播关注流与语音聊天室推广'
+    description: '清空直播关注页推荐、广场引导列表、聊天室推荐位及房间图标装饰；关闭后恢复原始直播/聊天室列表。'
+    default: true
+
+rules:
+  - 'DOMAIN,ssp.soulapp.cn,REJECT,pre-matching'
 
 http:
   mitm:
-    - 'ssp.soulapp.cn'
     - 'increase-openapi.soulapp.cn'
     - 'post.soulapp.cn'
     - 'api-account.soulapp.cn'
@@ -39,57 +54,57 @@ http:
     - '120.55.62.124'
     - '121.196.197.147'
     - '121.196.203.183'
-  url-rewrite:
-    - '^https://chat-live\.soulapp\.cn/live/planet/recListV2 - reject-200'
-    - '^https://ssp\.soulapp\.cn/api/q - reject-dict'
-    - '^https://47\.110\.187\.87/winterfell/(?:v2/)?getIpByDomain - reject-dict'
-    - '^https://post\.soulapp\.cn/v\d/post/homepage/guide/card - reject-dict'
-    - '^https://api-account\.soulapp\.cn/teenager/config - reject-dict'
-    - '^https://api-a\.soulapp\.cn/official/scene/module - reject-dict'
-    - '^https://api-user\.soulapp\.cn/furion/position/content - reject-dict'
-    - '^https://api-chat\.soulapp\.cn/addressBook/showBubblingEnter - reject'
-    - '^https://api-chat\.soulapp\.cn/chat/interact/getEmojiList - reject'
-    - '^https://increase-openapi\.soulapp\.cn/increase/fission/getHomePageRedIcon - reject'
-    - '^https://api-chat\.soulapp\.cn/similar/post/intersect/trigger - reject'
-    - '^https://api-chat\.soulapp\.cn/chat/guide/defaultWord - reject'
-    - '^https://api-chat\.soulapp\.cn/chat/emoji/recommend - reject'
-    - '^https://api-a\.soulapp\.cn/shara/app/url - reject'
-    - '^https://api-chat\.soulapp\.cn/chat/quick/menu - reject'
-    - '^https://api-chat\.soulapp\.cn/chat/session/quickButtonCheck - reject-dict'
-    - '^https://chat-live\.soulapp\.cn/live/config/rec-feedback - reject-dict'
-    - '^https://post\.soulapp\.cn/post/relationUser/chatRooms - reject-dict'
-    - '^https://increase-openapi\.soulapp\.cn/increase/dusting/getAddressBookDustings - reject-dict'
-    - '^https://chat-live\.soulapp\.cn/live/queryRelevantList - reject-dict'
-    - '^https://api-user\.soulapp\.cn/user/desc/getUserPersonalDesc - reject-dict'
-    - '^https://post\.soulapp\.cn/v1/post/homepage/ai/assistant/guide - reject-dict'
-    - '^https://api-chat\.soulapp\.cn/chatList/limitAvatar/entrance - reject-dict'
-    - '^https://api-chat\.soulapp\.cn/chatList/top/recommendList - reject-dict'
-    - '^https://activity\.soulapp\.cn/commercial/room/resources - reject-dict'
-    - '^https://chat-live\.soulapp\.cn/official/scene/module - reject-dict'
+
+  mock:
+    - match: '^https://chat-live\.soulapp\.cn/live/planet/recListV2'
+      status-code: 200
+      base64: ''
+    - match: '^https://chat-live\.soulapp\.cn/(?:live/(?:config/rec-feedback|queryRelevantList)|official/scene/module)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://api-chat\.soulapp\.cn/(?:addressBook/showBubblingEnter|chat/(?:interact/getEmojiList|guide/defaultWord|emoji/recommend|quick/menu)|similar/post/intersect/trigger)'
+      status-code: 404
+      base64: ''
+    - match: '^https://api-chat\.soulapp\.cn/(?:chat/session/quickButtonCheck|chatList/(?:limitAvatar/entrance|top/recommendList))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://increase-openapi\.soulapp\.cn/increase/fission/getHomePageRedIcon'
+      status-code: 404
+      base64: ''
+    - match: '^https://increase-openapi\.soulapp\.cn/increase/dusting/getAddressBookDustings'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://api-a\.soulapp\.cn/shara/app/url'
+      status-code: 404
+      base64: ''
+    - match: '^https://post\.soulapp\.cn/(?:v\d/post/homepage/(?:guide/card|ai/assistant/guide)|post/relationUser/chatRooms)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://(?:api-user\.soulapp\.cn/(?:furion/position/content|user/desc/getUserPersonalDesc)|api-account\.soulapp\.cn/teenager/config|api-a\.soulapp\.cn/official/scene/module|activity\.soulapp\.cn/commercial/room/resources|47\.110\.187\.87/winterfell/(?:v2/)?getIpByDomain)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://chat-live\.soulapp\.cn/live/queryFollowRoomList response-jq .data.recUserFeedList = []'
-    - '^https://chat-live\.soulapp\.cn/square/relation/guideUserList response-jq .data.userDTOList = []'
-    - '^https://api-user\.soulapp\.cn/v6/planet/config response-jq .data.showRedMind = false | .data.showLuckyBag = false | .data.coreCards |= map(select(.type != 27))'
-    - '^https://chat-live\.soulapp\.cn/chatroom/chatClassifyRoomList response-jq .data.positionContentRespList = []'
-    - '^https://post\.soulapp\.cn/homepage/tabs/v2 response-jq .data.selectedTagPool = {} | .data.headTabDTOList |= map(select(.tabCode != "STAR_TRAILS"))'
-    - '^https://chat-live\.soulapp\.cn/chatroom/getRoomTagInfo response-jq .data.res |= map(.iconConfig = null)'
+    - '^https://chat-live\.soulapp\.cn/live/queryFollowRoomList response-jq if (${args.clean_live_chatroom} and type == "object" and (.data? | type) == "object") then .data.recUserFeedList = [] else . end'
+    - '^https://chat-live\.soulapp\.cn/square/relation/guideUserList response-jq if (${args.clean_live_chatroom} and type == "object" and (.data? | type) == "object") then .data.userDTOList = [] else . end'
+    - '^https://chat-live\.soulapp\.cn/chatroom/chatClassifyRoomList response-jq if (${args.clean_live_chatroom} and type == "object" and (.data? | type) == "object") then .data.positionContentRespList = [] else . end'
+    - '^https://chat-live\.soulapp\.cn/chatroom/getRoomTagInfo response-jq if (${args.clean_live_chatroom} and type == "object" and (.data | type) == "object" and (.data.res | type) == "array") then .data.res |= map(if type == "object" then .iconConfig = null else . end) else . end'
+    - '^https://api-user\.soulapp\.cn/v6/planet/config response-jq if (${args.clean_planet_tabs} and type == "object" and (.data? | type) == "object") then .data |= (.showRedMind = false | .showLuckyBag = false | if (.coreCards? | type) == "array" then .coreCards |= map(select(type != "object" or .type? != 27)) else . end) else . end'
+    - '^https://post\.soulapp\.cn/homepage/tabs/v2 response-jq if (${args.clean_planet_tabs} and type == "object" and (.data? | type) == "object") then .data |= (.selectedTagPool = {} | if (.headTabDTOList? | type) == "array" then .headTabDTOList |= map(select(type != "object" or .tabCode? != "STAR_TRAILS")) else . end) else . end'
+
   script:
-    - name: 'soul-0'
-      match: '^https://api-user\.soulapp\.cn/user/homepage/metrics'
-      type: response
-      require-body: true
-      max-size: 8388608
-      timeout: 10
-      engine: auto
-    - name: 'soul-1'
-      match: '^https://api-chat\.soulapp\.cn/chat/limitInfo'
-      type: response
-      require-body: true
-      max-size: 8388608
-      timeout: 10
-      engine: auto
-    - name: 'soul-2'
-      match: '^https://api-chat\.soulapp\.cn/snapchat/url'
+    - name: 'soul-clean'
+      match: '^https://(?:api-user\.soulapp\.cn/user/homepage/metrics|api-chat\.soulapp\.cn/(?:chat/limitInfo|snapchat/url))'
       type: response
       require-body: true
       max-size: 8388608
@@ -97,12 +112,6 @@ http:
       engine: auto
 
 script-providers:
-  soul-0:
-    url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/Soul.js'
-    interval: 86400
-  soul-1:
-    url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/Soul.js'
-    interval: 86400
-  soul-2:
+  soul-clean:
     url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/Soul.js'
     interval: 86400

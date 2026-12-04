@@ -1,14 +1,11 @@
 name: 'UAPI热榜聚合'
 desc: '多平台热榜定时推送，可选平台与榜单条数。'
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
+homepage: 'https://github.com/your98k/Rule-Hub'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/FlameFill.png'
 date: '2026-10-02 12:00'
 openUrl: 'https://uapis.cn/hotboard'
 category: '定时任务'
-# 由 Loon 插件自动转换：UAPI_HotBoard.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：sooyaaabo[https://github.com/sooyaaabo]
 arguments-version: 1
 arguments:
   uapi_cron:

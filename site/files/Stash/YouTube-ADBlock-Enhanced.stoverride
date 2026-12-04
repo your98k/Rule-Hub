@@ -103,9 +103,10 @@ http:
     - s.youtube.com
     - www.youtube.com
     - youtubei.googleapis.com
-  url-rewrite:
-    - '^https?://s\.youtube\.com/api/stats/ads - reject'
-    - '^https?://www\.youtube\.com/(?:pagead|pcs)/ - reject'
+  mock:
+    - match: '^https?://(?:s\.youtube\.com/api/stats/ads|www\.youtube\.com/(?:pagead|pcs)/)'
+      status-code: 404
+      base64: ''
   script:
     - name: YouTube.Stash.request
       match: '^https?://(?:(?:youtubei\.googleapis\.com/youtubei/v1/(?:player/ad_break|log_event))|(?:[A-Za-z0-9_-]+\.googlevideo\.com/(?:initplayback|videoplayback)))(?:\?.*)?$'

@@ -1,15 +1,29 @@
 name: '财新 去广告'
-desc: '财新 去广告，共 10 条规则。'
+desc: '财新广告域建连前拦截，及文章广告、弹窗推荐与热点推荐接口纯声明式模拟返回，需 MitM。'
 openUrl: 'https://apps.apple.com/app/id519983645'
-author: 'your98k'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/CaiXin.png'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  domain_policy:
+    type: select
+    title: '广告域建连前拦截策略'
+    description: '对财新广告下发与统计域名的建连前处理方式；默认静默丢弃减少客户端重试。'
+    default: 'REJECT-DROP'
+    options:
+      - value: 'REJECT-DROP'
+        label: '静默丢弃（推荐）'
+      - value: 'REJECT'
+        label: '立即拒绝'
 
 rules:
-  - 'DOMAIN,dolphin.caixin.com,REJECT'
-  - 'DOMAIN,gg.caixin.com,REJECT'
+  - 'DOMAIN,dolphin.caixin.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,gg.caixin.com,${args.domain_policy},pre-matching'
 
 http:
   mitm:
@@ -19,17 +33,20 @@ http:
     - 'www.caixin.com'
     - 'msgapi.caixin.com'
     - 'mappsv5.caixin.com'
-  url-rewrite:
-    - '^https://cxdata\.caixin\.com/api/dataplus/stkData/list - reject-dict'
-    - '^https://entities\.caixin\.com/api/public/push/appIndex\?target=index - reject-dict'
-    - '^https://gateway\.caixin\.com/api/app-api/search/getkeyword - reject-dict'
-    - '^https://gateway\.caixin\.com/api/app-api/caixinminiapp/appinfo - reject-dict'
-    - '^https://gateway\.caixin\.com/api/app-api/articlesHotRecommend/getHotRecommendArticles - reject-dict'
-    - '^https://www\.caixin\.com/ai/question.+ - reject-dict'
-    - '^https?://(msgapi|mappsv5|gateway|entities)\.caixin\.com/(msg_api/annmsg/annlist|channelv5/article_ad_ios_info\.json) - reject-dict'
+
   mock:
-    - match: '^https?://(msgapi|mappsv5|gateway|entities)\.caixin\.com/(api/app-api/cxAdInfo/selectIndexAdInfo|api/app-api/search/getkeyword|api/public/recommendNews|api/public/push/appIndex|api/app-api/caixinminiapp/appinfo)'
-      text: '{"msg":"SUCESS","code":0}'
+    - match: '^https?://(?:msgapi|mappsv5|gateway|entities)\.caixin\.com/(?:api/(?:app-api/(?:cxAdInfo/selectIndexAdInfo|search/getkeyword|caixinminiapp/appinfo)|public/(?:recommendNews|push/appIndex)))'
       status-code: 200
       headers:
-        Content-Type: 'application/json'
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"msg":"SUCESS","code":0}'
+    - match: '^https?://(?:msgapi|mappsv5|gateway|entities)\.caixin\.com/(?:msg_api/annmsg/annlist|channelv5/article_ad_ios_info\.json)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://(?:cxdata\.caixin\.com/api/dataplus/stkData/list|gateway\.caixin\.com/api/app-api/articlesHotRecommend/getHotRecommendArticles|www\.caixin\.com/ai/question.+)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'

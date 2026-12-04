@@ -1,32 +1,48 @@
 name: 'Keep 去广告'
-desc: 'Keep 去广告，共 16 条规则。'
+desc: 'Keep 开屏广告下发参数、发现页与底栏推广、AI 浮标及推荐卡片纯声明式净化，支持开关，需 MitM。'
 openUrl: 'https://apps.apple.com/app/id952694580'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/keep.png
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/keep.png'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_ad_configs:
+    type: switch
+    title: '清理客户端广告投放与定时配置'
+    description: '剔除 op-engine-webapp 下发的全部开屏、信息流、阿里/广点通广告配置项；关闭后恢复原生广告配置。'
+    default: true
+  clean_tabs_feeds:
+    type: switch
+    title: '精简发现页、底栏与推荐卡片'
+    description: '底栏保留日程/运动/发现/我的，发现页剔除广告标签并清理信息流推广、好友推荐及小游戏 AI 角标。'
+    default: true
 
 http:
   mitm:
     - '42.187.199.248'
     - 'api.gotokeep.com'
     - 'kad.gotokeep.com'
-  url-rewrite:
-    - '^https://(api|kad)\.gotokeep\.com/op-engine-webapp/v\d/ad/ - reject-dict'
-    - '^https://api\.gotokeep\.com/search/v\d/default/keyword/list\? - reject-dict'
-    - '^https://api\.gotokeep\.com/twins/v\d/feed/followPage\? - reject-dict'
-    - '^https://api\.gotokeep\.com/twins/union/feed/function\? - reject-dict'
-    - '^https://api\.gotokeep\.com/guide-webapp/v\d/popup/getPopUp\? - reject-dict'
-    - '^https://api\.gotokeep\.com/anno/v1/upgrade/check$ - reject-dict'
-    - '^https://api\.gotokeep\.com/search/v\d/hotCourse/list$ - reject-dict'
-    - '^https://api\.gotokeep\.com/search/v\d/hotHashtag/list$ - reject-dict'
-    - '^https://api\.gotokeep\.com/search/v\d/hotword/list\? - reject-dict'
-    - '^https://api\.gotokeep\.com/messenger/v\d/conversations/unread - reject-dict'
+
+  mock:
+    - match: '^https://(?:api|kad)\.gotokeep\.com/op-engine-webapp/v\d/ad/'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://api\.gotokeep\.com/(?:search/v\d/(?:default/keyword/list\?|hotword/list\?|hot(?:Course|Hashtag)/list$)|twins/(?:v\d/feed/followPage|union/feed/function)\?|guide-webapp/v\d/popup/getPopUp\?|anno/v1/upgrade/check$|messenger/v\d/conversations/unread)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://api\.gotokeep\.com/op-engine-webapp/v\d/configs$ response-jq del(.data.adTimeoutReport, .data.spotShowReport, .data.adSupplementIntervalMinutes, .data.adSupplementSwitch, .data.hotFeedSpotAdRequestMoment, .data.activityBrandFeedSpotAdRequestMoment, .data.searchFeedSpotAdRequestMoment, .data.feedDetailSpotAdRequestMoment, .data.homePageFeedSpotAdRequestMoment, .data.followFeedSpotAdRequestMoment, .data.hotFeedRecommendSpotAdRequestMoment, .data.activityFeedSpotAdRequestMoment, .data.hotFeedFindSpotAdRequestMoment, .data.hotFeedSpotFixedPositionSecond, .data.searchFeedSpotFixedPositionSecond, .data.followFeedSpotFixedPositionSecond, .data.activityFeedSpotFixedPositionSecond, .data.searchFeedSpotFixedPositionThird, .data.hotFeedFindSpotFixedPositionSecond, .data.hotFeedFindSpotFixedPositionThird, .data.activityFeedSpotFixedPositionInitial, .data.activityFeedSpotFixedPositionThird, .data.hotFeedDynamicSpotPosition, .data.feedDetailDynamicSpotPosition, .data.hotFeedRecommendDynamicSpotPosition, .data.hotFeedFindDynamicSpotPosition, .data.homePageFeedDynamicSpotPosition, .data.followFeedDynamicSpotPosition, .data.searchFeedSpotPositionDynamic, .data.activityFeedSpotPositionDynamic, .data.activityBrandFeedSpotPositionDynamic, .data.splashAdLoadTimeLimit, .data.courseAdLoadTimeLimit, .data.feedAdLoadTimeLimit, .data.aliHCSpotConfig, .data.gdtSpotConfig, .data.pugcThresholdPercent, .data.pugcStepMinSeconds, .data.pugcStepMaxSeconds, .data.pugcPreLoadEarlySeconds, .data.pugcLoadPostPreRolls, .data.closeConfirmButtonText)'
-    - '^https://api\.gotokeep\.com/twins/union/feed/union_feed_all$ response-jq .data.modules |= map(select(.code == "unionFeedEntry"))'
-    - '^https://api\.gotokeep\.com/twins/v\d/feed/entryDetail\? response-json-replace data {}'
-    - '^https://api\.gotokeep\.com/config/v\d/basic\? response-jq .data.bottomBarControl.defaultTab = "dynamic_sports" | .data.discoverPageConfigs.toolsBar = [] | .data.bottomBarControl.tabs |= map(select(.tabType == "schedule" or .tabType == "dynamic_sports" or .tabType == "discover" or .tabType == "personal")) | .data.discoverPageConfigs.discoverTabs |= map(select(.type == "socialTab" or .type == "union_feed_all" or .type == "union_feed_feed_activity" or .type == "union_feed_marathon_icon" or .type == "product") | .default = (.type == "union_feed_all") | if has("showAd") then .showAd = false else . end)'
-    - '^https://api\.gotokeep\.com/pencil-webapp/play/v\d/games\? response-jq .data.games[].microGames[] |= if .leftIcon? and .leftIcon.type == "aiMode" then del(.leftIcon) else . end'
-    - '^https://api\.gotokeep\.com/twins/v\d/social/tab/friends response-jq .data.modules |= map(select(.positions | type == "object" and (has("recommendReason") | not) and (has("recommendUsers") | not)))'
+    - '^https://api\.gotokeep\.com/op-engine-webapp/v\d/configs$ response-jq def ad_keys: "adTimeoutReport spotShowReport adSupplementIntervalMinutes adSupplementSwitch hotFeedSpotAdRequestMoment activityBrandFeedSpotAdRequestMoment searchFeedSpotAdRequestMoment feedDetailSpotAdRequestMoment homePageFeedSpotAdRequestMoment followFeedSpotAdRequestMoment hotFeedRecommendSpotAdRequestMoment activityFeedSpotAdRequestMoment hotFeedFindSpotAdRequestMoment hotFeedSpotFixedPositionSecond searchFeedSpotFixedPositionSecond followFeedSpotFixedPositionSecond activityFeedSpotFixedPositionSecond searchFeedSpotFixedPositionThird hotFeedFindSpotFixedPositionSecond hotFeedFindSpotFixedPositionThird activityFeedSpotFixedPositionInitial activityFeedSpotFixedPositionThird hotFeedDynamicSpotPosition feedDetailDynamicSpotPosition hotFeedRecommendDynamicSpotPosition hotFeedFindDynamicSpotPosition homePageFeedDynamicSpotPosition followFeedDynamicSpotPosition searchFeedSpotPositionDynamic activityFeedSpotPositionDynamic activityBrandFeedSpotPositionDynamic splashAdLoadTimeLimit courseAdLoadTimeLimit feedAdLoadTimeLimit aliHCSpotConfig gdtSpotConfig pugcThresholdPercent pugcStepMinSeconds pugcStepMaxSeconds pugcPreLoadEarlySeconds pugcLoadPostPreRolls closeConfirmButtonText" | split(" ") | map([.]); if (${args.clean_ad_configs} and type == "object" and (.data | type) == "object") then .data |= delpaths(ad_keys) else . end'
+    - '^https://api\.gotokeep\.com/config/v\d/basic\? response-jq ["schedule","dynamic_sports","discover","personal"] as $keep_btm | ["socialTab","union_feed_all","union_feed_feed_activity","union_feed_marathon_icon","product"] as $keep_disc | if (${args.clean_tabs_feeds} and type == "object" and (.data | type) == "object") then .data |= ((if (.bottomBarControl | type) == "object" then .bottomBarControl |= (.defaultTab = "dynamic_sports" | if (.tabs | type) == "array" then .tabs |= map(select(type == "object" and ((.tabType? // "") as $t | ($keep_btm | index($t)) != null))) else . end) else . end) | (if (.discoverPageConfigs | type) == "object" then .discoverPageConfigs |= (.toolsBar = [] | if (.discoverTabs | type) == "array" then .discoverTabs |= map(select(type == "object" and ((.type? // "") as $t | ($keep_disc | index($t)) != null)) | .default = (.type? == "union_feed_all") | if has("showAd") then .showAd = false else . end) else . end) else . end)) else . end'
+    - '^https://api\.gotokeep\.com/twins/union/feed/union_feed_all$ response-jq if (${args.clean_tabs_feeds} and type == "object" and (.data | type) == "object" and (.data.modules | type) == "array") then .data.modules |= map(select(type == "object" and .code? == "unionFeedEntry")) else . end'
+    - '^https://api\.gotokeep\.com/twins/v\d/feed/entryDetail\? response-jq if (${args.clean_tabs_feeds} and type == "object") then .data = {} else . end'
+    - '^https://api\.gotokeep\.com/twins/v\d/social/tab/friends response-jq if (${args.clean_tabs_feeds} and type == "object" and (.data | type) == "object" and (.data.modules | type) == "array") then .data.modules |= map(select(type != "object" or ((.positions | type) == "object" and ((.positions | has("recommendReason")) | not) and ((.positions | has("recommendUsers")) | not)))) else . end'
+    - '^https://api\.gotokeep\.com/pencil-webapp/play/v\d/games\? response-jq if (${args.clean_tabs_feeds} and type == "object" and (.data | type) == "object" and (.data.games | type) == "array") then .data.games |= map(if (type == "object" and (.microGames | type) == "array") then .microGames |= map(if (type == "object" and (.leftIcon | type) == "object" and .leftIcon.type? == "aiMode") then del(.leftIcon) else . end) else . end) else . end'

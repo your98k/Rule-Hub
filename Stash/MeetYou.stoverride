@@ -1,19 +1,38 @@
 name: '美柚 去广告'
-desc: '美柚 去广告，共 11 条规则。'
+desc: '美柚广告域建连前拦截，及推荐流、配置接口、会员与我的页推广纯声明式净化，支持开关，需 MitM。'
 openUrl: 'https://apps.apple.com/app/id1441978239'
-author: 'your98k'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/MeetYou.png'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  domain_policy:
+    type: select
+    title: '广告域建连前拦截策略'
+    description: '对美柚广告投放、追踪及日志域名的建连前处理方式；默认静默丢弃减少客户端重试。'
+    default: 'REJECT-DROP'
+    options:
+      - value: 'REJECT-DROP'
+        label: '静默丢弃（推荐）'
+      - value: 'REJECT'
+        label: '立即拒绝'
+  clean_user_vip:
+    type: switch
+    title: '精简我的页圈子与会员推广'
+    description: '清空我的页圈子推广区块与会员推广数据字段；关闭后保留原始展示数据。'
+    default: true
 
 rules:
-  - 'DOMAIN,ad.seeyouyima.com,REJECT'
-  - 'DOMAIN,axxd.xmseeyouyima.com,REJECT'
-  - 'DOMAIN,jingqi.youzibuy.com,REJECT'
-  - 'DOMAIN,mgo.seeyouyima.com,REJECT'
-  - 'DOMAIN,ad-logs.seeyouyima.com,REJECT'
-  - 'DOMAIN,ab.seeyouyima.com,REJECT'
+  - 'DOMAIN,ad.seeyouyima.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,axxd.xmseeyouyima.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,jingqi.youzibuy.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,mgo.seeyouyima.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ad-logs.seeyouyima.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ab.seeyouyima.com,${args.domain_policy},pre-matching'
 
 http:
   mitm:
@@ -23,10 +42,15 @@ http:
     - 'sub.seeyouyima.com'
     - 'users.seeyouyima.com'
     - 'config-service.seeyouyima.com'
-  url-rewrite:
-    - '^https?://circle\.(xm)?seeyouyima\.com/v\d/article_recommend\? - reject'
-    - '^https?://common\.seeyouyima\.com/v\d/conf_list - reject'
-    - '^https?://config-service\.seeyouyima\.com/api/configs/batch - reject-200'
+
+  mock:
+    - match: '^https?://(?:circle\.(?:xm)?seeyouyima\.com/v\d/article_recommend\?|common\.seeyouyima\.com/v\d/conf_list)'
+      status-code: 404
+      base64: ''
+    - match: '^https?://config-service\.seeyouyima\.com/api/configs/batch'
+      status-code: 200
+      base64: ''
+
   body-rewrite:
-    - '^https?://sub\.seeyouyima\.com/v\d/sub/my_vip response-jq .data={}'
-    - '^https?://users\.seeyouyima\.com/v\d/wo\? response-jq del(.data.circle)'
+    - '^https?://sub\.seeyouyima\.com/v\d/sub/my_vip response-jq if (${args.clean_user_vip} and type == "object") then .data = {} else . end'
+    - '^https?://users\.seeyouyima\.com/v\d/wo\? response-jq if (${args.clean_user_vip} and type == "object" and (.data | type) == "object") then .data |= del(.circle) else . end'

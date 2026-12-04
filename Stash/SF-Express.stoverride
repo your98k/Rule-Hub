@@ -1,11 +1,20 @@
 name: '顺丰速运 去广告'
-desc: '顺丰速运去广告；module-config 用空模块响应替代（原 mock 文本非法）。'
+desc: '顺丰速运首页推广卡片、积分商城、推荐流与模块化配置纯声明式净化，支持开关，需 MitM。'
 openUrl: 'https://apps.apple.com/app/id488113102'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/shunfeng.png
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/shunfeng.png'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_home_cards:
+    type: switch
+    title: '过滤首页推广配置卡片'
+    description: '移除首页下发配置列表中的 position == 2 广告推广项；关闭后保留原生首页配置。'
+    default: true
 
 http:
   mitm:
@@ -13,18 +22,26 @@ http:
     - 'ucmp.sf-express.com'
     - 'ucmp-static.sf-express.com'
     - 'mapi.sfbest.com'
-  url-rewrite:
-    - '^https://ccsp-egmas\.sf-express\.com/cx-app-base/base/app/ad/ - reject-dict'
-    - '^https://ucmp\.sf-express\.com/proxy/esgcempcore/memberGoods/pointMallService/goodsList$ - reject-dict'
-    - '^https?://ccsp-egmas\.sf-express\.com/cx-app-video/video/app/video/labelClusterList - reject-dict'
-    - '^https?://ccsp-egmas\.sf-express\.com/cx-app-base/base/app/ad/queryInfoFlow - reject-dict'
-    - '^https?://ccsp-egmas\.sf-express\.com/cx-app-base/base/app/bms/queryRecommend - reject-dict'
-    - '^https?://mapi\.sfbest\.com/brokerservice-server/cms/getPositionById.* - reject'
-  body-rewrite:
-    - '^https://ccsp-egmas\.sf-express\.com/cx-app-base/base/app/appHomeConfig/query$ response-jq .obj |= map(select(.position != 2))'
+
   mock:
-    - match: '^https://ucmp(-static)?\.sf-express\.com/proxy/ccspBase/module-config/(login/)?query\?'
-      text: '{"version":"2.0","success":true,"obj":[]}'
+    - match: '^https://ucmp(?:-static)?\.sf-express\.com/proxy/ccspBase/module-config/(?:login/)?query\?'
       status-code: 200
       headers:
-        Content-Type: 'application/json'
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"version":"2.0","success":true,"obj":[]}'
+    - match: '^https://ucmp\.sf-express\.com/proxy/esgcempcore/memberGoods/pointMallService/goodsList$'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https?://ccsp-egmas\.sf-express\.com/cx-app-(?:base/base/app/(?:ad/(?:$|queryInfoFlow)?|bms/queryRecommend)|video/video/app/video/labelClusterList)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https?://mapi\.sfbest\.com/brokerservice-server/cms/getPositionById'
+      status-code: 404
+      base64: ''
+
+  body-rewrite:
+    - '^https://ccsp-egmas\.sf-express\.com/cx-app-base/base/app/appHomeConfig/query$ response-jq if (${args.clean_home_cards} and type == "object" and (.obj | type) == "array") then .obj |= map(select(type != "object" or .position? != 2)) else . end'

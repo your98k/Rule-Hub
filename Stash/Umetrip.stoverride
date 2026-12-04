@@ -1,12 +1,12 @@
 name: '航旅纵横 去广告'
-desc: |-
-  航旅纵横 去广告，共 3 条规则。
+desc: '航旅纵横开屏与礼遇广告请求拦截，并配合二进制响应脚本净化首页推广，需 MitM。'
 openUrl: 'https://apps.apple.com/app/id458527711'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/hanglvzonghengumetrip.png
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/hanglvzonghengumetrip.png'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-16'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
 
 http:
   mitm:
@@ -20,18 +20,26 @@ http:
     - 'umehome.umetrip.com'
     - 'sns.umetrip.com'
     - 'appmsg.umetrip.com'
-  url-rewrite:
-    - '^https?://(discardrp|startup)\.umetrip\.com/gateway/api/umetrip/native - reject'
-    - '^https?://oss\.umetrip\.com/fs/advert/polite - reject-dict'
+
+  mock:
+    - match: '^https?://(?:discardrp|startup)\.umetrip\.com/gateway/api/umetrip/native'
+      status-code: 404
+      base64: ''
+    - match: '^https?://oss\.umetrip\.com/fs/advert/polite'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   script:
     - name: 'umetrip-0'
       match: '^https?://(bkclient|umerp|home|umehome|sns|appmsg)\.umetrip\.com(\.cn)?/gateway/api/umetrip/native(?:\?.*)?$'
-      type: response
+      type: 'response'
       require-body: true
       binary-mode: true
       max-size: 10485760
       timeout: 10
-      engine: auto
+      engine: 'auto'
 
 script-providers:
   umetrip-0:

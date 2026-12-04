@@ -1,14 +1,33 @@
 name: '抖音 去广告'
-desc: '抖音 去广告，共 13 条规则。'
-openUrl: 'https://apps.apple.com/app/id1142110895'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/tiktok.png
+desc: '抖音侧边栏、顶部导航标签、活动皮肤与推广接口纯声明式净化，支持分模块开关，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1142110895'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/tiktok.png'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_sidebar:
+    type: switch
+    title: '精简侧边栏推荐与常用功能'
+    description: '清空侧边栏最近使用小程序/用户及「常用功能」推广卡片；若需使用侧边栏快捷入口请关闭。'
+    default: true
+  clean_top_tabs:
+    type: switch
+    title: '精简首页顶部频道标签'
+    description: '首页顶栏仅保留「直播 / 关注 / 推荐」三个核心标签并清理扩展 tab 配置；关闭后保留商城/团购等标签。'
+    default: true
+  clean_tab_skin:
+    type: switch
+    title: '禁用首页节日皮肤与氛围配置'
+    description: '关闭首页动态标签皮肤开关；若需要展示活动主题皮肤请关闭。'
+    default: true
 
 rules:
-  - 'AND,((OR,((DOMAIN-SUFFIX,bytegecko.com),(DOMAIN-SUFFIX,byteeffecttos.com))),(DOMAIN-KEYWORD,ncdn)),REJECT'
+  - 'AND,((OR,((DOMAIN-SUFFIX,bytegecko.com),(DOMAIN-SUFFIX,byteeffecttos.com))),(DOMAIN-KEYWORD,ncdn)),REJECT,pre-matching'
 
 http:
   mitm:
@@ -16,12 +35,16 @@ http:
     - 'api5-normal-m.amemv.com'
     - 'api5-normal-lq.amemv.com'
     - 'zlink.ugsdk.cn'
-  url-rewrite:
-    - '^https://api5-normal-lq\.amemv\.com/api/ad/ - reject'
-    - '^https://(aweme\.snssdk\.com|api5-normal-m\.amemv\.com)/api/ad/ - reject'
-    - '^https://zlink\.ugsdk\.cn/ad/ - reject'
+
+  mock:
+    - match: '^https://(?:aweme\.snssdk\.com|api5-normal-(?:m|lq)\.amemv\.com)/api/ad/'
+      status-code: 404
+      base64: ''
+    - match: '^https://zlink\.ugsdk\.cn/ad/'
+      status-code: 404
+      base64: ''
+
   body-rewrite:
-    - '^https://((aweme\.snssdk\.com|api5-normal-m\.amemv\.com)|api5-normal-m\.amemv\.com)/aweme/homepage/sidebar_data/\? response-jq del(.data_map.recently_apps, .data_map.recently_users)'
-    - '^https://(aweme\.snssdk\.com|api5-normal-m\.amemv\.com)/aweme/homepage/render/\? response-jq del(.data.tab_config)'
-    - '^https://(aweme\.snssdk\.com|api5-normal-m\.amemv\.com)/aweme/homepage/render/\? response-jq .data.tab_list[]? |= (if .extra.side_bar.modules != null then .extra.side_bar.modules[]?.items[]? |= (if .data.first_page_module?.module_title == "常用功能" then .data = {} else . end) else . end) | .data.tab_list |= map(if .extra.tab_list != null then .extra.tab_list |= map(select(.tab_id | IN("homepage_tablive", "homepage_follow", "homepage_hot_container"))) else . end) | .data.tab_list |= map(select(.extra.tab_list != null and (.extra.tab_list | length > 0)))'
-    - '^https://(aweme\.snssdk\.com|api5-normal-m\.amemv\.com)/tfe/api/request_combine/v1/\?need_personal_recommend response-jq .data["/service/settings/v3/"].body.data.settings.homepage_two_session_tab_skin_2025 = false | .data["/service/settings/v3/"].body.data.settings.homepage_tab_skin_enable = false'
+    - '^https://(?:aweme\.snssdk\.com|api5-normal-m\.amemv\.com)/aweme/homepage/sidebar_data/\? response-jq if (${args.clean_sidebar} and type == "object" and (.data_map? | type) == "object") then .data_map |= del(.recently_apps, .recently_users) else . end'
+    - '^https://(?:aweme\.snssdk\.com|api5-normal-m\.amemv\.com)/aweme/homepage/render/\? response-jq ["homepage_tablive","homepage_follow","homepage_hot_container"] as $keep_tabs | if type != "object" or (.data? | type) != "object" then . else .data |= ((if ${args.clean_top_tabs} then del(.tab_config) else . end) | if (.tab_list? | type) == "array" then .tab_list |= (map(if (${args.clean_sidebar} and type == "object" and (.extra?.side_bar?.modules? | type) == "array") then .extra.side_bar.modules |= map(if (type == "object" and (.items? | type) == "array") then .items |= map(if (type == "object" and .data?.first_page_module?.module_title? == "常用功能") then .data = {} else . end) else . end) else . end) | if ${args.clean_top_tabs} then map(if (type == "object" and (.extra?.tab_list? | type) == "array") then .extra.tab_list |= map(select(type == "object" and ((.tab_id? // "") as $id | ($keep_tabs | index($id)) != null))) else . end) | map(select(type == "object" and (.extra?.tab_list? | type) == "array" and (.extra.tab_list | length) > 0)) else . end) else . end) end'
+    - '^https://(?:aweme\.snssdk\.com|api5-normal-m\.amemv\.com)/tfe/api/request_combine/v1/\?need_personal_recommend response-jq if (${args.clean_tab_skin} and type == "object" and (try (.data["/service/settings/v3/"].body.data.settings | type) catch "") == "object") then .data["/service/settings/v3/"].body.data.settings |= (.homepage_two_session_tab_skin_2025 = false | .homepage_tab_skin_enable = false) else . end'

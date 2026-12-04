@@ -1,59 +1,73 @@
 name: '波点音乐 去广告'
-desc: |-
-  波点音乐 去广告，共 19 条规则。
-openUrl: 'https://apps.apple.com/app/id1635932798'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/bodianyinyue.png
+desc: '波点音乐广告域建连前拦截、开屏与弹窗屏蔽、首页与歌单模块声明式过滤及脚本去广告，支持开关，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1635932798'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/bodianyinyue.png'
 category: '去广告'
-date: '2026-11-16'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_home_modules:
+    type: switch
+    title: '精简首页推广模块与语音房侧栏'
+    description: '移除首页 moduleList 中特定运营类型卡片并清空语音房侧栏；关闭后保留首页全部分组与侧栏。'
+    default: true
+  clean_music_ads:
+    type: switch
+    title: '清理推荐歌单与资源广告标记'
+    description: '移除音乐推荐列表的 showAd 标记及资源推荐中的推广 resource 字段；关闭后保留原始字段。'
+    default: true
+
+rules:
+  - 'DOMAIN,ad.tencentmusic.com,REJECT,pre-matching'
 
 http:
   mitm:
-    - '39.156.12*.*:443'
-    - '39.156.121.20:443'
-    - '39.156.121.21:443'
+    - '39.156.12*.*'
+    - '39.156.121.20'
+    - '39.156.121.21'
     - '39.156.121.60:80'
-    - '39.156.121.65:443'
-    - '39.156.121.*:443'
+    - '39.156.121.65'
+    - '39.156.121.*'
     - '39.156.123.46'
-    - '39.156.123.46:443'
-    - '101.42.133.54:443'
-    - '111.30.171.170:443'
+    - '101.42.133.54'
+    - '111.30.171.170'
     - '*.kuwo.*'
     - '*.l.qq.com'
     - 'ab-bodian.kuwo.cn'
-    - 'ab-bodian.kuwo.cn:443'
-    - 'ad.tencentmusic.com'
     - 'bd-api.kuwo.cn'
-    - 'bd-api.kuwo.cn:443'
     - 'bd-api.kuwo.com'
     - 'bodianimgcdn.kuwo.cn'
     - 'h5app.kuwo.cn'
     - 'h5s.kuwo.cn'
     - 'xs.gdt.qq.com'
-  url-rewrite:
-    - '^https://ad\.tencentmusic\.com/config/uni - reject-dict'
-    - '^https://bd-api\.kuwo\.cn/api/(play|service|advert)/advert/ - reject-dict'
-    - '^https?://h5s\.kuwo\.cn/m/bd_launch_popup/index - reject'
-    - '^https://bd-api\.kuwo\.cn/api/service/banner/ - reject-dict'
-    - '^https://bd-api\.kuwo\.cn/api/ucenter/vip/give/config\? - reject-dict'
-    - '^https://bd-api\.kuwo\.cn/api/service/home/module\?.*&moduleId=6 - reject-dict'
-    - '^https://bd-api\.kuwo\.cn/api/advert/earning/app/config\? - reject-dict'
-    - '^https://bd-api\.kuwo\.cn/api/pay/vip/lowPriceText\? - reject-dict'
-    - '^https://bd-api\.kuwo\.cn/api/service/global/config/vipEnter\? - reject-dict'
-    - '^https://bd-api\.kuwo\.cn/api/popup/ - reject-dict'
-    - '^https://bd-api\.kuwo\.cn/api/pay/vip/invitation/swell/popup\? - reject-dict'
-    - '^https://bd-api\.kuwo\.cn/api/service/version/popup\? - reject-dict'
-    - '^https://bd-api\.kuwo\.cn/api/pay/vip/invitation/assist/popup\? - reject-dict'
-    - '^https://bd-api\.kuwo\.cn/api/pay/h5/common/popup\? - reject-dict'
+
+  mock:
+    - match: '^https?://h5s\.kuwo\.cn/m/bd_launch_popup/index'
+      status-code: 404
+      base64: ''
+    - match: '^https://bd-api\.kuwo\.cn/api/(?:(?:play|service|advert)/advert/|service/(?:banner/|home/module\?.*&moduleId=6|global/config/vipEnter\?|version/popup\?)|ucenter/vip/give/config\?|advert/earning/app/config\?)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://bd-api\.kuwo\.cn/api/(?:popup/|pay/(?:vip/(?:lowPriceText|invitation/(?:swell|assist)/popup)|h5/common/popup)\?)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://bd-api\.kuwo\.cn/api/service/home/index\? response-jq .data.moduleList |= map(select(.type | tostring | (. != "8" and . != "5" and . != "1" and . != "9" and . != "6")))'
-    - '^https://bd-api\.kuwo\.cn/api/service/music/recommendList\? response-jq .data.musicList[] |= del(.showAd)'
-    - '^https://bd-api\.kuwo\.cn/api/service/resource/recommend\? response-jq .data.resourceList[] |= del(.resource)'
-    - '^https://bd-api\.kuwo\.cn/api/voice/room/v2/sidebar response-jq (.data) = {}'
+    - '^https://bd-api\.kuwo\.cn/api/service/home/index\? response-jq ["1","5","6","8","9"] as $drop | if (${args.clean_home_modules} and type == "object" and (.data | type) == "object" and (.data.moduleList | type) == "array") then .data.moduleList |= map(select(type != "object" or (((.type? // "") | tostring) as $t | ($drop | index($t)) == null))) else . end'
+    - '^https://bd-api\.kuwo\.cn/api/service/music/recommendList\? response-jq if (${args.clean_music_ads} and type == "object" and (.data | type) == "object" and (.data.musicList | type) == "array") then .data.musicList |= map(if type == "object" then del(.showAd) else . end) else . end'
+    - '^https://bd-api\.kuwo\.cn/api/service/resource/recommend\? response-jq if (${args.clean_music_ads} and type == "object" and (.data | type) == "object" and (.data.resourceList | type) == "array") then .data.resourceList |= map(if type == "object" then del(.resource) else . end) else . end'
+    - '^https://bd-api\.kuwo\.cn/api/voice/room/v2/sidebar response-jq if (${args.clean_home_modules} and type == "object") then .data = {} else . end'
+
   script:
-    - name: 'bodianmusic-0'
+    - name: 'bodian-clean'
       match: '^https?://(?:(?:bd-api|h5app|bodianyin|ab-bodian)\.kuwo\.cn/(?:api/(?:ucenter/users/(?:pub|login)|play/(?:music/v2/(?:audioUrl|checkRight)|advert/info)|service/(?:music/(?:info|download/(?:info|config))|home/module|global/config/(?:scene|vipEnter)|banner/positions|advert/config)|search/topic/word/list|pay/(?:vip/(?:invitation/(?:assist/popup|swell)|lowPriceText)|sp/actVip|audition/url)|advert/free/config|popup/start/info|abtest/ui/info|rec/feed)|abtest/ui/info)|us\.l\.qq\.com/exapp|xs\.gdt\.qq\.com/style_factory/template_list)'
       type: response
       require-body: true
@@ -62,6 +76,6 @@ http:
       engine: auto
 
 script-providers:
-  bodianmusic-0:
+  bodian-clean:
     url: 'https://raw.githubusercontent.com/WeiGiegie/666/main/bdyy.js'
     interval: 86400

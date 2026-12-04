@@ -1,18 +1,20 @@
 name: '酷安 链接重定向'
-desc: '把酷安内的中间跳转链接直接改写到目标地址。'
-openUrl: 'https://apps.apple.com/app/id1185242609'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/kuancoolapk.png
+desc: '解析酷安 /link 中转链接并直接请求真实目标网址，绕过二次跳转提示页，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1185242609'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/kuancoolapk.png'
 category: '功能增强'
-date: '2026-11-16'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
 
 http:
   mitm:
     - 'www.coolapk.com'
+
   script:
     - name: 'coolapk-redirect'
-      match: '^https://www\.coolapk\.com/link.*'
+      match: '^https://www\.coolapk\.com/link(?:[/?#]|$|[^/])'
       type: request
       timeout: 10
       engine: auto

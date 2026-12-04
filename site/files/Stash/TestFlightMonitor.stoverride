@@ -1,14 +1,11 @@
 name: 'TestFlight Monitor'
 desc: 'TestFlight 名额监控与自动加入，有名额即通知。'
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
+homepage: 'https://github.com/your98k/Rule-Hub'
 icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/testflight.png
 date: '2026-10-02 12:00'
 openUrl: 'https://apps.apple.com/app/id899247664'
 category: '功能增强, 定时任务'
-# 由 Loon 插件自动转换：TestFlightMonitor.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：fmz200[https://github.com/fmz200], DecoAri[https://github.com/DecoAri], xream[https://github.com/xream]
 arguments-version: 1
 arguments:
   CaptureAccountToken:

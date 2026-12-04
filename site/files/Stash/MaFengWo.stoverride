@@ -1,20 +1,40 @@
 name: '马蜂窝 去广告'
-desc: '马蜂窝 去广告，共 4 条规则。'
-openUrl: 'https://apps.apple.com/app/id391066926'
+desc: '马蜂窝广告域建连前拦截、成长提示、发现页商业推广与特卖横幅纯声明式净化，支持开关，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id391066926'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/MaFengWo.png'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_discovery_feed:
+    type: switch
+    title: '过滤发现页商业信息流广告'
+    description: '移除发现页列表中的广点通商业投放卡片；关闭后保留全部推荐条目。'
+    default: true
+  clean_sales_banner:
+    type: switch
+    title: '移除特卖首页轮播横幅'
+    description: '清除特卖首页头部模块中的推广横幅列表；若需查看官方促销海报请关闭。'
+    default: true
 
 rules:
-  - 'DOMAIN,advert.mafengwo.cn,REJECT'
+  - 'DOMAIN,advert.mafengwo.cn,REJECT,pre-matching'
 
 http:
   mitm:
     - 'mapi.mafengwo.cn'
-  url-rewrite:
-    - '^https://mapi\.mafengwo\.cn/user/growth/get_growth_tip/v1\? - reject-dict'
+
+  mock:
+    - match: '^https://mapi\.mafengwo\.cn/user/growth/get_growth_tip/v1\?'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://mapi\.mafengwo\.cn/discovery/get_index/v7\? response-jq .data.list |= map(select(.data.business_type != "gdcpm"))'
-    - '^https://mapi\.mafengwo\.cn/sales/home/get_header/v3\? response-jq .data.list[] |= ( .data |= del(.banners) )'
+    - '^https://mapi\.mafengwo\.cn/discovery/get_index/v7\? response-jq if (${args.clean_discovery_feed} and type == "object" and (.data | type) == "object" and (.data.list | type) == "array") then .data.list |= map(select(type != "object" or .data?.business_type? != "gdcpm")) else . end'
+    - '^https://mapi\.mafengwo\.cn/sales/home/get_header/v3\? response-jq if (${args.clean_sales_banner} and type == "object" and (.data | type) == "object" and (.data.list | type) == "array") then .data.list |= map(if (type == "object" and (.data? | type) == "object") then .data |= del(.banners) else . end) else . end'

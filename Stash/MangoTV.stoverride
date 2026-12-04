@@ -1,14 +1,38 @@
 name: '芒果TV 去广告'
-desc: |-
-  芒果TV 去广告，共 14 条规则。
-openUrl: 'https://apps.apple.com/app/id1103571623'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/mangguotv.png
+desc: '芒果TV 广告域建连前拦截、开屏皮肤、个人页与详情页模块精简、评论过滤及片源请求净化，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1103571623'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/mangguotv.png'
 category: '去广告'
-date: '2026-11-16'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_mine_module:
+    type: switch
+    title: '精简我的页服务与推广模块'
+    description: '裁剪我的页 v3/v4 接口中的广告横幅、音乐广场与非核心服务模块；若常用服务入口消失请关闭。'
+    default: true
+  clean_channel_vod:
+    type: switch
+    title: '净化频道与视频详情页推广位'
+    description: '移除频道页推广楼层并精简播放详情标签，仅保留核心视频与讨论模块；关闭后保留原详情模块。'
+    default: true
+  clean_comments:
+    type: switch
+    title: '过滤评论区非正文推广条目'
+    description: '评论列表仅保留正常用户评论（type == 0）；关闭后恢复评论区全量条目。'
+    default: true
+
+rules:
+  - 'DOMAIN,mobile.da.mgtv.com,REJECT,pre-matching'
 
 http:
+  force-http-engine:
+    - 'mobileso.bz.mgtv.com:80'
+
   mitm:
     - 'dc?.bz.mgtv.com'
     - 'mobileso.bz.mgtv.com'
@@ -20,23 +44,33 @@ http:
     - 'mobile-thor.api.mgtv.com'
     - '*mgtv.com'
     - 'mobile-stream.api.mgtv.com'
-  url-rewrite:
-    - '^https://mobile\.da\.mgtv\.com/m/page - reject'
-    - '^https://dc\.bz\.mgtv\.com/dynamic/v\d/skin/config\? - reject-dict'
-    - '^https://dc\.bz\.mgtv\.com/dynamic/v\d/channel/ads\? - reject-dict'
-    - '^http://mobileso\.bz\.mgtv\.com/spotlight/search/v\d\? - reject-dict'
-    - '^https://damang\.api\.mgtv\.com/station/album/red/dot\? - reject-dict'
-    - '^https://hb-boom\.api\.mgtv\.com/release/pullReleaseInfo$ - reject-dict'
-    - '^https://mobile\.api\.mgtv\.com/v\d/mobile/checkUpdate\? - reject-dict'
-    - '^https?://mobileso\.bz\.mgtv\.com/mobile/recommend/v\d\? - reject-dict'
+
+  mock:
+    - match: '^https://dc\.bz\.mgtv\.com/dynamic/v\d/(?:skin/config|channel/ads)\?'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https?://mobileso\.bz\.mgtv\.com/(?:spotlight/search|mobile/recommend)/v\d\?'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://(?:damang\.api\.mgtv\.com/station/album/red/dot\?|hb-boom\.api\.mgtv\.com/release/pullReleaseInfo$|mobile\.api\.mgtv\.com/v\d/mobile/checkUpdate\?)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://me\.bz\.mgtv\.com/v3/module/list\? response-jq .data.list |= map(select(.id | IN(1, 2, 4, 7))) | .data.list |= map(if .moduleType == 2 then .data |= map(select(.moduleType == 11)) elif .moduleType == 4 then .data |= map(select(.moduleType == 14 or .moduleType == 23)) elif .moduleType == 7 then .data |= map(select(.moduleType == 16 and .title != "音乐广场")) else . end)'
-    - '^https://me\.bz\.mgtv\.com/v4/module/list\? response-jq .data.list |= (map(select(.id != 3 and .id != 7))|map(if .id==2 then .data|=map(select(.id!=65))elif .id==4 then .data|=map(select(.title!="追更banner" and .id!=57))elif .id==5 then .data|=(map(select(.id==9 or .id==13))|map(if .id==9 then .list|=map(select(.id==20 or .id==60 or .id==18)) else . end))elif .id==6 then .data|=map(select(.id==15)) else . end))'
-    - '^https?://dc\d?\.bz\.mgtv\.com/dynamic/v\d/channel/index/\w response-jq .data |= map(select(.moduleEntityId != "10579" and .moduleEntityId != "9686")) | .moduleIDS |= map(select(.moduleEntityId != "10579" and .moduleEntityId != "9686"))'
-    - '^https://mobile-thor\.api\.mgtv\.com/v\d+/vod/info\? response-jq .data.tabs |= map(select(.name == "视频" or .name == "讨论")) | .data.template.modules |= map(if .clipInfo.ext?.ipPublishEntrance then .clipInfo |= del(.ext) else . end) | .data.template.modules |= map(select(.dataType == 101 or .dataType == 201)) | .data.template.modules |= map(.media.list |= (if type == "array" then map(select(.type != 0)) else . end))'
-    - '^https://comment\.mgtv\.com/v\d/comment/getCommentList\? response-jq .data.list |= map(select(.type == 0))'
+    - '^https://me\.bz\.mgtv\.com/v3/module/list\? response-jq def filter_sub: if (.moduleType? == 2 and (.data? | type) == "array") then .data |= map(select(type == "object" and .moduleType? == 11)) elif (.moduleType? == 4 and (.data? | type) == "array") then .data |= map(select(type == "object" and (.moduleType? == 14 or .moduleType? == 23))) elif (.moduleType? == 7 and (.data? | type) == "array") then .data |= map(select(type == "object" and .moduleType? == 16 and .title? != "音乐广场")) else . end; if (${args.clean_mine_module} and type == "object" and (.data | type) == "object" and (.data.list | type) == "array") then .data.list |= map(select(type == "object" and ((.id? // -1) as $i | ([1,2,4,7] | index($i)) != null)) | filter_sub) else . end'
+    - '^https://me\.bz\.mgtv\.com/v4/module/list\? response-jq def clean_v4: if (.id? == 2 and (.data? | type) == "array") then .data |= map(select(type != "object" or .id? != 65)) elif (.id? == 4 and (.data? | type) == "array") then .data |= map(select(type != "object" or (.title? != "追更banner" and .id? != 57))) elif (.id? == 5 and (.data? | type) == "array") then .data |= map(select(type == "object" and (.id? == 9 or .id? == 13)) | if (.id? == 9 and (.list? | type) == "array") then .list |= map(select(type == "object" and ((.id? // -1) as $x | ([20,60,18] | index($x)) != null))) else . end) elif (.id? == 6 and (.data? | type) == "array") then .data |= map(select(type == "object" and .id? == 15)) else . end; if (${args.clean_mine_module} and type == "object" and (.data | type) == "object" and (.data.list | type) == "array") then .data.list |= map(select(type != "object" or (.id? != 3 and .id? != 7)) | if type == "object" then clean_v4 else . end) else . end'
+    - '^https?://dc\d?\.bz\.mgtv\.com/dynamic/v\d/channel/index/\w response-jq def keep_mod: select(type != "object" or (.moduleEntityId? != "10579" and .moduleEntityId? != "9686")); if (${args.clean_channel_vod} and type == "object") then ((if (.data? | type) == "array" then .data |= map(keep_mod) else . end) | (if (.moduleIDS? | type) == "array" then .moduleIDS |= map(keep_mod) else . end)) else . end'
+    - '^https://mobile-thor\.api\.mgtv\.com/v\d+/vod/info\? response-jq if (${args.clean_channel_vod} and type == "object" and (.data? | type) == "object") then .data |= ((if (.tabs? | type) == "array" then .tabs |= map(select(type == "object" and (.name? == "视频" or .name? == "讨论"))) else . end) | (if (.template?.modules? | type) == "array" then .template.modules |= map(select(type == "object" and (.dataType? == 101 or .dataType? == 201)) | (if (.clipInfo?.ext?.ipPublishEntrance?) then .clipInfo |= del(.ext) else . end) | (if (.media?.list? | type) == "array" then .media.list |= map(select(type != "object" or .type? != 0)) else . end)) else . end)) else . end'
+    - '^https://comment\.mgtv\.com/v\d/comment/getCommentList\? response-jq if (${args.clean_comments} and type == "object" and (.data | type) == "object" and (.data.list | type) == "array") then .data.list |= map(select(type == "object" and .type? == 0)) else . end'
+
   script:
-    - name: 'mangotv-0'
+    - name: 'mangotv-vip'
       match: '^https?://mobile-stream\.api\.mgtv\.com/v1/video/source'
       type: request
       max-size: 10485760
@@ -44,6 +78,6 @@ http:
       engine: auto
 
 script-providers:
-  mangotv-0:
+  mangotv-vip:
     url: 'https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/mgtv_vip.js'
     interval: 86400

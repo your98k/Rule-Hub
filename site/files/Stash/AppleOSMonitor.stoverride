@@ -1,13 +1,10 @@
 name: 'AppleOS Monitor'
 desc: 'Apple 系统版本更新监控，可选系统与版本类型。'
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
+homepage: 'https://github.com/your98k/Rule-Hub'
 icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/apple.png
 date: '2026-10-02 12:00'
 category: '功能增强, 定时任务'
-# 由 Loon 插件自动转换：AppleOSMonitor.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：sooyaaabo[https://github.com/sooyaaabo]
 arguments-version: 1
 arguments:
   RunCron:

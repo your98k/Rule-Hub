@@ -1,16 +1,26 @@
 name: '腾讯文档 去广告'
-desc: '腾讯文档 去广告，共 2 条规则。'
-openUrl: 'https://apps.apple.com/app/id1370780836'
+desc: '腾讯文档开屏与天枢广告推广接口纯声明式拦截，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1370780836'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/TencentDocs.png'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
 
 http:
   mitm:
     - 'tianshu.qq.com'
     - 'h5.qzone.qq.com'
-  url-rewrite:
-    - '^https://tianshu\.qq\.com/open/ts_access/GetAds\? - reject-dict'
-    - '^https://h5\.qzone\.qq\.com/p/adboss/api/json/ts_access/GetAds$ - reject-dict'
+
+  mock:
+    - match: '^https://tianshu\.qq\.com/open/ts_access/GetAds\?'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://h5\.qzone\.qq\.com/p/adboss/api/json/ts_access/GetAds$'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'

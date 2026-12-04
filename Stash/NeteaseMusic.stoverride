@@ -1,186 +1,178 @@
 name: '网易云音乐'
-desc: |-
-  网易云音乐全面净化，可自定义界面样式。
+desc: '网易云音乐广告域建连前拦截、开屏与弹窗推广接口拦截及多脚本界面/权益增强，需 MitM。'
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/wyy.png
-date: '2026-10-16 22:00'
+homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id590338362'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/wyy.png'
 category: '去广告, 解锁会员'
-# 由 Loon 插件自动转换：NeteaseMusic.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：RuCu6[https://github.com/RuCu6], Keywos[https://github.com/Keywos]
+date: '2026-12-04'
+version: '2.0.0'
+
 arguments-version: 1
 arguments:
   FX:
     type: switch
     title: '隐藏[底部-发现]'
     default: false
-    description: 开关：开启后隐藏「底部-发现」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「底部-发现」。若该入口是你常用功能，请保持关闭。'
   MY:
     type: switch
     title: '隐藏[底部-漫游]'
     default: false
-    description: 开关：开启后隐藏「底部-漫游」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「底部-漫游」。若该入口是你常用功能，请保持关闭。'
   DT:
     type: switch
     title: '隐藏[底部-笔记]'
     default: false
-    description: 开关：开启后隐藏「底部-笔记」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「底部-笔记」。若该入口是你常用功能，请保持关闭。'
   GZ:
     type: switch
     title: '隐藏[底部-关注]'
     default: false
-    description: 开关：开启后隐藏「底部-关注」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「底部-关注」。若该入口是你常用功能，请保持关闭。'
   PRGG:
     type: switch
     title: '隐藏[首页-问候语]'
     default: false
-    description: 开关：开启后隐藏「首页-问候语」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「首页-问候语」。若该入口是你常用功能，请保持关闭。'
   PRRK:
     type: switch
     title: '隐藏[首页-排行榜]'
     default: false
-    description: 开关：开启后隐藏「首页-排行榜」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「首页-排行榜」。若该入口是你常用功能，请保持关闭。'
   PRDRD:
     type: switch
     title: '隐藏[首页-每日推荐]'
     default: false
-    description: 开关：开启后隐藏「首页-每日推荐」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「首页-每日推荐」。若该入口是你常用功能，请保持关闭。'
   PRSCVPT:
     type: switch
     title: '隐藏[首页-推荐歌单]'
     default: false
-    description: 开关：开启后隐藏「首页-推荐歌单」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「首页-推荐歌单」。若该入口是你常用功能，请保持关闭。'
   PRST:
     type: switch
     title: '隐藏[首页-最近常听]'
     default: false
-    description: 开关：开启后隐藏「首页-最近常听」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「首页-最近常听」。若该入口是你常用功能，请保持关闭。'
   PRRR:
     type: switch
     title: '隐藏[首页-雷达歌单]'
     default: false
-    description: 开关：开启后隐藏「首页-雷达歌单」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「首页-雷达歌单」。若该入口是你常用功能，请保持关闭。'
   HMPR:
     type: switch
     title: '隐藏[首页-音乐合伙人]'
     default: false
-    description: 开关：开启后隐藏「首页-音乐合伙人」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「首页-音乐合伙人」。若该入口是你常用功能，请保持关闭。'
   PRMST:
     type: switch
     title: '隐藏[首页-推荐专属歌单]'
     default: false
-    description: 开关：开启后隐藏「首页-推荐专属歌单」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「首页-推荐专属歌单」。若该入口是你常用功能，请保持关闭。'
   PRCN:
     type: switch
     title: '隐藏[首页-你的专属歌单]'
     default: false
-    description: 开关：开启后隐藏「首页-你的专属歌单」。若该入口是你常用功能，请保持关闭。
+    description: '开关：开启后隐藏「首页-你的专属歌单」。若该入口是你常用功能，请保持关闭。'
   Music163_VIP_Shared:
     type: switch
     title: '启用[共享会员]'
     default: false
-    description: 开关：开启后使用共享会员配置。共享池可能失效或在线冲突，出现播放异常请关闭。默认关闭。
+    description: '开关：开启后使用共享会员配置。共享池可能失效或在线冲突，出现播放异常请关闭。默认关闭。'
   Cookie:
     type: input
     title: 'Cookie'
-    default: ""
-    description: 必填。用于接口鉴权；Cookie 过期或缺字段会导致请求失败，表现为签到不成功、功能无响应。
+    default: ''
+    description: '必填。用于接口鉴权；Cookie 过期或缺字段会导致请求失败，表现为签到不成功、功能无响应。'
   MConfigInfo:
     type: input
     title: 'MConfigInfo'
-    default: ""
-    description: 按插件说明填写；填错通常表现为该功能不生效。
+    default: ''
+    description: '按插件说明填写；填错通常表现为该功能不生效。'
   UserAgent:
     type: input
     title: 'UserAgent'
-    default: ""
-    description: 自定义 User-Agent。留空用默认值；填错可能被服务端拒绝。
+    default: ''
+    description: '自定义 User-Agent。留空用默认值；填错可能被服务端拒绝。'
+  domain_policy:
+    type: select
+    title: '广告域建连前拦截策略'
+    description: '对网易云广告素材、HTTPDNS 与防回落域的建连前处理方式；默认静默丢弃减少重试。'
+    default: 'REJECT-DROP'
+    options:
+      - value: 'REJECT-DROP'
+        label: '静默丢弃（推荐）'
+      - value: 'REJECT'
+        label: '立即拒绝'
+
+rules:
+  - 'DOMAIN,iadmat.nosdn.127.net,${args.domain_policy},pre-matching'
+  - 'DOMAIN,iadmatapk.nosdn.127.net,${args.domain_policy},pre-matching'
+  - 'DOMAIN,iadmusicmat.music.126.net,${args.domain_policy},pre-matching'
+  - 'DOMAIN,iadmusicmatvideo.music.126.net,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ipv4.music.163.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ipv6.music.163.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,iad.g.163.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,iad.service.163.org,${args.domain_policy},pre-matching'
+  - 'DOMAIN,bdlog.tanx.com,${args.domain_policy},pre-matching'
+
 http:
-  url-rewrite:
-    - '^https?://interface\d?\.music\.163\.com/x?e?api/ad - reject-dict'
-    - '^https?://interface\d?\.music\.163\.com/x?e?api/sp/flow/popup - reject-dict'
-    - '^https?://interface\d?\.music\.163\.com/x?e?api/delivery/(batch-deliver|deliver) - reject-dict'
-    - '^https?://interface\d?\.music\.163\.com/eapi/(?:delivery/(batch-)?deliver|moment/tab/info/|side-bar/mini-program/music-service/account|yunbei/account/entrance/) - reject-dict'
-    - '^https?://interface\d?\.music\.163\.com/eapi/(?:community/friends/fans-group/artist/group/|mine/applet/redpoint|music/songshare/text/recommend/|resniche/position/play/new/|resniche/tspopup/show|resource/comments?/musiciansaid/|user/sub/artist) - reject-dict'
-    - '^https?://interface\d?\.music\.163\.com/eapi/(?:ios/version|mlivestream/entrance/playpage/|link/position/show/strategy|link/scene/show/resource|v1/content/exposure/comment/banner/) - reject-dict'
-    - '^https?://interface\d?\.music\.163\.com/w?eapi/(?:activity/bonus/playpage/time/query|resource-exposure/|search/(?:chart/|rcmd/keyword/|specialkeyword/)) - reject-dict'
-    - '^https://interface\d\.music\.163\.com/eapi/my/podcast/tab/recommend - reject-dict'
   mitm:
     - 'interface*.music.163.com'
     - 'ipv4.music.163.com'
     - 'd.music.163.com'
     - 'music.163.com'
+
+  mock:
+    - match: '^https?://interface\d?\.music\.163\.com/(?:x?e?api/(?:ad|sp/flow/popup|delivery/(?:batch-)?deliver)|eapi/(?:moment/tab/info/|side-bar/mini-program/music-service/account|yunbei/account/entrance/|community/friends/fans-group/artist/group/|mine/applet/redpoint|music/songshare/text/recommend/|resniche/(?:position/play/new/|tspopup/show)|resource/comments?/musiciansaid/|user/sub/artist|ios/version|mlivestream/entrance/playpage/|link/(?:position/show/strategy|scene/show/resource)|v1/content/exposure/comment/banner/))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https?://interface\d?\.music\.163\.com/(?:w?eapi/(?:activity/bonus/playpage/time/query|resource-exposure/|search/(?:chart/|rcmd/keyword/|specialkeyword/))|eapi/my/podcast/tab/recommend)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   script:
     - name: 'CloudMusic_vip'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/(?:v1/artist/top/song|v3/discovery/recommend/songs)'
+      match: '^https?://(?:ipv4|interface\d?)\.music\.163\.com/eapi/(?:v1/artist/top/song|v3/(?:discovery/recommend/songs|song/detail)|song/(?:chorus|enhance/|play/|type/detail/get)|playermode/|search/(?:complex/(?:page|rec/song/get)|song/list/page)|vipnewcenter/app/resource/newaccountpage|vipauth/app/auth/(?:soundquality/)?query)'
       type: 'request'
+      timeout: 10
+      engine: 'auto'
       argument: '{${args.Cookie},${args.MConfigInfo},${args.UserAgent}}'
     - name: 'CloudMusic_vip'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/v3/song/detail'
+      match: '^https?://(?:ipv4|interface\d?)\.music\.163\.com/w?e?api/(?:homepage/|v6/)?playlist/(?!(?:delete|subscribe|unsubscribe))'
       type: 'request'
-      argument: '{${args.Cookie},${args.MConfigInfo},${args.UserAgent}}'
-    - name: 'CloudMusic_vip'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/song/(?:chorus|enhance/|play/|type/detail/get)'
-      type: 'request'
-      argument: '{${args.Cookie},${args.MConfigInfo},${args.UserAgent}}'
-    - name: 'CloudMusic_vip'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/playermode/'
-      type: 'request'
-      argument: '{${args.Cookie},${args.MConfigInfo},${args.UserAgent}}'
-    - name: 'CloudMusic_vip'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/search/(?:complex/page|complex/rec/song/get|song/list/page)'
-      type: 'request'
-      argument: '{${args.Cookie},${args.MConfigInfo},${args.UserAgent}}'
-    - name: 'CloudMusic_vip'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/vipnewcenter/app/resource/newaccountpage'
-      type: 'request'
-      argument: '{${args.Cookie},${args.MConfigInfo},${args.UserAgent}}'
-    - name: 'CloudMusic_vip'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/w?e?api/(?:homepage/|v6/)?playlist/(?!(?:delete|subscribe|unsubscribe))'
-      type: 'request'
-      argument: '{${args.Cookie},${args.MConfigInfo},${args.UserAgent}}'
-    - name: 'CloudMusic_vip'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/vipauth/app/auth/(soundquality/)?query'
-      type: 'request'
+      timeout: 10
+      engine: 'auto'
       argument: '{${args.Cookie},${args.MConfigInfo},${args.UserAgent}}'
     - name: 'NeteaseMusic_ads'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/(?:batch|v2/resource/comment/floor/get)'
+      match: '^https?://(?:ipv4|interface\d?)\.music\.163\.com/eapi/(?:batch|v2/resource/comment/floor/get|link/(?:page/discovery/resource/show|position/show/resource)|user/follow/users/mixed/get)'
       type: 'response'
       require-body: true
+      max-size: 5242880
+      timeout: 10
+      engine: 'auto'
     - name: 'NeteaseMusic_ads'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/(?:homepage/block/page|link/page/rcmd/(?:block/resource/multi/refresh|resource/show))'
+      match: '^https?://(?:ipv4|interface\d?)\.music\.163\.com/eapi/(?:homepage/block/page|link/page/rcmd/(?:block/resource/multi/refresh|resource/show))'
       type: 'response'
       require-body: true
+      max-size: 5242880
+      timeout: 10
+      engine: 'auto'
       argument: '{${args.PRGG},${args.PRRK},${args.PRDRD},${args.PRSCVPT},${args.PRST},${args.PRRR},${args.HMPR},${args.PRMST},${args.PRCN}}'
     - name: 'NeteaseMusic_ads'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/link/home/framework/tab'
+      match: '^https?://(?:ipv4|interface\d?)\.music\.163\.com/eapi/link/home/framework/tab'
       type: 'response'
       require-body: true
+      max-size: 5242880
+      timeout: 10
+      engine: 'auto'
       argument: '{${args.MY},${args.DT},${args.FX},${args.GZ}}'
-    - name: 'NeteaseMusic_ads'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/link/page/discovery/resource/show'
-      type: 'response'
-      require-body: true
-    - name: 'NeteaseMusic_ads'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/link/position/show/resource'
-      type: 'response'
-      require-body: true
-    - name: 'NeteaseMusic_ads'
-      match: '^https?://(ipv4|interface\d?)\.music\.163\.com/eapi/user/follow/users/mixed/get'
-      type: 'response'
-      require-body: true
-rules:
-  - 'DOMAIN,iadmat.nosdn.127.net,REJECT'
-  - 'DOMAIN,iadmatapk.nosdn.127.net,REJECT'
-  - 'DOMAIN,iadmusicmat.music.126.net,REJECT'
-  - 'DOMAIN,iadmusicmatvideo.music.126.net,REJECT'
-  - 'DOMAIN,ipv4.music.163.com,REJECT'
-  - 'DOMAIN,ipv6.music.163.com,REJECT'
-  - 'DOMAIN,iad.g.163.com,REJECT'
-  - 'DOMAIN,iad.service.163.org,REJECT'
-  - 'DOMAIN,bdlog.tanx.com,REJECT'
+
 script-providers:
   CloudMusic_vip:
     url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/CloudMusic.vip.js'

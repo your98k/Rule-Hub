@@ -1,11 +1,30 @@
 name: '转转 去广告'
-desc: '转转 去广告，共 22 条规则。'
+desc: '转转遥测上报拦截，及开屏、首页、搜索、信息流与个人中心广告纯声明式净化，支持开关，需 MitM。'
 openUrl: 'https://apps.apple.com/app/id1055807259'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/ZhuanZhuan.png'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_home_splash:
+    type: switch
+    title: '净化开屏、弹窗与首页推广位'
+    description: '移除开屏广告、各类弹窗、首页横幅/挂件及新人专区；若需查看官方活动弹窗请关闭。'
+    default: true
+  clean_feed_search:
+    type: switch
+    title: '净化信息流、精选与搜索热词'
+    description: '清除信息流推广（type 29）、精选商品流及搜索推荐词/展位词；关闭后恢复原生推荐。'
+    default: true
+  clean_mine_config:
+    type: switch
+    title: '精简我的页模块、钱包与配置红点'
+    description: '钱包仅保留余额，工具栏剔除金融/租赁/分期推广，移除个人页卡片与 tab 红点；关闭则保留。'
+    default: true
 
 http:
   mitm:
@@ -15,27 +34,37 @@ http:
     - 'sentry.zhuanzhuan.com'
     - 'wkdcm1.tingyun.com'
     - 'wkrt.tingyun.com'
-  url-rewrite:
-    - '^https://app\.zhuanzhuan\.com/zz/v\d/zzlogic/(?:reportdautracking|reportVariousData|reportPushChannelStatus|reporttabclick) - reject-dict'
-    - '^https://lego\.zhuanzhuan\.com/(?:v1/coke|page/mark) - reject-dict'
-    - '^https://lego-tech\.zhuanzhuan\.com/(?:v1/coke-tech|page/mark-p-tech) - reject-dict'
-    - '^https://sentry\.zhuanzhuan\.com/api/\d+/envelope/ - reject-dict'
-    - '^https://wkdcm1\.tingyun\.com/(?:initMobileApp|getTaskDefs|reportSpanData) - reject-dict'
-    - '^https://wkrt\.tingyun\.com/getMobileRedirectHost - reject-dict'
+
+  mock:
+    - match: '^https://app\.zhuanzhuan\.com/zz/v\d/zzlogic/report(?:dautracking|VariousData|PushChannelStatus|tabclick)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://lego(?:-tech)?\.zhuanzhuan\.com/(?:v1/coke(?:-tech)?|page/mark(?:-p-tech)?)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://(?:sentry\.zhuanzhuan\.com/api/\d+/envelope/|wkdcm1\.tingyun\.com/(?:initMobileApp|getTaskDefs|reportSpanData)|wkrt\.tingyun\.com/getMobileRedirectHost)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://app\.zhuanzhuan\.com/zz/v\d/zzlogic/getOpenScreen response-jq .respData=null'
-    - '^https://app\.zhuanzhuan\.com/zzopen/popwindow/getallpopwin response-jq .respData.popWindow=null | .respData.bottomFloat=null | .respData.bubbleGuide=null | .respData.topOperation=null | .respData.topOperationIsOther=false'
-    - '^https://app\.zhuanzhuan\.com/api/zzlogic/cbchomepage response-jq .respData.topActBanner=null | .respData.leftPendant={} | .respData.operationCardArea=null | .respData.horizontalCard=null | .respData.newUserArea=null | .respData.redInfoBanner=null'
-    - '^https://app\.zhuanzhuan\.com/zzopen/zzbmlogic/queryFrontPageWindowInfo response-jq .respData.bannerInfo.data=[] | .respData.popupInfo={} | .respData.operatingInfo=[] | .respData.rightBanner=null | .respData.topAtmosphereV2.carouselList=[]'
-    - '^https://app\.zhuanzhuan\.com/zz/v\d/zzinfoshow/getfeedflowinfo response-jq .respData.infoData=((.respData.infoData // []) | map(select(.type!=29)))'
-    - '^https://app\.zhuanzhuan\.com/api/ptlogic/getnewcomerzoneentry response-jq .respData=null'
-    - '^https://app\.zhuanzhuan\.com/zzopen/zzbmlogic/getSearchHomePageConfig response-jq .respData.searchWords=[] | .respData.hotBrands=[] | .respData.hotSearch=[] | .respData.hotOrder=[]'
-    - '^https://app\.zhuanzhuan\.com/zz/transfer/getsearchword response-jq .respData.recommendword.data=[]'
-    - '^https://app\.zhuanzhuan\.com/zz/transfer/getsearchconfigdata response-jq .respData.goods=[] | .respData.officialCheckMindWordConfig={}'
-    - '^https://app\.zhuanzhuan\.com/api/zzlogic/getShowCaseWords response-jq .respData.showCaseData=[]'
-    - '^https://app\.zhuanzhuan\.com/zzx/transfer/getConfigInfo response-jq .respData.zzReport={} | .respData.questionnairePop=[]'
-    - '^https://app\.zhuanzhuan\.com/zzopen/ptuserlogic/getmymien response-jq .respData.bmNewInfo=null | .respData.activityField=null | .respData.miniActivityField=null | .respData.memberCenter=null | .respData.displayChoiceGoodsFeed=0 | .respData.walletArea.cardItems=((.respData.walletArea.cardItems // []) | map(select(.tokenId=="balance"))) | .respData.toolbarArea=((.respData.toolbarArea // []) | map(select(.tokenId!="3cInvest" and .tokenId!="quzuji" and .tokenId!="financial" and .tokenId!="fenqishagncheng" and .tokenId!="dianyuanzhaomu" and .tokenId!="offlStore" and .tokenId!="equity")))'
-    - '^https://app\.zhuanzhuan\.com/zz/v\d/zzusercenter/myprofilevariouscardsv2 response-jq .respData.cardList=[]'
-    - '^https://app\.zhuanzhuan\.com/zz/v\d/zzinfoshow/getchoicegoodsinfos response-jq .respData.infoData=[]'
-    - '^https://app\.zhuanzhuan\.com/zz/v\d/corecyclelogic/getredpointconfig response-jq .respData.showFlag=0 | .respData.picture=""'
-    - '^https://app\.zhuanzhuan\.com/zz/v\d/zzlogic/tabredpoint response-jq .respData={}'
+    - '^https://app\.zhuanzhuan\.com/(?:zz/v\d/zzlogic/getOpenScreen|api/ptlogic/getnewcomerzoneentry) response-jq if (${args.clean_home_splash} and type == "object") then .respData = null else . end'
+    - '^https://app\.zhuanzhuan\.com/zzopen/popwindow/getallpopwin response-jq if (${args.clean_home_splash} and type == "object" and (.respData | type) == "object") then .respData |= (.popWindow = null | .bottomFloat = null | .bubbleGuide = null | .topOperation = null | .topOperationIsOther = false) else . end'
+    - '^https://app\.zhuanzhuan\.com/api/zzlogic/cbchomepage response-jq if (${args.clean_home_splash} and type == "object" and (.respData | type) == "object") then .respData |= (.topActBanner = null | .leftPendant = {} | .operationCardArea = null | .horizontalCard = null | .newUserArea = null | .redInfoBanner = null) else . end'
+    - '^https://app\.zhuanzhuan\.com/zzopen/zzbmlogic/queryFrontPageWindowInfo response-jq if (${args.clean_home_splash} and type == "object" and (.respData | type) == "object") then .respData |= (.popupInfo = {} | .operatingInfo = [] | .rightBanner = null | (if (.bannerInfo | type) == "object" then .bannerInfo.data = [] else . end) | (if (.topAtmosphereV2 | type) == "object" then .topAtmosphereV2.carouselList = [] else . end)) else . end'
+    - '^https://app\.zhuanzhuan\.com/zz/v\d/zzinfoshow/getfeedflowinfo response-jq if (${args.clean_feed_search} and type == "object" and (.respData | type) == "object") then .respData.infoData = (if (.respData.infoData | type) == "array" then (.respData.infoData | map(select(type != "object" or .type? != 29))) else [] end) else . end'
+    - '^https://app\.zhuanzhuan\.com/zz/v\d/zzinfoshow/getchoicegoodsinfos response-jq if (${args.clean_feed_search} and type == "object" and (.respData | type) == "object") then .respData.infoData = [] else . end'
+    - '^https://app\.zhuanzhuan\.com/zzopen/zzbmlogic/getSearchHomePageConfig response-jq if (${args.clean_feed_search} and type == "object" and (.respData | type) == "object") then .respData |= (.searchWords = [] | .hotBrands = [] | .hotSearch = [] | .hotOrder = []) else . end'
+    - '^https://app\.zhuanzhuan\.com/zz/transfer/getsearchword response-jq if (${args.clean_feed_search} and type == "object" and (.respData | type) == "object" and (.respData.recommendword | type) == "object") then .respData.recommendword.data = [] else . end'
+    - '^https://app\.zhuanzhuan\.com/zz/transfer/getsearchconfigdata response-jq if (${args.clean_feed_search} and type == "object" and (.respData | type) == "object") then .respData |= (.goods = [] | .officialCheckMindWordConfig = {}) else . end'
+    - '^https://app\.zhuanzhuan\.com/api/zzlogic/getShowCaseWords response-jq if (${args.clean_feed_search} and type == "object" and (.respData | type) == "object") then .respData.showCaseData = [] else . end'
+    - '^https://app\.zhuanzhuan\.com/zzx/transfer/getConfigInfo response-jq if (${args.clean_mine_config} and type == "object" and (.respData | type) == "object") then .respData |= (.zzReport = {} | .questionnairePop = []) else . end'
+    - '^https://app\.zhuanzhuan\.com/zzopen/ptuserlogic/getmymien response-jq ["3cInvest","quzuji","financial","fenqishagncheng","dianyuanzhaomu","offlStore","equity"] as $drop_tools | if (${args.clean_mine_config} and type == "object" and (.respData | type) == "object") then .respData |= (.bmNewInfo = null | .activityField = null | .miniActivityField = null | .memberCenter = null | .displayChoiceGoodsFeed = 0 | (if (.walletArea | type) == "object" then .walletArea.cardItems = (if (.walletArea.cardItems | type) == "array" then (.walletArea.cardItems | map(select(type == "object" and .tokenId? == "balance"))) else [] end) else . end) | .toolbarArea = (if (.toolbarArea | type) == "array" then (.toolbarArea | map(select(type != "object" or ((.tokenId? // "") as $t | ($drop_tools | index($t)) == null)))) else [] end)) else . end'
+    - '^https://app\.zhuanzhuan\.com/zz/v\d/zzusercenter/myprofilevariouscardsv2 response-jq if (${args.clean_mine_config} and type == "object" and (.respData | type) == "object") then .respData.cardList = [] else . end'
+    - '^https://app\.zhuanzhuan\.com/zz/v\d/corecyclelogic/getredpointconfig response-jq if (${args.clean_mine_config} and type == "object" and (.respData | type) == "object") then .respData |= (.showFlag = 0 | .picture = "") else . end'
+    - '^https://app\.zhuanzhuan\.com/zz/v\d/zzlogic/tabredpoint response-jq if (${args.clean_mine_config} and type == "object") then .respData = {} else . end'

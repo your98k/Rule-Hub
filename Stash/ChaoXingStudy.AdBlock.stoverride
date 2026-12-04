@@ -3,8 +3,9 @@ desc: '超星学习通去开屏广告、首页推荐与友盟推送广告，支�
 author: 'your98k'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xuexitong.png'
 category: '🪐 去广告'
-date: '2026-11-23 17:36'
-version: '1.0.0'
+date: '2026-12-04'
+homepage: 'https://github.com/your98k/Rule-Hub'
+version: '2.0.0'
 
 arguments-version: 1
 arguments:
@@ -39,11 +40,18 @@ http:
     - 'ulogs.umeng.com'
     - 'msg.umengcloud.com'
     - 'cnlogs.umengcloud.com'
-  url-rewrite:
-    # 首页轮播/推荐广告
-    - '^https?://home-yd\.chaoxing\.com/apis/data/getAdsRecommend - reject-dict'
-    # 友盟 UPush 推送广告消息：拉取开屏广告、卡片广告与广告统计
-    - '^https?://(?:cnlogs|ulogs|msg)\.umeng(?:cloud)?\.com/admsg/ - reject-dict'
+  mock:
+    # 首页轮播/推荐广告与友盟 UPush 推送广告消息
+    - match: '^https?://home-yd\.chaoxing\.com/apis/data/getAdsRecommend'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https?://(?:cnlogs|ulogs|msg)\.umeng(?:cloud)?\.com/admsg/'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
   script:
     - name: chaoxing-appconfig-ad-strip
       match: '^https://learn\.chaoxing\.com/apis/service/appConfig'

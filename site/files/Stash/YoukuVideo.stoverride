@@ -1,43 +1,60 @@
 name: '优酷视频 去广告'
-desc: '优酷视频 去广告，含广告域名拦截与播放页广告字段清理。'
-openUrl: 'https://apps.apple.com/app/id336141475'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/youkushipin.png
+desc: '优酷广告域建连前分层拦截与播放页广告、水印及推送弹窗配置纯声明式净化，支持开关，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id336141475'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/youkushipin.png'
 category: '去广告'
-date: '2026-11-16'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  domain_policy:
+    type: select
+    title: '广告域建连前拦截策略'
+    description: '对优酷广告投放与阿里系推广域名的建连前处理方式；推荐静默丢弃避免频繁重试。'
+    default: 'REJECT-DROP'
+    options:
+      - value: 'REJECT-DROP'
+        label: '静默丢弃（推荐）'
+      - value: 'REJECT'
+        label: '立即拒绝'
+  clean_player_ads:
+    type: switch
+    title: '清理播放页广告与推送弹窗字段'
+    description: '移除播放详情响应中的贴片广告、角标水印字段及推送提示弹窗配置；若播放异常请关闭。'
+    default: true
 
 rules:
   - 'DOMAIN,push.m.youku.com,DIRECT'
   - 'DOMAIN,un-acs.youku.com,DIRECT'
   - 'DOMAIN,dorangesource.alicdn.com,DIRECT'
-  - 'DOMAIN,h-adashx.ut.taobao.com,REJECT'
-  - 'DOMAIN,adx-core.youku.com,REJECT'
-  - 'DOMAIN,adx-open-service.youku.com,REJECT'
-  - 'DOMAIN,yk-ssp.ad.youku.com,REJECT'
-  - 'DOMAIN,cad.youku.com,REJECT'
-  - 'DOMAIN,ykad-data.youku.com,REJECT'
-  - 'DOMAIN,amdc.m.youku.com,REJECT'
-  - 'DOMAIN,nbsdk-baichuan.alicdn.com,REJECT'
-  - 'DOMAIN,youku-crm-product.youku.com,REJECT'
-  - 'DOMAIN,dr-danmu.youku.com,REJECT'
-  - 'DOMAIN,group-ssl-danmu-ori.youku.com,REJECT'
-  - 'DOMAIN,m.atm.youku.com,REJECT'
-  - 'DOMAIN,mc.atm.youku.com,REJECT'
-  - 'DOMAIN,vali-g1.cp31.ott.cibntv.net,REJECT'
-  - 'DOMAIN,vali-ugc.cp31.ott.cibntv.net,REJECT'
-  - 'DOMAIN-SUFFIX,iyes.youku.com,REJECT'
-  - 'DOMAIN,adsmind.ugdtimg.com,REJECT'
-  - 'DOMAIN,pre-acs.youku.com,REJECT'
-  - 'DOMAIN,youku-acs.m.taobao.com,REJECT'
+  - 'DOMAIN,h-adashx.ut.taobao.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,adx-core.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,adx-open-service.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,yk-ssp.ad.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,cad.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ykad-data.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,amdc.m.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,nbsdk-baichuan.alicdn.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,youku-crm-product.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,dr-danmu.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,group-ssl-danmu-ori.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,m.atm.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,mc.atm.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,vali-g1.cp31.ott.cibntv.net,${args.domain_policy},pre-matching'
+  - 'DOMAIN,vali-ugc.cp31.ott.cibntv.net,${args.domain_policy},pre-matching'
+  - 'DOMAIN-SUFFIX,iyes.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,adsmind.ugdtimg.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,pre-acs.youku.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,youku-acs.m.taobao.com,${args.domain_policy},pre-matching'
 
 http:
   mitm:
     - 'push.m.youku.com'
     - 'un-acs.youku.com'
+
   body-rewrite:
-    - '^https://un-acs\.youku\.com/gw/mtop\.youku\.play\.ups\.appinfo\.get response-json-del data.data.ad'
-    - '^https://un-acs\.youku\.com/gw/mtop\.youku\.play\.ups\.appinfo\.get response-json-del data.data.watermark'
-    - '^https://un-acs\.youku\.com/gw/mtop\.youku\.play\.ups\.appinfo\.get response-json-del data.data.ykad'
-    - '^https://push\.m\.youku\.com/collect-api/get_push_interval_config_wx\? response-json-del data.tipContent'
-    - '^https://push\.m\.youku\.com/collect-api/get_push_interval_config_wx\? response-json-del data.tipContentNew'
+    - '^https://un-acs\.youku\.com/gw/mtop\.youku\.play\.ups\.appinfo\.get response-jq if (${args.clean_player_ads} and type == "object" and (.data | type) == "object" and (.data.data | type) == "object") then .data.data |= del(.ad, .watermark, .ykad) else . end'
+    - '^https://push\.m\.youku\.com/collect-api/get_push_interval_config_wx\? response-jq if (${args.clean_player_ads} and type == "object" and (.data? | type) == "object") then .data |= del(.tipContent, .tipContentNew) else . end'

@@ -1,17 +1,26 @@
 name: '豆瓣 去广告'
-desc: '豆瓣 去广告，共 3 条规则。'
+desc: '豆瓣开屏广告接口及京东投放素材图片/视频拦截纯声明式改写，需 MitM。'
 openUrl: 'https://apps.apple.com/app/id332788690'
-author: 'your98k'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/DouBan.png'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
 
 http:
   mitm:
     - '*.360buyimg.com'
     - 'api.douban.com'
-  url-rewrite:
-    - '^https://storage\.360buyimg\.com/material-video/video/[a-f0-9]{32}\.mp4$ - reject-dict'
-    - '^https://img\d+\.360buyimg\.com/pop/jfs/t\d+/\d+/\d+/\d+/\d+/[A-Za-z0-9]{10,40}/[A-Za-z0-9]{10,40}\.jpg$ - reject-dict'
-    - '^https://api\.douban\.com/v2/app_ads - reject-dict'
+
+  mock:
+    - match: '^https://(?:storage\.360buyimg\.com/material-video/video/[a-f0-9]{32}\.mp4$|img\d+\.360buyimg\.com/pop/jfs/t\d+/\d+/\d+/\d+/\d+/[A-Za-z0-9]{10,40}/[A-Za-z0-9]{10,40}\.jpg$)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://api\.douban\.com/v2/app_ads'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
