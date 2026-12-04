@@ -11,17 +11,29 @@ http:
     - match: '^https://asserts\.avple\.tv/file/avple-images/ad\.js'
       status-code: 404
       base64: ''
-    - match: '^https://cn\.pornhub\.com/(?:interstitial|_xa/ads)'
+    - match: '^https://cn\.pornhub\.com/_xa/ads'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{}'
+  url-rewrite:
+    - '^https://cn\.pornhub\.com/interstitial\?[^#]*\bviewkey=([A-Za-z0-9]+).* https://cn.pornhub.com/view_video.php?viewkey=$1 302'
+  body-rewrite:
+    - '^https://(?:www|m)\.baidu\.com(?:/|/\?(?:tn=&)?from=\d+\w)?$ response-replace-regex </head> <style>#s_wrap,#s_main,#bottom_layer,.s-hotsearch-wrapper,#s-hotsearch-wrapper,.news-wrapper,#page-copyright,.callicon-wrap,#index-card,.blank-frame,.rec-wrapper,#water-container,.c-recomm-wrap,.ecom-ad-wrapper,.ec_ad_results,[data-module="feed"],[data-module="hot"]{display:none!important}</style></head>'
+    - '^https://zhidao\.baidu\.com/(?:question|index|\?fr|\?word) response-replace-regex <head> <head><style>.ec_ad_results,.ad-icon,.wpbyuwfarr-ecom-ads,div[class*=fc-][tplid],.w-question-list[data-sign],.ec-ad{display:none!important}</style>'
+    - '^https://missav\.(?:ai|fans|ws)/(?!favicon)(?!(?:build|fonts|img|js|api|cdn-cgi)/). response-replace-regex <script[^>]*tsyndicate\.com[^>]*>[\s\S]*?</script> <!----> <script[^>]*>[^<]*(?:TSOutstreamVideo|htmlAds)[^<]*</script> <!---->'
+    - '^https://missav\.(?:ai|fans|ws)/(?!favicon)(?!(?:build|fonts|img|js|api|cdn-cgi)/). response-replace-regex </head> <style>.lg\:block,.lg\:hidden,a[href*="//bit.ly/"],div[x-init*="#genki-counter\000027"],div:has(a[href*="go.myavlive.com"]),[x-show$="video_details\000027"]>div>ul,div[style*="width:\000020300px;\000020height:\000020250px;"],.relative>div[x-init*="campaignId=under_player"],div[x-show^=recommendItems]~div[class]:has(>div>div.mx-auto>div.flex>a[rel^=sponsored]),div>a[href^="https://missav"][href$="/vip"],div>a[href*="myavlive.com"],div.space-y-6.mb-6{display:none!important}</style><script>(()=>{document.addEventListener("ready",()=>{window.open=()=>{};((p)=>{if(p)window.player.pause=()=>{document.hasFocus()&&p()}})(window.player?.pause)})})();</script></head>'
+    - '^https://cn\.pornhub\.com/(?!.*(?:_xa/|cdn-cgi/|\.(?:js|css|jpg|jpeg|png|webp|gif|svg|ico|woff2?|mp4|m3u8|ts|json)(?:\?|$))) response-replace-regex <style>body\.blurredAVModal\{[^<]*?</style> <!----> <style>\s*#ageDisclaimerOverlay,#ageVerificationOverlay\{[\s\S]*?</style> <!----> \b(?:blurredAVModal|is-blurred)\b ph-unblurred <div\s+id="ageDisclaimerOverlay"[^>]*></div> <!----> \binitModal\(\); void(0); <script\b[^>]*>\s*var\s+tjPreloadAds\s*=[\s\S]*?</script> <!----> <script\b[^>]*>\s*var\s+tjEmbeddedAdsDuration\s*=[\s\S]*?</script> <!----> <script\b[^>]*\bsrc="[^"]*trafficjunky[^"]*"[^>]*>\s*</script> <!----> <ins\b[^>]*\badsbytrafficjunky\b[^>]*>[\s\S]*?</ins> <!----> (["\x27\s])js-popUnder(["\x27\s]) $1js-noop$2 (["\x27\s])js-pop(["\x27\s]) $1js-noop$2 "adRollGlobalConfig":\[(?:[^\[\]{}]|\[[^\]]*\]|\{[^{}]*\})*\] "adRollGlobalConfig":[] ("adOutstreamGlobalConfig":\{(?:[^{}]|\[[^\]]*\])*"json":")[^"]*(") $1$2'
+    - '^https://cn\.pornhub\.com/(?!.*(?:_xa/|cdn-cgi/|\.(?:js|css|jpg|jpeg|png|webp|gif|svg|ico|woff2?|mp4|m3u8|ts|json)(?:\?|$))) response-replace-regex </head> <style>#ageDisclaimerOverlay,#ageVerificationOverlay,#js-ageDisclaimerModal,.ageDisclaimer,ins.adsbytrafficjunky,div.rdisc5k,div.rdisc5aa,div.watchpageAd,li.rdisc5,li.js-nativeTjMob,.abovePlayerButtons,.abovePlayerButtonsWrapper,div.trendingPillsTitle,.relatedSearchTermsWrapper,.adsRemoveButtonWrapper,.gtm-event-header-paidtabs{display:none!important}body.blurredAVModal,body.is-blurred{filter:none!important;opacity:1!important}div.tabWrapper>.tabFilterWrapper,.tabFilterWrapper{position:static!important}</style></head>'
   mitm:
   - 'asserts.avple.tv'
   - 'e-hentai.org'
   - 'exhentai.org'
   - '*.pornhub.com'
   - 'boxer.baidu.com'
+  - 'm.baidu.com'
+  - 'www.baidu.com'
+  - 'zhidao.baidu.com'
   - 'www.hgeme.com'
   - 'www.xn--wcv59z.com'
   - 'yhg007.com'
@@ -31,6 +43,9 @@ http:
   - 'javranking.cc'
   - 'hanime1.me'
   - 'javdb.com'
+  - 'missav.ai'
+  - 'missav.fans'
+  - 'missav.ws'
   - 'd.xyz'
   script:
   - name: 'webpage_hanime'
