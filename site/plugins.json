@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05 09:53",
+  "generated_at": "2026-12-05 09:56",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
@@ -124,7 +124,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/MeituanWaimai.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/2f7a28c8ca-MeituanWaimai.png"
     },
     {
       "id": "weibo-stash",
@@ -235,7 +236,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/AdBlock.Unified.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/f40f13e34d-AdBlock.png"
     },
     {
       "id": "aihuishou-stash",
