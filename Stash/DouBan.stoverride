@@ -1,26 +1,46 @@
 name: '豆瓣 去广告'
-desc: '豆瓣开屏广告接口及京东投放素材图片/视频拦截纯声明式改写，需 MitM。'
+desc: '豆瓣开屏广告：拦广告池接口、掐断素材，需 MitM；装后请清一次豆瓣缓存'
 openUrl: 'https://apps.apple.com/app/id332788690'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/DouBan.png'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-12-04'
-version: '2.0.0'
+date: '2026-12-05'
+version: '2.1.0'
+
+# 7.139.0 实测：开屏是「广告池」模型。splash_show 只做竞价与曝光上报，
+# 候选广告（素材地址 + time_span + 计费价）早已落在 App 本地池里，冷启动直接取用。
+# 单靠 mock 接口只能挡住新广告入池，所以素材位必须一起掐断。
+# 升级到本版本后请清理一次豆瓣缓存或重装，清空存量池，否则旧池里的广告仍会展示一次。
+
+rules:
+  # 穿山甲 / 优量汇等第三方广告 SDK 拉取接口，建连前直接断，不进 HTTP 引擎、不占内存
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT,pre-matching'
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT,pre-matching'
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT,pre-matching'
+  # 快手联盟开屏素材（实测 p66-ad.adkwai.com）
+  - 'DOMAIN-SUFFIX,adkwai.com,REJECT,pre-matching'
 
 http:
   mitm:
-    - '*.360buyimg.com'
     - 'api.douban.com'
+    - 'img*.doubanio.com'
+    - '*.adkwai.com'
+    - '*.360buyimg.com'
 
   mock:
-    - match: '^https://(?:storage\.360buyimg\.com/material-video/video/[a-f0-9]{32}\.mp4$|img\d+\.360buyimg\.com/pop/jfs/t\d+/\d+/\d+/\d+/\d+/[A-Za-z0-9]{10,40}/[A-Za-z0-9]{10,40}\.jpg$)'
-      status-code: 200
-      headers:
-        Content-Type: 'application/json; charset=utf-8'
-      text: '{}'
+    # 覆盖 /v2/app_ads 与 /v2/app_ads/splash_show（正则前缀匹配）
     - match: '^https://api\.douban\.com/v2/app_ads'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{}'
+
+  url-rewrite:
+    # 豆瓣自有开屏素材（实测 img3.doubanio.com/view/dale-online/dale_ad/...）
+    - '^https://img[0-9]+\.doubanio\.com/view/dale-online/ - reject-img'
+    # 快手联盟素材
+    - '^https://[^/]+\.adkwai\.com/ - reject-img'
+    # 京东投放素材（旧版只 mock 了特定路径且返回 JSON，图片位拿 JSON 会解析失败，改为 1×1 GIF）
+    - '^https://img[0-9]+\.360buyimg\.com/pop/ - reject-img'
+    - '^https://storage\.360buyimg\.com/material-video/ - reject-img'
