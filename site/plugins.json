@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05 09:51",
+  "generated_at": "2026-12-05 09:53",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
@@ -74,7 +74,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/MCloud.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/8c7564e1db-chinamobilemcloud.png"
     },
     {
       "id": "meituanwaimai-stash",
