@@ -1,8 +1,139 @@
 {
-  "generated_at": "2026-12-04 15:53",
+  "generated_at": "2026-12-05 08:20",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
+    {
+      "id": "baidumap-stash",
+      "name": "百度地图去广告",
+      "desc": "百度地图开屏、打车营销、周边推广与我的页净化，支持分模块开关（需去签名校验版本与 MitM）。",
+      "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/BaiduMap.png",
+      "iconUrl": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/BaiduMap.png",
+      "date": "2026-12-05",
+      "version": "2.2.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 2,
+      "mitmHosts": [
+        "newclient.map.baidu.com",
+        "yongche.baidu.com",
+        "ecom.map.baidu.com",
+        "maphotel.baidu.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BaiduMap.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/BaiduMap.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/BaiduMap.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BaiduMap.stoverride"
+      },
+      "imageUrl": "./assets/icons/7e881e9c6b-BaiduMap.png"
+    },
+    {
+      "id": "meituanwaimai-stash",
+      "name": "美团外卖 去广告",
+      "desc": "v1.2.0 实测无开屏；启用前请关闭个性化广告并清一次 App 缓存，否则会白屏 3 秒。需 MitM。",
+      "icon": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/MeituanWaimai.png",
+      "iconUrl": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/MeituanWaimai.png",
+      "date": "2026-12-05",
+      "version": "1.2.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 143,
+      "mitmHosts": [
+        "wmapi.meituan.com",
+        "wmapi-mt.meituan.com",
+        "wmapi-sg.meituan.com",
+        "dpapi.waimai.meituan.com",
+        "mt.waimai.meituan.com",
+        "i.waimai.meituan.com",
+        "adapi.waimai.meituan.com",
+        "promote.waimai.meituan.com",
+        "scapi.waimai.meituan.com",
+        "hcapi.waimai.meituan.com",
+        "mgm.meituan.com",
+        "creditcard-fin.meituan.com",
+        "p0.meituan.net",
+        "p1.meituan.net",
+        "p2.meituan.net",
+        "img.meituan.net"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/MeituanWaimai.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/MeituanWaimai.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/MeituanWaimai.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/MeituanWaimai.stoverride"
+      }
+    },
+    {
+      "id": "weibo-stash",
+      "name": "微博去广告",
+      "desc": "微博与微博国际版原生净化，覆盖开屏、信息流、评论、热搜、超话与个人页（需 Stash 3.7+）。",
+      "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/WeiBo.png",
+      "iconUrl": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/WeiBo.png",
+      "date": "2026-12-05",
+      "version": "2.2.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 38,
+      "mitmHosts": [
+        "*.uve.weibo.com",
+        "api.weibo.cn",
+        "api.weibo.com",
+        "card.weibo.com",
+        "mapi.weibo.cn",
+        "mapi.weibo.com",
+        "new.vip.weibo.cn",
+        "weibo.com",
+        "weibointl.api.weibo.cn",
+        "weibointl.api.weibo.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/WeiBo.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/WeiBo.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/WeiBo.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/WeiBo.stoverride"
+      },
+      "imageUrl": "./assets/icons/6f33153377-WeiBo.png"
+    },
     {
       "id": "123pan-stash",
       "name": "123云盘 去广告",
@@ -186,44 +317,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Amap.stoverride"
       },
       "imageUrl": "./assets/icons/db4daa2b59-Amap.png"
-    },
-    {
-      "id": "baidumap-stash",
-      "name": "百度地图去广告",
-      "desc": "百度地图开屏、打车营销、周边推广与我的页净化，支持分模块开关（需去签名校验版本与 MitM）。",
-      "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/BaiduMap.png",
-      "iconUrl": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/BaiduMap.png",
-      "date": "2026-12-04",
-      "version": "2.1.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 1,
-      "mitmHosts": [
-        "newclient.map.baidu.com",
-        "yongche.baidu.com",
-        "ecom.map.baidu.com",
-        "maphotel.baidu.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BaiduMap.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/BaiduMap.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/BaiduMap.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BaiduMap.stoverride"
-      },
-      "imageUrl": "./assets/icons/7e881e9c6b-BaiduMap.png"
     },
     {
       "id": "baidunetdisk-stash",
@@ -3349,52 +3442,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/WebPage.stoverride"
       },
       "imageUrl": "./assets/icons/dee5d01bce-Alook.png"
-    },
-    {
-      "id": "weibo-stash",
-      "name": "微博去广告",
-      "desc": "微博与微博国际版原生净化，覆盖开屏、信息流、评论、热搜、超话与个人页（需 Stash 3.7+）。",
-      "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/WeiBo.png",
-      "iconUrl": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/WeiBo.png",
-      "date": "2026-12-04",
-      "version": "2.1.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 35,
-      "mitmHosts": [
-        "*.api.weibo.cn",
-        "*.api.weibo.com",
-        "*.uve.weibo.com",
-        "api.weibo.cn",
-        "api.weibo.com",
-        "card.weibo.com",
-        "mapi.weibo.cn",
-        "mapi.weibo.com",
-        "new.vip.weibo.cn",
-        "weibo.com",
-        "weibointl.api.weibo.cn",
-        "weibointl.api.weibo.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/WeiBo.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/WeiBo.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/WeiBo.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/WeiBo.stoverride"
-      },
-      "imageUrl": "./assets/icons/6f33153377-WeiBo.png"
     },
     {
       "id": "xiaocan-stash",
