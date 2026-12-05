@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05 09:56",
+  "generated_at": "2026-12-05 10:42",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
@@ -40,6 +40,44 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BaiduMap.stoverride"
       },
       "imageUrl": "./assets/icons/7e881e9c6b-BaiduMap.png"
+    },
+    {
+      "id": "douban-stash",
+      "name": "豆瓣 去广告",
+      "desc": "豆瓣开屏广告：拦广告池接口、掐断素材，需 MitM；装后请清一次豆瓣缓存",
+      "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/DouBan.png",
+      "iconUrl": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/DouBan.png",
+      "date": "2026-12-05",
+      "version": "2.1.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 4,
+      "mitmHosts": [
+        "api.douban.com",
+        "img*.doubanio.com",
+        "*.adkwai.com",
+        "*.360buyimg.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DouBan.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/DouBan.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/DouBan.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DouBan.stoverride"
+      },
+      "imageUrl": "./assets/icons/b5bbbb8ece-DouBan.png"
     },
     {
       "id": "mcloud-stash",
@@ -134,7 +172,7 @@
       "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/WeiBo.png",
       "iconUrl": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/WeiBo.png",
       "date": "2026-12-05",
-      "version": "2.2.0",
+      "version": "2.2.1",
       "tags": [
         "Stash 覆写",
         "去广告"
@@ -1218,42 +1256,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DingDongMaiCai.stoverride"
       },
       "imageUrl": "./assets/icons/5d62c45bfa-DingDongMaiCai.png"
-    },
-    {
-      "id": "douban-stash",
-      "name": "豆瓣 去广告",
-      "desc": "豆瓣开屏广告接口及京东投放素材图片/视频拦截纯声明式改写，需 MitM。",
-      "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/DouBan.png",
-      "iconUrl": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/DouBan.png",
-      "date": "2026-12-04",
-      "version": "2.0.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 0,
-      "mitmHosts": [
-        "*.360buyimg.com",
-        "api.douban.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DouBan.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/DouBan.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/DouBan.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DouBan.stoverride"
-      },
-      "imageUrl": "./assets/icons/b5bbbb8ece-DouBan.png"
     },
     {
       "id": "douyin-hk-stash",

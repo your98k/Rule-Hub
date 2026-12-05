@@ -4,7 +4,7 @@ category: '去广告'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/WeiBo.png'
 openUrl: 'https://apps.apple.com/cn/app/id350962117'
 date: '2026-12-05'
-version: '2.2.0'
+version: '2.2.1'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 
@@ -66,7 +66,29 @@ http:
   header-rewrite:
     - '^https?://m?api\.weibo\.c(?:n|om)/\d/(?:cardlist(?:\?|$)|checkin/show|client/publisher_list|comments/build_comments|container/asyn|direct_messages/user_list|flow(?:list|page)(?:\?|$)|friendships/|groups/allgroups/v2|messageflow/notice|page\?|profile/(?:container_timeline|dealatt|me(?:\?|$)|statuses/tab|userinfo)|push/active|search/(?:container_timeline|finder(?:\?|$))|searchall(?:\?|$)|shproxy/chaohua/discovery/searchactive|statuses/(?:comments_expand_child|container_detail\?|container_detail_comment|container_timeline|extend(?:\?|$)|repost_timeline|show(?:\?|$)|unread_hot_timeline)|ug/checkin/stream|video/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)|!/huati/discovery_home_bottom_channels) request-replace Accept-Encoding gzip'
   mock:
-    - match: '^https?://(?:m?api\.weibo\.c(?:n|om)/(?:\d/(?:statuses/(?:container_positive|push_info)|push/info|!/(?:search/finder_nav_polling|sug/list/finderchange|was/finder/searchbarchange)\?)|.*media_homelist|.*finder/searchbarchange)|boot(?:preload|realtime)\.uve\.weibo\.com/v\d/ad/realtime)'
+    # 开屏：必须返回与真实包同构的空广告。自造精简结构会被 App 判为无效、
+    # 继续吃本地缓存的创意素材（实测 cached_ad.ads 里有 19 条不删，开屏照出）。
+    - match: '^https?://[^/]+\.uve\.weibo\.com/wbapplua/wbpullad\.lua'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"cached_ad":{"ads":[],"delete_days":7}}'
+    - match: '^https?://[^/]+\.uve\.weibo\.com/v[12]/ad/preload'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":200,"background_interval":5,"last_ad_show_interval":1800,"realtime_api_timeout":1000,"realtime_video_stall_time":300,"foreground_req_preload":true,"disable_show_lfid_list":[],"realtime_stop_conf":{"api_timeout":1000,"request_interval":86400},"ads":[]}'
+    - match: '^https?://[^/]+\.uve\.weibo\.com/(?:v\d/ad/realtime|.*preload/get_ad)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":200,"ads":[],"realtime_stop_conf":{"api_timeout":1000,"request_interval":86400}}'
+    - match: '^https?://[^/]+\.uve\.weibo\.com/interface/sdk/sdkad\.php'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"ads":[],"show_push_splash_ad":false,"needlocation":false,"background_delay_display_time":31536000,"lastAdShow_delay_display_time":31536000,"realtime_ad_video_stall_time":0,"realtime_ad_timeout_duration":0}OK'
+    - match: '^https?://(?:m?api\.weibo\.c(?:n|om)/(?:\d/(?:statuses/(?:container_positive|push_info)|push/info|!/(?:search/finder_nav_polling|sug/list/finderchange|was/finder/searchbarchange)\?)|.*media_homelist|.*finder/searchbarchange))'
       status-code: 200
       base64: ''
     - match: '^https?://sdkapp\.uve\.weibo\.com/interface/sdk/(?:sdkconfig\.php|get-lbs-cell-info\.php)'
@@ -1378,7 +1400,7 @@ rules:
   - 'DOMAIN-SUFFIX,biz.weibo.com,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,click.uve.weibo.com,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,datacollection.uve.weibo.com,REJECT,pre-matching'
-  - 'DOMAIN,dns.weibo.cn,REJECT,pre-matching'
+  - 'DOMAIN,dns.weibo.cn,DIRECT'
   - 'DOMAIN-SUFFIX,dsp.edm.weibo.cn,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,game.weibo.cn,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,game.weibo.com,REJECT,pre-matching'
