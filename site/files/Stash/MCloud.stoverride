@@ -1,0 +1,42 @@
+name: '中国移动云盘 去广告'
+desc: '开屏、首页与存储盘 banner、搜索推荐位、营销弹窗去广告；按广告位精准置空，不破坏文件选择与知识库导入。'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/chinamobilemcloud.png'
+category: '去广告'
+date: '2026-12-05'
+version: '1.0.0'
+
+arguments-version: 1
+arguments:
+  AIRecommend:
+    type: switch
+    title: '[AI] 隐藏推荐位'
+    default: false
+    description: 'AI 小天聚合页入口、快捷指令内容、图片类工具推荐、AI 修图漫画风广告位、AI 专家推荐区、MClaw 订购引导卡片。属于运营推荐位，与对话功能无关。'
+  MessageCenter:
+    type: switch
+    title: '[消息] 隐藏营销信件'
+    default: false
+    description: '清空「消息」中心的运营推送（会员日、抽奖、活动提醒）。系统通知与分享提醒不受影响。'
+
+http:
+  mitm:
+    - 'ad.mcloud.139.com'
+    - 'mrp.mcloud.139.com'
+    - 'dc.cmicapm.com:7080'
+
+  body-rewrite:
+    # 核心广告位：188 常规营销弹窗 / 2206 启动页开屏 / 2904 首页 banner
+    # 2906 搜索页推荐 / 9810 会员开通弹窗 / 66550 功能推荐区 / 66714 存储盘 banner
+    # 数组型响应按 adPosId 剔除条目；对象型响应把对应 key 的数组置空，保留 key 本身
+    # 同路径下的功能配置（66552 文件选择弹窗、66555 知识库导入格式等）不在名单内，原样放行
+    - '^https://ad\.mcloud\.139\.com/advertapi/ response-jq .body |= (if type=="object" then with_entries(.key as $k | if ([188,2206,2904,2906,9810,66550,66714]|index(($k|tonumber?)//-1)) then .value=[] else . end) elif type=="array" then map(((.adpostid // .adPosId) // -1) as $p | if ([188,2206,2904,2906,9810,66550,66714]|index($p)) then (if has("adverts") then .adverts=[] else empty end) else . end) else . end)'
+    # AI 运营推荐位（开关控制；关闭时该条只回写原样，不产生变化）
+    - '^https://ad\.mcloud\.139\.com/advertapi/ response-jq if "${args.AIRecommend}"=="true" then (.body |= (if type=="object" then with_entries(.key as $k | if ([66165,66168,66172,66572,66718,66730]|index(($k|tonumber?)//-1)) then .value=[] else . end) elif type=="array" then map(((.adpostid // .adPosId) // -1) as $p | if ([66165,66168,66172,66572,66718,66730]|index($p)) then (if has("adverts") then .adverts=[] else empty end) else . end) else . end)) else . end'
+    # 消息中心营销信件（开关控制）
+    - '^https://mrp\.mcloud\.139\.com/mc/mc-client-service/openapi/letter/query response-jq if "${args.MessageCenter}"=="true" then (.data = []) else . end'
+
+  url-rewrite:
+    # cmicapm 弹窗规则下发，返回 {} 表示无规则
+    - '^https?://dc\.cmicapm\.com:7080/gmp/ - reject-dict'

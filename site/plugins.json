@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05 08:20",
+  "generated_at": "2026-12-05 09:51",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
@@ -40,6 +40,41 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BaiduMap.stoverride"
       },
       "imageUrl": "./assets/icons/7e881e9c6b-BaiduMap.png"
+    },
+    {
+      "id": "mcloud-stash",
+      "name": "中国移动云盘 去广告",
+      "desc": "开屏、首页与存储盘 banner、搜索推荐位、营销弹窗去广告；按广告位精准置空，不破坏文件选择与知识库导入。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/chinamobilemcloud.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/chinamobilemcloud.png",
+      "date": "2026-12-05",
+      "version": "1.0.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 0,
+      "mitmHosts": [
+        "ad.mcloud.139.com",
+        "mrp.mcloud.139.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/MCloud.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/MCloud.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/MCloud.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/MCloud.stoverride"
+      }
     },
     {
       "id": "meituanwaimai-stash",
