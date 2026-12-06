@@ -1,5 +1,4 @@
 # Stash 覆写：Reven（RevenueCat / Superwall / Adapty 内购解锁）
-# 适配自 Loon 插件 https://reven.jsforbaby.workers.dev/reven/reven.lpx
 #
 # 映射说明：
 #   Loon [Script] http-request … script-path=   → Stash http.script（type: request + require-body）

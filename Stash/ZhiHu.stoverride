@@ -5,9 +5,6 @@ homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id432274380'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/zhihu.png'
 category: '去广告'
-# 由 Loon 插件自动转换：ZhiHu.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：RuCu6[https://github.com/RuCu6], blackmatrix7[https://github.com/blackmatrix7], 🅥[https://github.com/
 http:
   mitm:
     - '*.zhihu.com'

@@ -1,5 +1,3 @@
-# 上游作者：VirgilClyne (https://github.com/VirgilClyne)；Stash 原生参数适配：your98k
-# Adapted from Biliverse upstream release; no CA or base policy groups replaced.
 name: '🪐 Biliverse: ⚙️ Enhanced · 原生参数版'
 desc: '中国站界面与功能增强，支持原生参数及 App 内详细设置（需 Stash 3.7+）。'
 openUrl: https://biliverse.github.io/guide/enhanced

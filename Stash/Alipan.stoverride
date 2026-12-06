@@ -5,9 +5,6 @@ homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id1494661473'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/alidrive.png'
 category: '去广告'
-# 由 Loon 插件自动转换：Alipan.lpx
-# 上游主页：https://loonlab.103516.xyz/Plugin/
-# 原作者：RuCu6[https://github.com/RuCu6], 🅥[https://github.com/
 http:
   mitm:
     - '*api.alipan.com'
