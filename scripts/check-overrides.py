@@ -119,12 +119,31 @@ def _selftest():
             False,
             'arguments',
         ),
+        (
+            "bad-category-emoji.stoverride",
+            "http:\n  mitm:\n    - 'api.example.com'\n",
+            True,
+            'category',
+        ),
+        (
+            "bad-category-missing.stoverride",
+            "http:\n  mitm:\n    - 'api.example.com'\n",
+            True,
+            'category',
+        ),
     ]
-    head = "name: '自检样本'\ndesc: '静态校验自检'\nauthor: 'your98k'\nicon: 'https://example.com/icon.png'\n"
+    head = "name: '自检样本'\ndesc: '静态校验自检'\nauthor: 'your98k'\nicon: 'https://example.com/icon.png'\ncategory: '去广告'\n"
+    head_no_cat = "name: '自检样本'\ndesc: '静态校验自检'\nauthor: 'your98k'\nicon: 'https://example.com/icon.png'\n"
+    head_emoji = "name: '自检样本'\ndesc: '静态校验自检'\nauthor: 'your98k'\nicon: 'https://example.com/icon.png'\ncategory: '去广告 🎬'\n"
     bad = 0
     for fn, body, should_flag, kw in cases:
         tmp = tempfile.mkdtemp(prefix='override-selftest-')
-        open(os.path.join(tmp, fn), 'w', encoding='utf-8').write(head + body)
+        h = head
+        if fn == 'bad-category-missing.stoverride':
+            h = head_no_cat
+        elif fn == 'bad-category-emoji.stoverride':
+            h = head_emoji
+        open(os.path.join(tmp, fn), 'w', encoding='utf-8').write(h + body)
         r = subprocess.run([sys.executable, os.path.abspath(__file__), tmp],
                            capture_output=True, text=True)
         out = r.stdout + r.stderr
@@ -199,6 +218,13 @@ def main():
             issues.append((f, 'author', f"应统一为 your98k，实际 {d['author'][:30]}"))
         if 'icon' not in d:
             issues.append((f, 'icon', '缺失（应指向可访问的图片）'))
+        # category 是画廊标签的唯一来源：缺了卡片上只剩「Stash 覆写」一个标签
+        if not d.get('category'):
+            issues.append((f, 'category', '缺失（画廊标签为空，应填「去广告」等）'))
+        elif '去广告' in str(d.get('category')) and any(
+                ord(c) > 0x2100 and not ('\u4e00' <= c <= '\u9fff')
+                for c in str(d.get('category'))):
+            issues.append((f, 'category', '「去广告」标签不带 emoji'))
         # 展示字段必须是字符串：Stash 遇到非字符串会直接报 value must be a string
         for k in ('name', 'desc', 'author', 'category', 'date', 'version',
                   'icon', 'openUrl', 'homepage'):
