@@ -1,13 +1,26 @@
-// Stash adaptation of ZenmoFeiShi/Qx Txvideoad.js
-// Upstream SHA256: 1c8d1129acbdc4f61098463eef6911ccd076249f343775c299f7f9342f1ec9c9
-// Synced at: 2026-11-05T11:12:14Z
 
 (() => {
-  const TAB_DROP_KEYS = ["smallvideo_entrance", "goods_entrance"];
-  const TAB_DROP_TITLES = ["短剧", "好物"];
+  /* 参数：cut_tabs 精简底栏（默认 0=保留全部入口）；drop_more 隐藏个人中心「更多功能」（默认 1） */
+  function readOpts(raw) {
+    const o = { cut: false, more: true };
+    if (typeof raw !== "string" || !raw) return o;
+    for (const kv of raw.split("&")) {
+      const eq = kv.indexOf("=");
+      if (eq < 1) continue;
+      const k = decodeURIComponent(kv.slice(0, eq).trim());
+      const v = decodeURIComponent(kv.slice(eq + 1).trim()).toLowerCase();
+      if (k === "cut_tabs") o.cut = (v === "1" || v === "true");
+      else if (k === "drop_more") o.more = !(v === "0" || v === "false");
+    }
+    return o;
+  }
+  const OPT = readOpts(typeof $argument !== "undefined" ? $argument : "");
+
+  const TAB_DROP_KEYS = OPT.cut ? ["smallvideo_entrance", "goods_entrance"] : [];
+  const TAB_DROP_TITLES = OPT.cut ? ["短剧", "好物"] : [];
   const TAB_CUT_WHITELIST = "0;2;4";
   const AD_ANY = ["AdResponseInfo", "InnerAdPromotionEventList", "InnerAdCommonPromotionEventActivityList", "LoadingConfig", "PreloadResourceInfo", "AdFeedInfo"];
-  const DROP_MODULES = ["user_center_more_function"];
+  const DROP_MODULES = OPT.more ? ["user_center_more_function"] : [];
   const AD_MODULE_IDS = ["outerPaster"];
   const FEED_MODULE_TAGS = ["waterfall_feeds_module_mergeid"];
   const MARKERS = ["AdFeedInfo", "AdResponseInfo", "InnerAd", "LoadingConfig", "PreloadResourceInfo", "GetTabListRsp", "_ad", "teenager_popup_ctrl"].concat(DROP_MODULES);
@@ -443,6 +456,93 @@
     }
     return clean(b, s, e, 0);
   }
+  /* ── 顶部频道栏「强推专题标签」清理 ─────────────────────────────
+     服务器会把新剧 / 活动专题频道标成「默认放入标签栏 + 网页频道」，
+     App 启动时据此自动塞进用户自己的频道栏。这里在 GetChannelList 响应里
+     把这些条目摘掉。判定要三个条件同时成立，任一条件解析不出来就整段放行：
+
+       1. 该条目里带 navi_addchan_btn_ 标记（说明它是服务器推的频道按钮）；
+       2. 字段 5 = 1（默认放进标签栏）且字段 7 = 2（网页型频道）；
+       3. 字段 13 是 UrlInfo，其字段 2 的地址落在 /s/topic/ 或 /magic-act/ 专题页下。
+
+     只处理外层帧为 0x09 0x30、且总长与声明一致的数据；递归深度限 4 层。 */
+
+  const CHAN_BTN = utf8("navi_addchan_btn_");
+  const CHAN_ACT = utf8("EditChannelListActivity");
+  const CHAN_TOPIC_RE = /^https?:\/\/[^\/]+\/(?:s\/topic\/|magic-act\/)/;
+
+  function holdsBytes(b, s, e, needle) {
+    const last = e - needle.length;
+    for (let p = s; (p = b.indexOf(needle[0], p)) >= 0 && p <= last; p++) {
+      let same = true;
+      for (let q = 1; q < needle.length; q++) {
+        if (b[p + q] !== needle[q]) { same = false; break; }
+      }
+      if (same) return true;
+    }
+    return false;
+  }
+
+  /* 判断单个频道条目是否属于「被强推的专题标签」。任何一步读不出来就返回 false（放行）。 */
+  function isPushedTopic(b, s, e) {
+    const flds = parse(b, s, e);
+    if (!flds) return false;
+    let dft = -1, kind = -1, url = "", hasBtn = false;
+    for (const f of flds) {
+      if (f.w === 0 && f.f === 5) dft = f.v;
+      else if (f.w === 0 && f.f === 7) kind = f.v;
+      else if (f.w === 2 && f.f === 17 && holdsBytes(b, f.vs, f.e, CHAN_BTN)) hasBtn = true;
+      else if (f.w === 2 && f.f === 13) {
+        const inner = parse(b, f.vs, f.e);
+        const u = inner && inner.filter(function (x) { return x.f === 2 && x.w === 2; })[0];
+        if (u) url = ascii(b, u.vs, u.e) || "";
+      }
+    }
+    return hasBtn && dft === 1 && kind === 2 && CHAN_TOPIC_RE.test(url);
+  }
+
+  /* 递归去掉被强推的条目：只动 length-delimited 字段，非目标字段原样拷贝。 */
+  function sweepChan(b, s, e, depth) {
+    if (depth > 5) return null;
+    const flds = parse(b, s, e);
+    if (!flds) return null;
+    const out = [];
+    let tail = s, touched = false;
+    for (const f of flds) {
+      if (f.w !== 2) continue;
+      if (!holdsBytes(b, f.vs, f.e, CHAN_BTN)) continue;
+      let piece = null;
+      /* 先当成条目判断：命中强推专题就整条摘掉 */
+      if (isPushedTopic(b, f.vs, f.e)) {
+        piece = new Uint8Array(0);
+      } else {
+        const sub = sweepChan(b, f.vs, f.e, depth + 1);
+        if (sub) piece = concat([ev(f.f * 8 + 2), ev(sub.length), sub]);
+      }
+      if (piece === null) continue;
+      out.push(b.subarray(tail, f.s), piece);
+      tail = f.e;
+      touched = true;
+    }
+    if (!touched) return null;
+    out.push(b.subarray(tail, e));
+    return concat(out);
+  }
+
+  function onChannelList(u8) {
+    if (u8.length < 200 || u8[0] !== 0x09 || u8[1] !== 0x30) return null;
+    const total = u32(u8, 4), hl = (u8[8] << 8) | u8[9];
+    if (total !== u8.length || 16 + hl >= total) return null;
+    const body = sweepChan(u8, 16 + hl, total, 0);
+    if (!body) return null;
+    const out = new Uint8Array(16 + hl + body.length);
+    out.set(u8.subarray(0, 16 + hl), 0);
+    out.set(body, 16 + hl);
+    const n = out.length;
+    out[4] = (n >>> 24) & 255; out[5] = (n >>> 16) & 255; out[6] = (n >>> 8) & 255; out[7] = n & 255;
+    return out;
+  }
+
   function trpcFrame(u8) {
     if (u8.length < 16 || u8[0] !== 0x09 || u8[1] !== 0x30) return null;
     const total = u32(u8, 4), hl = (u8[8] << 8) | u8[9];
@@ -454,6 +554,14 @@
     if (u8[0] === 0x1f && u8[1] === 0x8b) { u8 = gunzip(u8); gz = true; }
     const fr = trpcFrame(u8);
     if (!fr) return null;
+
+    /* 频道列表响应先走专用通道：命中强推专题就整体重写，没命中再走常规清理。
+       这类响应通常较大，先用长度与 EditChannelListActivity 标记筛一遍，避免白跑一趟。 */
+    if (u8.length > 4500 && holdsBytes(u8, fr.he, u8.length, CHAN_BTN) && holdsBytes(u8, 16, fr.he, CHAN_ACT)) {
+      const swept = onChannelList(u8);
+      if (swept) return gz ? gzip(swept) : swept;
+    }
+
     indexMarkers(u8, fr.he, u8.length);
     const body = transform(u8, fr.he, u8.length);
     if (!body) return null;
