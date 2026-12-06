@@ -2,6 +2,7 @@ name: 腾讯视频净化
 desc: '腾讯视频广告净化：开屏、前贴中插暂停、首页焦点与信息流、详情页横幅、个人中心；并清掉顶部频道栏被强推的专题标签。'
 author: 'your98k'
 icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/tengxunshipin.png
+category: '去广告'
 date: '2026-12-07'
 version: '2.0.0'
 
