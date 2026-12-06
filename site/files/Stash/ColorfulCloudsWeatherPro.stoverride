@@ -6,10 +6,10 @@ homepage: 'https://github.com/harmonizr/loon-plugins'
 icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/caiyuntianqi.png
 date: '2026-10-02 12:00'
 openUrl: 'https://apps.apple.com/app/id1067198688'
-category: '去广告, 解锁会员'
+category: '去广告'
 # 由 Loon 插件自动转换：ColorfulCloudsWeatherPro.lpx
 # 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：RuCu6[https://github.com/RuCu6], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+# 原作者：RuCu6[https://github.com/RuCu6], 🅥[https://github.com/
 http:
   url-rewrite:
     - '^https://biz\.cyapi\.cn/(p/v1/entries|p/v1/trial_card/info|v2/product) - reject-dict'

@@ -1,15 +1,15 @@
 name: "百度地图"
 desc: '百度地图去广告与我的页精简，需信任 MitM 证书。'
 author: 'your98k'
-homepage: "https://kelee.one/Tool/Loon/Lpx/BaiduMap_remove_ads.lpx"
-icon: "https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/BaiduMap.png"
-category: "去广告"
+homepage: 'https://github.com/your98k/Rule-Hub'
+icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/BaiduMap.png'
+category: '去广告'
 date: "2026-10-31 23:12"
 version: "1.0.0"
 
 # =====================================================================
 # 说明
-# 0. 对照官方原文件适配：kelee.one 2026-10-02 版，loon_version 3.5.1(998)，
+# 0. 对照官方原文件适配： 2026-10-02 版，loon_version 3.5.1(998)，
 #    原文件 SHA256 49522F58512A3D88DA58EB4208793A12D1634C12A626D91D19514AC9AA627DED，
 #    共 12 条 Rewrite，全部已对应到下方规则。
 # 1. 本文件由 Loon 插件 BaiduMap_remove_ads.lpx（Loon 3.5.1(998) 版）适配为

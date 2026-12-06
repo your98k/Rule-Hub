@@ -1,10 +1,10 @@
 name: 虎扑去广告
 desc: '虎扑去广告，用 Stash 原生 mock 实现。'
 author: 'your98k'
-category: 去广告
+category: '去广告'
 version: '0.1.1'
 date: '2026-11-01'
-icon: https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/HUPU.png
+icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/HuPu.png'
 # 独立测试版，不包含旧版的个人页、热榜等净化规则。
 # 保留投稿的定向直连；未命中 Mock 的同域请求仍按正常业务处理。
 rules:

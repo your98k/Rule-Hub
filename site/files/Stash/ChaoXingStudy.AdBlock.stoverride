@@ -1,8 +1,8 @@
 name: '超星学习通去广告'
 desc: '超星学习通去开屏广告、首页推荐与友盟推送广告，支持可选屏蔽第三方埋点。'
 author: 'your98k'
-icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/ChaoXingStudy.png'
-category: '🪐 去广告'
+icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/ChaoXingStudy.png'
+category: '去广告'
 date: '2026-11-23 17:36'
 version: '1.0.0'
 

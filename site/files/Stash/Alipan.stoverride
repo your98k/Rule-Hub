@@ -9,7 +9,7 @@ openUrl: 'https://apps.apple.com/app/id1494661473'
 category: '去广告'
 # 由 Loon 插件自动转换：Alipan.lpx
 # 上游主页：https://loonlab.103516.xyz/Plugin/
-# 原作者：RuCu6[https://github.com/RuCu6], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+# 原作者：RuCu6[https://github.com/RuCu6], 🅥[https://github.com/
 http:
   url-rewrite:
     - '^https://member\.alipan\.com/v2/activity/sign_in_luckyBottle - reject-dict'
