@@ -1,6 +1,6 @@
 name: 'HTTPDNS 拦截器'
 desc: '拦截常见 HTTPDNS/HTTPSDNS 服务，避免广告请求绕过 Stash DNS 分流，作为去广告覆写基础依赖。'
-icon: 'https://raw.githubusercontent.com/luestr/IconResource/main/Other_icon/120px/HTTPDNS.png'
+icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/HTTPDNSGuard.png'
 category: '去广告'
 date: '2026-11-18'
 version: '1.0.0'
