@@ -1,16 +1,12 @@
-# Stash 覆写：Reven（RevenueCat / Superwall / Adapty 内购解锁）
+# RevenueCat / Superwall / Adapty 内购解锁
 #
-# 映射说明：
-#   Loon [Script] http-request … script-path=   → Stash http.script（type: request + require-body）
-#   Loon [Mitm] hostname                        → Stash http.mitm
-#   Loon [Argument] Bypass / Strategy           → Stash arguments（input / select），改成表单
-#   Loon argument=[{Bypass},{Strategy}]         → Stash argument 用 |json 传 JSON 字符串
+# 三个订阅框架的 API 请求转发到解锁服务，由服务端返回解锁后的订阅数据。
 #
-# 脚本以 payload 内联，不依赖远程 loon-redirect.js，相对 Loon 原版修了三处：
+# 实现要点：
 #   1. 转发时剔掉 host / content-length / accept-encoding —— 把 api.revenuecat.com 的 Host 发给
-#      workers.dev 会让 Workers 路由找错站点，是 Loon 版偶发 404 的根源；
+#      workers.dev 会让 Workers 路由找错站点，导致偶发 404；
 #   2. 回包剔掉 content-length / content-encoding / etag —— 长度交引擎重算，不手写 Content-Length；
-#   3. 上游失败不再伪造 500，直接 $done({}) 放行真实请求，宁可这次没解锁也不让 App 接口全挂。
+#   3. 转发失败不伪造 500，直接 $done({}) 放行真实请求，宁可这次没解锁也不让 App 接口全挂。
 #
 # 依赖：MitM 已启用并信任 CA 证书；参数表单需 iOS/tvOS 3.7+ / macOS 4.4+。
 
@@ -60,7 +56,6 @@ http:
     - 'api.adapty.io'
   script:
     - name: reven-unlock
-      # 原 Loon：http-request ^https:\/\/(api\.revenuecat\.com|…)\/
       match: '^https://(api\.revenuecat\.com|api\.rc-backup\.com|rc\.visionarytech\.ltd|revenue\.cuto\.app|proxy\.linearity\.io|subscriptions-api\.superwall\.com|api\.adapty\.io)/'
       type: request
       # 要把原请求体（收据、订阅 JSON）原样转发，必须读 body
@@ -77,7 +72,6 @@ script-providers:
     payload: |-
       /**
        * Reven · Stash 版
-       * 适配自 Loon 插件 reven.lpx / loon-redirect.js（2026-05-10 版，jsforbaby）
        *
        * 作用：把 RevenueCat / Superwall / Adapty 的 API 请求透明转发到 reven 服务，
        *       由服务端返回解锁后的订阅数据。
@@ -85,7 +79,7 @@ script-providers:
        * Stash 参数（JSON）：{"bypass":"-","strategy":"auto"}
        * 兼容旧格式：Bypass=x&Strategy=y / [x,y] / 纯字符串
        *
-       * 与 Loon 原版的差异：
+       * 实现要点：
        *   1. 转发时剔除 host / content-length / accept-encoding / connection，
        *      否则把 api.revenuecat.com 的 Host 头发给 workers.dev 会让 Workers 路由错乱。
        *   2. 响应头剔除 content-length / content-encoding / transfer-encoding / etag，
