@@ -1,6 +1,6 @@
 name: '广告平台拦截器'
 desc: '拦截腾讯、字节、快手、百度、优量汇、友盟、汇量等主流广告 SDK 请求（依赖型覆写，建议置顶）。'
-category: '去广告'
+category: '去广告, 依赖'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/AdBlockPro.png'
 homepage: 'https://github.com/your98k/Rule-Hub'
 author: 'your98k'

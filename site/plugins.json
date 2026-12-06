@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06 06:37",
+  "generated_at": "2026-12-06 06:47",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
@@ -33,7 +33,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/AdGuardLite.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/429f280502-AdBlockPro.png"
     },
     {
       "id": "alipan-stash",
@@ -108,7 +109,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BaiduNetDisk.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/05464a055e-BaiduNetDisk.png"
     },
     {
       "id": "chinamobile-stash",
@@ -149,7 +151,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/ChinaMobile.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/4c94b7f6f7-ChinaMobile.png"
     },
     {
       "id": "colorfulcloudsweatherpro-stash",
@@ -184,7 +187,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/ColorfulCloudsWeatherPro.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/b481b3f61e-ColorfulCloudsWeatherPro.png"
     },
     {
       "id": "coolapk-adblock-stash",
@@ -256,7 +260,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/MiguVideo.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/bbb891c7e9-MiguVideo.png"
     },
     {
       "id": "neteasemusic-stash",
@@ -293,7 +298,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/NeteaseMusic.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/b6d6db29d7-NeteaseMusic.png"
     },
     {
       "id": "pinduoduo-stash",
@@ -3763,7 +3769,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Pinterest.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/c37705efb2-Pinterest.png"
     },
     {
       "id": "duolingo-stash",
@@ -4017,7 +4024,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/ChaoXingStudy.AdBlock.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/8c4e86c843-ChaoXingStudy.png"
     },
     {
       "id": "floaty-stash",
@@ -4235,7 +4243,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/AdPlatformBlocker.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/429f280502-AdBlockPro.png"
     },
     {
       "id": "qushangwang-stash",
@@ -4283,7 +4292,7 @@
       "version": "0.6.4-native.1",
       "tags": [
         "Stash 覆写",
-        "去广告"
+        "Biliverse"
       ],
       "type": "stash",
       "authors": [
@@ -5336,7 +5345,7 @@
       "version": "0.7.5-native.6",
       "tags": [
         "Stash 覆写",
-        "去广告"
+        "Biliverse"
       ],
       "type": "stash",
       "authors": [
@@ -5542,7 +5551,8 @@
       },
       "install": {
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BaiduMap_remove_ads.stoverride"
-      }
+      },
+      "imageUrl": "./assets/icons/57d2dda05d-BaiduMap.png"
     },
     {
       "id": "hongguo-stash",
@@ -5587,7 +5597,7 @@
       "version": "0.9.3-native.1",
       "tags": [
         "Stash 覆写",
-        "去广告"
+        "Biliverse"
       ],
       "type": "stash",
       "authors": [
@@ -5620,7 +5630,7 @@
       "version": "0.2.25-native.1",
       "tags": [
         "Stash 覆写",
-        "去广告"
+        "Biliverse"
       ],
       "type": "stash",
       "authors": [
