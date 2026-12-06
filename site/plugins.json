@@ -1,41 +1,8 @@
 {
-  "generated_at": "2026-12-06 06:47",
+  "generated_at": "2026-12-06 11:11",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
-    {
-      "id": "adguardlite-stash",
-      "name": "广告过滤器",
-      "desc": "拦截常见应用开屏、弹窗与推广，清理部分广告响应；原生规则与响应改写，无远程脚本。",
-      "icon": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/AdBlockPro.png",
-      "iconUrl": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/AdBlockPro.png",
-      "date": "2026-12-06",
-      "version": "1.0.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 18,
-      "mitmHosts": [],
-      "needsMitm": false,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/AdGuardLite.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/AdGuardLite.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/AdGuardLite.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/AdGuardLite.stoverride"
-      },
-      "imageUrl": "./assets/icons/429f280502-AdBlockPro.png"
-    },
     {
       "id": "alipan-stash",
       "name": "阿里云盘 去广告",
@@ -300,43 +267,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/NeteaseMusic.stoverride"
       },
       "imageUrl": "./assets/icons/b6d6db29d7-NeteaseMusic.png"
-    },
-    {
-      "id": "pinduoduo-stash",
-      "name": "拼多多 去广告",
-      "desc": "拼多多开屏、首页、搜索、个人页、商详、订单及评价/取件 H5 页纯原生声明式净化，支持开关，需 MitM。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/pinduoduo.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/pinduoduo.png",
-      "date": "2026-12-06",
-      "version": "",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 0,
-      "mitmHosts": [
-        "api.pinduoduo.com",
-        "api.yangkeduo.com",
-        "m.pinduoduo.net"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/PinDuoDuo.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/PinDuoDuo.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/PinDuoDuo.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/PinDuoDuo.stoverride"
-      },
-      "imageUrl": "./assets/icons/682b644b5f-pinduoduo.png"
     },
     {
       "id": "rednote-stash",
@@ -2317,6 +2247,43 @@
       "imageUrl": "./assets/icons/e4915f6c5d-MyBlockAds.png"
     },
     {
+      "id": "pinduoduo-stash",
+      "name": "拼多多 去广告",
+      "desc": "拼多多开屏、首页、搜索、个人页、商详、订单及评价/取件 H5 页纯原生声明式净化，支持开关，需 MitM。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/pinduoduo.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/pinduoduo.png",
+      "date": "2026-12-04",
+      "version": "2.0.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 7,
+      "mitmHosts": [
+        "api.pinduoduo.com",
+        "api.yangkeduo.com",
+        "m.pinduoduo.net"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/PinDuoDuo.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/PinDuoDuo.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/PinDuoDuo.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/PinDuoDuo.stoverride"
+      },
+      "imageUrl": "./assets/icons/682b644b5f-pinduoduo.png"
+    },
+    {
       "id": "qq-stash",
       "name": "QQ 链接解锁",
       "desc": "通过请求重定向解析 QQ 内置浏览器中转链接中的真实目标地址，直连访问免除跳转提示，需 MitM。",
@@ -4100,46 +4067,6 @@
       "imageUrl": "./assets/icons/118f2c857a-CSsaomiaoquannengwang.png"
     },
     {
-      "id": "block-httpdns-stash",
-      "name": "HTTPDNS 拦截器",
-      "desc": "拦截常见 HTTPDNS/HTTPSDNS 服务，避免广告请求绕过 Stash DNS 分流，作为去广告覆写基础依赖。",
-      "icon": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/HTTPDNSGuard.png",
-      "iconUrl": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/HTTPDNSGuard.png",
-      "date": "2026-11-18",
-      "version": "1.0.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 161,
-      "mitmHosts": [
-        "appconf.mail.163.com",
-        "cdn.wup.huya.com",
-        "msglb.91160.com",
-        "gslbali.ximalaya.com",
-        "ucdc*-upaas.uc.cn",
-        "gw-cn.jiaoliuqu.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Block_HTTPDNS.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Block_HTTPDNS.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/Block_HTTPDNS.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Block_HTTPDNS.stoverride"
-      },
-      "imageUrl": "./assets/icons/c69255e21d-HTTPDNSGuard.png"
-    },
-    {
       "id": "filmnoir-unlock-v2-stash",
       "name": "FilmNoir解锁内购",
       "desc": "本地响应改写解锁 FilmNoir Plus/Premier 权益（仅客户端显示，不影响 Apple 订阅，需 Stash 3.7+）。",
@@ -4208,43 +4135,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/iRingo.Location.Native.stoverride"
       },
       "imageUrl": "./assets/icons/366eea8ac7-ios_location_services-250x250.jpg"
-    },
-    {
-      "id": "adplatformblocker-stash",
-      "name": "广告平台拦截器",
-      "desc": "拦截腾讯、字节、快手、百度、优量汇、友盟、汇量等主流广告 SDK 请求（依赖型覆写，建议置顶）。",
-      "icon": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/AdBlockPro.png",
-      "iconUrl": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/AdBlockPro.png",
-      "date": "2026-11-16 23:40",
-      "version": "1.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 329,
-      "mitmHosts": [
-        "images.pinduoduo.com",
-        "t-dsp.pinduoduo.com",
-        "video-dsp.pddpic.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/AdPlatformBlocker.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/AdPlatformBlocker.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/AdPlatformBlocker.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/AdPlatformBlocker.stoverride"
-      },
-      "imageUrl": "./assets/icons/429f280502-AdBlockPro.png"
     },
     {
       "id": "qushangwang-stash",
@@ -5516,45 +5406,6 @@
       "imageUrl": "./assets/icons/ffa5b06d47-Youtube.png"
     },
     {
-      "id": "baidumap-remove-ads-stash",
-      "name": "百度地图",
-      "desc": "百度地图去广告与我的页精简，需信任 MitM 证书。",
-      "icon": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/BaiduMap.png",
-      "iconUrl": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/BaiduMap.png",
-      "date": "2026-10-31 23:12",
-      "version": "1.0.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 0,
-      "mitmHosts": [
-        "afd.baidu.com",
-        "newclient.map.baidu.com",
-        "yongche.baidu.com",
-        "ecom.map.baidu.com",
-        "maphotel.baidu.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BaiduMap_remove_ads.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/BaiduMap_remove_ads.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/BaiduMap_remove_ads.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BaiduMap_remove_ads.stoverride"
-      },
-      "imageUrl": "./assets/icons/57d2dda05d-BaiduMap.png"
-    },
-    {
       "id": "hongguo-stash",
       "name": "红果短剧去广告",
       "desc": "红果短剧 去广告，拦截自有 SDK 与穿山甲等广告域。",
@@ -5937,41 +5788,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/UAPI_HotBoard.stoverride"
       },
       "imageUrl": "./assets/icons/0daf0aa3a0-FlameFill.png"
-    },
-    {
-      "id": "x-web-stash",
-      "name": "X（Twitter）",
-      "desc": "网页版 X（Twitter）去广告，支持自定义标签。",
-      "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/X-01.png",
-      "iconUrl": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/X-01.png",
-      "date": "2026-10-02 12:00",
-      "version": "",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 0,
-      "mitmHosts": [
-        "x.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/X_Web.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/X_Web.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/X_Web.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/X_Web.stoverride"
-      },
-      "imageUrl": "./assets/icons/cb636193eb-X-01.png"
     },
     {
       "id": "itunes-stash",
