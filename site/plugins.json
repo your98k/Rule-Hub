@@ -1,8 +1,44 @@
 {
-  "generated_at": "2026-12-06 19:06",
+  "generated_at": "2026-12-06 19:26",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
+    {
+      "id": "quarkbrowser-stash",
+      "name": "夸克浏览器 去广告",
+      "desc": "夸克浏览器开屏广告、首页弹窗、会员促销与小说阅读杂项配置纯声明式净化，支持分模块开关，需 MitM。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/quark.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/quark.png",
+      "date": "2026-12-07",
+      "version": "2.1.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 0,
+      "mitmHosts": [
+        "open-cms-api.quark.cn",
+        "stars.shuqireader.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/QuarkBrowser.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/QuarkBrowser.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/QuarkBrowser.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/QuarkBrowser.stoverride"
+      },
+      "imageUrl": "./assets/icons/dc25726480-quark.png"
+    },
     {
       "id": "txvideoad-stash",
       "name": "腾讯视频净化",
@@ -2390,42 +2426,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/QQMusic.stoverride"
       },
       "imageUrl": "./assets/icons/16e7235689-QQMusic.png"
-    },
-    {
-      "id": "quarkbrowser-stash",
-      "name": "夸克浏览器 去广告",
-      "desc": "夸克浏览器开屏广告、首页弹窗、会员促销与小说阅读杂项配置纯声明式净化，支持分模块开关，需 MitM。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/quark.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/quark.png",
-      "date": "2026-12-04",
-      "version": "2.0.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 0,
-      "mitmHosts": [
-        "open-cms-api.quark.cn",
-        "stars.shuqireader.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/QuarkBrowser.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/QuarkBrowser.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/QuarkBrowser.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/QuarkBrowser.stoverride"
-      },
-      "imageUrl": "./assets/icons/dc25726480-quark.png"
     },
     {
       "id": "quarkscanking-stash",
