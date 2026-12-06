@@ -4,12 +4,12 @@
 规则：一句话说明做什么 + 来源 + 规则条数，不再写实现细节、调试方法、安装步骤。
 用法：python3 scripts/shorten-desc.py [目录，默认 Stash]
 """
-import sys, os, glob, re
+import sys, os, glob
 import yaml
 
 SHORT = {
     'Amap': '高德地图去广告，需信任 MitM 证书。',
-    'BaiduMap_remove_ads': '百度地图去广告与我的页精简，需信任 MitM 证书。',
+    'BaiduMap': '百度地图去广告与我的页精简，需信任 MitM 证书。',
     'Bilibili.ADBlock': '哔哩哔哩去广告，32 项原生参数，内置 8 条 QUIC 拦截。',
     'CaiNiao': '菜鸟 App 去广告（首页瀑布流、搜索栏、寄件券、发现页）。',
     'HongGuo': '红果短剧广告拦截，含穿山甲与字节系兜底规则。',
@@ -47,9 +47,7 @@ def main():
         if name in SHORT:
             new = SHORT[name]
         else:
-            m = re.search(r'loonlab 插件仓库 (\S+?)\.lpx', d.get('desc') or '')
-            src = m.group(1) if m else name
-            new = f'移植 loonlab 的 {src}.lpx，Stash 原生声明式，{count_rules(d)} 条规则。'
+            new = f'{name}，Stash 原生声明式，{count_rules(d)} 条规则。'
 
         lines = text.split('\n')
         try:

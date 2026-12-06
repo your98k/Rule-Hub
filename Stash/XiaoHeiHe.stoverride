@@ -1,16 +1,31 @@
 name: '小黑盒 去广告'
-desc: '小黑盒 去广告，共 2 条规则。'
-openUrl: 'https://apps.apple.com/app/id1244505010'
+desc: '小黑盒广告信息接口与资讯信息流推广卡片（content_type 27）纯声明式净化，支持开关，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1244505010'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/XiaoHeiHe.png'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_feed_ads:
+    type: switch
+    title: '清理信息流推广卡片字段'
+    description: '移除资讯列表中 content_type 为 27 的广告卡片关键渲染字段；关闭后保留原生信息流结构。'
+    default: true
 
 http:
   mitm:
     - 'api.xiaoheihe.cn'
-  url-rewrite:
-    - '^https://api\.xiaoheihe\.cn/account/get_ads_info_v2 - reject-dict'
+
+  mock:
+    - match: '^https://api\.xiaoheihe\.cn/account/get_ads_info_v2'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://api\.xiaoheihe\.cn/bbs/app/feeds/news response-jq .result.links |= map(if .content_type == 27 then del(.title, .ad_pm, .img_gif, .idea_id, .ad_report, .label, .source, .intranet_only, .ad_cm, .content_type, .PROTOCOL, .img, .ad_ratio) else . end)'
+    - '^https://api\.xiaoheihe\.cn/bbs/app/feeds/news response-jq def ad_paths: ("title ad_pm img_gif idea_id ad_report label source intranet_only ad_cm content_type PROTOCOL img ad_ratio" | split(" ") | map([.])); if (${args.clean_feed_ads} and type == "object" and (.result | type) == "object" and (.result.links | type) == "array") then .result.links |= map(if (type == "object" and .content_type? == 27) then delpaths(ad_paths) else . end) else . end'

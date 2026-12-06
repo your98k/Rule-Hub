@@ -1,25 +1,40 @@
-name: 'DJ多多 去广告'
-desc: 'DJ多多 去广告，移除开屏与歌单广告配置。'
+name: 'DJ多多去广告'
+desc: 'DJ多多配置响应净化，移除开屏与歌单广告配置，纯原生 JS 实现（无 WASM），需 MitM。'
 openUrl: 'https://apps.apple.com/app/id1039764887'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/DJmusic.png
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/DJmusic.png'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-16'
-version: '1.0.0'
+date: '2026-12-03'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  strip_config_ad:
+    type: switch
+    title: '移除 ConfigList 内广告配置'
+    description: '清除配置响应中 ConfigList 节点的 AdConfig 字段（开屏及主配置广告）。'
+    default: true
+  strip_extra_ad:
+    type: switch
+    title: '移除 Extra 内广告配置'
+    description: '清除配置响应中 Extra 节点的 AdConfig 字段（扩展广告配置）。'
+    default: true
 
 http:
   mitm:
     - 'api.dianyinduoduo.com'
   script:
-    - name: djduoduo
+    - name: 'djduoduo-clean'
       match: '^https://api\.dianyinduoduo\.com/v4/config\.php\?'
       type: response
       require-body: true
-      engine: webkit
+      engine: auto
       max-size: 4194304
       timeout: 10
+      argument: '{"stripConfig":${args.strip_config_ad|json},"stripExtra":${args.strip_extra_ad|json}}'
 
 script-providers:
-  djduoduo:
+  djduoduo-clean:
     url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/DjDuoDuo.js'
     interval: 86400

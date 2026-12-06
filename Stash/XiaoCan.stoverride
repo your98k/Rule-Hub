@@ -1,23 +1,38 @@
 name: '小蚕惠生活 去广告'
-desc: '小蚕惠生活 去广告，共 6 条规则。'
-openUrl: 'https://apps.apple.com/app/id1618414236'
+desc: '小蚕惠生活 1RTB 广告域拦截、皮肤活动、推广接口与 RPC 广告头纯声明式净化，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1618414236'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/XiaoCan.png'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+rules:
+  - 'DOMAIN,sdk.1rtb.net,REJECT,pre-matching'
 
 http:
   mitm:
     - 'gw.xiaocantech.com'
     - 'web2.realtech-inc.com'
     - 'web.xinyifm.cn'
-    - 'sdk.1rtb.net'
+
   header-rewrite:
-    - '^https://gw\.xiaocantech\.com/rpc request-replace-regex methodname .*(GetBannerList|IsShowOrderAwardPopup|UserLifeShopList|BrandBannerList|GetPromotionGlobalCfg) null'
-  url-rewrite:
-    - '^https://web2\.realtech-inc\.com/oss/xc-app-assets/configs/common/theme\.json - reject-dict'
-    - '^https://web\.xinyifm\.cn/oss/xc-app-assets/configs/common/index_activity\.json - reject-dict'
-    - '^https://web2\.realtech-inc\.com/oss/xc-app-assets/configs/common/links\.json - reject-dict'
-    - '^https://sdk\.1rtb\.net/sdk/req_ad\? - reject-dict'
-    - '^https://gw\.xiaocantech\.com/g/pa - reject-dict'
+    - '^https://gw\.xiaocantech\.com/rpc request-replace-regex methodname ^.*(?:GetBannerList|IsShowOrderAwardPopup|UserLifeShopList|BrandBannerList|GetPromotionGlobalCfg).*$ null'
+
+  mock:
+    - match: '^https://web2\.realtech-inc\.com/oss/xc-app-assets/configs/common/(?:theme|links)\.json'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://web\.xinyifm\.cn/oss/xc-app-assets/configs/common/index_activity\.json'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://gw\.xiaocantech\.com/g/pa'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'

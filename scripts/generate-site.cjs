@@ -339,7 +339,41 @@ async function main() {
 
   fs.writeFileSync(path.join(SITE, 'index.html'), html);
 
-  console.log(`OK: ${plugins.length} 个 Stash 覆写 -> site/ (base=${BASE})`);
+  // 生成 Stash 在线配置工坊（site/builder.html）及静态数据资产
+  const builderAssets = ['builder.css', 'stash-engine.js', 'builder.js'];
+  for (const asset of builderAssets) {
+    const src = path.join(__dirname, asset);
+    if (!fs.existsSync(src)) throw new Error(`缺少配置工坊资源：scripts/${asset}`);
+    fs.copyFileSync(src, path.join(SITE, 'assets', asset));
+  }
+
+  const builderDataDir = path.join(__dirname, 'builder-data');
+  const siteBuilderDataDir = path.join(SITE, 'assets', 'builder-data');
+  fs.mkdirSync(siteBuilderDataDir, { recursive: true });
+  for (const dataFile of ['presets.json', 'rule-catalog.json', 'group-icons.json']) {
+    const src = path.join(builderDataDir, dataFile);
+    if (!fs.existsSync(src)) throw new Error(`缺少配置工坊数据：scripts/builder-data/${dataFile}`);
+    fs.copyFileSync(src, path.join(siteBuilderDataDir, dataFile));
+  }
+  const catalogRaw = fs.readFileSync(path.join(builderDataDir, 'rule-catalog.json'), 'utf8').trim();
+  fs.writeFileSync(path.join(siteBuilderDataDir, 'rule-catalog.js'), `window.__RULE_CATALOG__=${catalogRaw};\n`);
+
+  const builderTplPath = path.join(__dirname, 'builder-template.html');
+  if (!fs.existsSync(builderTplPath)) throw new Error('缺少配置工坊模板：scripts/builder-template.html');
+  const presetsRaw = fs.readFileSync(path.join(builderDataDir, 'presets.json'), 'utf8').trim();
+  const iconsRaw = fs.readFileSync(path.join(builderDataDir, 'group-icons.json'), 'utf8').trim();
+  let builderHtml = fs.readFileSync(builderTplPath, 'utf8').replace(/\r\n/g, '\n');
+  const presetsMarker = /window\.__BUILDER_PRESETS__\s*=\s*\{\};/;
+  const iconsMarker = /window\.__BUILDER_ICONS__\s*=\s*\{\};/;
+  if (!presetsMarker.test(builderHtml) || !iconsMarker.test(builderHtml)) {
+    throw new Error('builder-template.html 缺少内嵌数据占位');
+  }
+  builderHtml = builderHtml
+    .replace(presetsMarker, `window.__BUILDER_PRESETS__=${presetsRaw};`)
+    .replace(iconsMarker, `window.__BUILDER_ICONS__=${iconsRaw};`);
+  fs.writeFileSync(path.join(SITE, 'builder.html'), builderHtml);
+
+  console.log(`OK: ${plugins.length} 个 Stash 覆写 + Stash 在线配置工坊 -> site/ (base=${BASE})`);
   for (const plugin of plugins) console.log(`  ${plugin.name} | ${plugin.date} | ${plugin.tags.join(',')}`);
 }
 

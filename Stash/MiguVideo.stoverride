@@ -1,27 +1,31 @@
-name: '咪咕视频'
-desc: |-
-  过滤咪咕视频广告
+name: '咪咕视频 去广告'
+desc: '咪咕视频广告调度与贴片拦截，推荐、热词、底栏导航与个人中心声明式净化，并结合 VIP 脚本增强，需 MitM。'
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/migushipin.png
-date: '2026-10-02 12:00'
+icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/MiguVideo.png'
+homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id787130974'
 category: '去广告'
 # 由 Loon 插件自动转换：MiguVideo.lpx
 # 上游主页：https://github.com/harmonizr/loon-plugins
 # 原作者：ddgksf2013[https://github.com/ddgksf2013]
 http:
-  url-rewrite:
-    - '^https://.*miguvideo\.com/request/sdk - reject'
-    - '^https://.*miguvideo\.com/deliver/site/batchMatch/mergeSpot/miguvideo - reject'
-  body-rewrite:
-    - '^https://.*miguvideo\.com/recommend-dynamic/dataSource/v\d/recommend response-jq .body.data=[]'
-    - '^https://.*migu\.cn/search/hotword response-jq .body={}'
   mitm:
     - '*.miguvideo.com'
     - '*.migu.cn'
     - 'migu.cn'
     - 'miguvideo.com'
+
+  mock:
+    - match: '^https://.*miguvideo\.com/(?:request/sdk|deliver/site/batchMatch/mergeSpot/miguvideo)'
+      status-code: 404
+      base64: ''
+
+  body-rewrite:
+    - '^https://.*miguvideo\.com/recommend-dynamic/dataSource/v\d/recommend response-jq if (${args.clean_rec_hotword} and type == "object" and (.body | type) == "object") then .body.data = [] else . end'
+    - '^https://.*migu\.cn/search/hotword response-jq if (${args.clean_rec_hotword} and type == "object") then .body = {} else . end'
+    - '^https://.*miguvideo\.com/app-management/v\d/staticcache/navigation-list/miguvideo/ios response-jq ["首页","体育","我的"] as $keep | if (${args.clean_nav_personal} and type == "object" and (.body | type) == "object" and (.body.list | type) == "array") then .body.list |= map(if type == "object" then (.byVersion = 0 | if ((.bottomBar | type) == "object" and (.bottomBar.buttonConfigs | type) == "array") then .bottomBar.buttonConfigs |= map(select(type == "object" and (.defaultbar | type) == "object" and (((.defaultbar.displayText? // "") as $t | ($keep | index($t)) != null)))) else . end) else . end) else . end'
+    - '^https://.*miguvideo\.com/display/v\d/static/PERSONAL_CENTER response-jq if (${args.clean_nav_personal} and type == "object" and (.body | type) == "object" and (.body | has("data")) and .body.data != null) then .body.data = {} else . end'
+
   script:
     - name: 'migu_vip'
       match: '^https?://(play|play-pre|v|v[0-9]?-sc|vmesh|app-sc|vms-sc|display(-sc)?|common-sc|program-sc|d[0-9]-sc|fs-sc|fsdv-sc|mp-user|recommend-dy|chat|chat-wx|public-deliver[0-9]?|public-operbiz[0-9]?|public-img)\.miguvideo\.com/.+'
@@ -29,18 +33,8 @@ http:
     - name: 'migu_vip'
       match: '^https?://(passport|uem|push|jadeite|jadeiteapp|hound|feedback|rcsdk)\.migu\.cn/.+'
       type: 'request'
-    - name: 'migu_ads'
-      match: '^https://.*miguvideo\.com/app-management/v\d/staticcache/navigation-list/miguvideo/ios'
-      type: 'response'
-      require-body: true
-    - name: 'migu_ads'
-      match: '^https://.*miguvideo\.com/display/v\d/static/PERSONAL_CENTER'
-      type: 'response'
-      require-body: true
+
 script-providers:
   migu_vip:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/raw.githubusercontent.com/ZenmoFeiShi__Qx/main/migu_vip.js'
-    interval: 86400
-  migu_ads:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/ddgksf2013.top/scripts/migu.ads.js'
+    url: 'https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/migu_vip.js'
     interval: 86400

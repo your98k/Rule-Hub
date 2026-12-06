@@ -1,20 +1,29 @@
 name: '萤石云视频 去广告'
-desc: '萤石云视频 去广告，拦截推广、轮播与天气视频接口。'
+desc: '萤石云视频推广拦截、首页横幅、智能联动与天气视频信息流纯声明式净化，需 MitM。'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id571195405'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Ezviz.png'
-author: 'your98k'
 category: '去广告'
-date: '2026-11-16'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
 
 http:
   mitm:
     - 'api.ys7.com'
     - 'i.ys7.com'
-  url-rewrite:
-    - '^https://api\.ys7\.com/api/ads - reject'
-    - '^https://i\.ys7\.com/api/user/tabList - reject-dict'
-    - '^https://api\.ys7\.com/v3/config/service/entrance/bannerInfo - reject-dict'
-    - '^https://api\.ys7\.com/v3/intelligent-app/apps/linkage - reject-dict'
-    - '^https://api\.ys7\.com/v3/configurations/gray/info\?grayTypes=185 - reject-dict'
-    - '^https://api\.ys7\.com/v3/videoclips/square/video/query - reject-dict'
+
+  mock:
+    - match: '^https://api\.ys7\.com/api/ads'
+      status-code: 404
+      base64: ''
+    - match: '^https://api\.ys7\.com/v3/(?:config/service/entrance/bannerInfo|intelligent-app/apps/linkage|configurations/gray/info\?grayTypes=185|videoclips/square/video/query)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://i\.ys7\.com/api/user/tabList'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'

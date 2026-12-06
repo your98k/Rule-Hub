@@ -1,0 +1,366 @@
+name: '美团外卖 去广告'
+desc: 'v1.2.0 实测无开屏；启用前请关闭个性化广告并清一次 App 缓存，否则会白屏 3 秒。需 MitM。'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id737310995'
+icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/MeituanWaimai.png'
+category: '去广告'
+date: '2026-12-05'
+version: '1.2.0'
+
+# ── 使用说明（重要，按顺序做）──
+# 1. 关闭个性化广告：我的 → 设置 → 隐私管理 → 「接收个性化广告推荐」关闭。
+#    注意：这一步只降低相关性，广告不会因此消失，不能替代本覆写。
+# 2. 导入本覆写并启用，然后【清一次美团外卖 App 缓存】（我的 → 设置 → 清理缓存）。
+#    从旧版本升级、或曾经出现过白屏的，必须清缓存，否则 App 会继续用缓存里的旧开屏图，
+#    表现就是白屏 + 3 秒倒计时。
+# 3. 之后正常冷启动即可。2026-12-05 真机实测：清缓存后冷启 3 次，均无任何开屏。
+# 4. 设备需已安装并信任 Stash 的 MitM 证书；p0/p1/p2/img.meituan.net 必须留在 mitm 列表里，
+#    否则开屏图会走 TLS 直通，本覆写的 url-rewrite 完全不会执行。
+
+# ── 真机实测（2026-12-05，Stash 5.1.0 / iOS 27.2，美团外卖 8.88.0）──
+# 用 Stash MCP 的 set_temporary_override + start_capture 实测，结论已确认：
+#   1) v1.0.2 根本没生效：match_rule 查 dnspod.meituan.httpdns.* / shark-wm.sankuai.com
+#      全部落到 GEOSITE,cn → DIRECT，rules 里一条美团规则都没有。装了没启用，是"广告还在"的首因。
+#   2) shark 域名一封，外卖 API 立刻回落成明文 HTTP:80（http://wmapi.meituan.com/api/...），
+#      完全进 HTTP 引擎、可被改写。实测命中记录：
+#        /api/v7/openscreen   → 200，92 字节，body 为下方 mock 文本
+#        /api/v7/startpicture → 200，92 字节，同上
+#      即 mock 真的发到了 App（read_capture_body 已核对 version=sent）。
+#   3) 隧道控制面靠裸 IP 抓：实测抓到 http://103.37.152.97/fetch?dm=shark-wm.meituan.com
+#      与 http://httpdnsmultiapivip.meituan.com:80/multifetch —— 域名规则拦不到 103.37.152.97，
+#      必须按 IP 封，否则 App 每次启动都能拿回 shark-wm 的 IP，/v7/* 又回到隧道里。
+#   4) 生效路径：先封 shark/mquic + httpdns（含裸 IP）→ API 降级到 HTTP:80 → mock 命中
+#      → start_picture 为空触发 removeAllMaterial: 清本地开屏缓存 → 再冷启 1 次广告消失。
+
+# ── v1.1.0 修订依据（美团外卖 iOS 8.88.0 / com.meituan.itakeaway）──
+# 抓包结论（capture-20261205-143359.har，Stash 5.1.0 HTTP 抓包会话，161 条）：
+#   · 90 条 state=requestError（命中 REJECT）、71 条 finished；dnspod httpdns 两条返回 Stash 合成的
+#     503 —— 说明 v1.0.2 的 rules 确实加载并生效，问题不在合并/加载。
+#   · 全文 0 条 wmapi.meituan.com / dpapi.waimai.meituan.com / mapi.meituan.com，
+#     也 0 条 /v7/openscreen、/v7/startpicture、/v7/loadInfo。
+#     而 Horn 配置、MACH 模块、banner/素材图片全部正常拉取 → App 业务在跑。
+#     结论：外卖 API 走的是 NVNetworkCore 的 CIP/Shark/QUIC 隧道（二进制内存在
+#     WMNetworkTrafficURLProtocol 拦截 http://wmapi.meituan.com、sharkURLPaths、NVTunnel、
+#     mquic-*、shark-wm.sankuai.com 等），**不进 HTTP 引擎**。
+#     因此 v1.0.2 里的 mock / body-rewrite 对所有 /v7/* 开屏接口是死代码，一行都不会执行。
+#   · 客户端出口是 2409:8a3c:...（中国移动 IPv6），而 v1.0.2 只封了 6 个 2405:1480:*/128。
+#     实测 h.meituan.com 的 AAAA 已是 2405:1480:3000:3049::3049，池子在滚动 →
+#     IPv6 侧隧道端点必然漏封，这是"广告还在"的直接原因。
+#
+# 所以本版不再靠"更多 IP 明细"，改为结构性处理：
+#   1) 整段封 2405:1480::/32（TCP+UDP）→ IPv6 隧道与 QUIC 端点全灭，API 回落 IPv4；
+#   2) IPv4/IPv6 隧道端点规则去掉 pre-matching，统一 no-resolve：
+#      App 用 HTTPDNS 拿到 IP 后直连时没有域名，提前阶段判定不稳，正常匹配阶段按 IP 必中；
+#   3) 补齐 API 主机面：dpapi.waimai.meituan.com、mt.waimai.meituan.com、i.waimai.meituan.com、
+#      api.waimai.st.sankuai.com，mock/body-rewrite 前缀补 sgapi 与 dp；
+#   4) 保留 v1.0.2 的零误伤边界：放行 PKTunnel、PSPushService、api.neixin.cn、
+#      open.kuaishouzt.com、h.meituan.com、mapi.dianping.com、adapi 的 /api/allowance*。
+
+arguments-version: 1
+arguments:
+  kill_api_ipv6:
+    type: select
+    title: '掐断 API 的 IPv6 通道'
+    description: '整段封 2405:1480::/32，迫使外卖 API 与隧道端点改用 IPv4。这是让 mock 真正能生效的关键；若所在网络是 IPv6-only 导致 App 白屏，改选「放行」恢复。'
+    default: 'REJECT'
+    options:
+      - value: 'REJECT'
+        label: '封禁（推荐）'
+      - value: 'DIRECT'
+        label: '放行'
+  clean_home_buoy:
+    type: switch
+    title: '隐藏首页顶部浮窗与底部横幅'
+    description: '清空首页顶部活动浮窗（topbuoy）、底部横幅广告资源（bottom/resources）与通知权限引导弹窗；关闭后恢复显示。'
+    default: true
+  clean_home_popups:
+    type: switch
+    title: '屏蔽首页与频道营销弹窗'
+    description: '拦截首页引导/活动弹窗（dsp/getwindows、listwindows）及闪购/买药频道活动弹窗；若需自动弹出天降神券或外卖红包请关闭。'
+    default: true
+  clean_search_ads:
+    type: switch
+    title: '清空搜索推荐词与热搜榜'
+    description: '清空搜索栏滚动推荐词、搜索推广词与热搜榜单，保留个人搜索历史；若需查看搜索推荐请关闭。'
+    default: true
+  telemetry_action:
+    type: select
+    title: '灵犀与性能埋点上报处理'
+    description: '控制美团灵犀（lx0）、CAT（catdot/catfront）及日志上报域名的处理方式；默认静默丢弃以省电省流，若遇下单或领券风控验证异常请改选「直连放行」。'
+    default: 'REJECT-DROP'
+    options:
+      - value: 'REJECT-DROP'
+        label: '静默丢弃（推荐）'
+      - value: 'REJECT'
+        label: '立即拒绝'
+      - value: 'DIRECT'
+        label: '直连放行'
+
+rules:
+  # ── 1. 封锁 NVNetworkCore 隧道域名（域名侧先手）──
+  - 'DOMAIN,shark-wm.meituan.com,REJECT,pre-matching'
+  - 'DOMAIN,shark-wm.sankuai.com,REJECT,pre-matching'
+  # ── 1b. 封 QUIC（UDP/443）：App 大量接口走 HTTP/3，QUIC 不进 HTTP 引擎就永远改不了；
+  #        打回 TCP 后请求才可见。真机依据：w.meituan.net:443、ddplus.meituan.net:443 均为 UDP 大流量。
+  - 'AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT'
+  - 'AND,((DOMAIN-SUFFIX,sankuai.com),(PROTOCOL,QUIC)),REJECT'
+  - 'AND,((DOMAIN-SUFFIX,meituan.com),(NETWORK,UDP),(DST-PORT,443)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,101.236.69.51/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,103.37.152.79/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,101.236.69.67/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,103.37.152.52/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR6,2405:1480:2000:3::18/128,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR6,2405:1480:2000:3::13/128,no-resolve)),REJECT'
+  - 'DOMAIN,shark-default.meituan.com,REJECT,pre-matching'
+  - 'DOMAIN,shark-mt.meituan.com,REJECT,pre-matching'
+  - 'DOMAIN,shark-dp.meituan.com,REJECT,pre-matching'
+  - 'DOMAIN,shark-ps.meituan.com,REJECT,pre-matching'
+  - 'DOMAIN,shark.dianping.com,REJECT,pre-matching'
+  - 'DOMAIN-WILDCARD,shark-*.meituan.com,REJECT,pre-matching'
+  - 'DOMAIN-WILDCARD,shark-*.sankuai.com,REJECT,pre-matching'
+  - 'DOMAIN-WILDCARD,shark-*.dianping.com,REJECT,pre-matching'
+  - 'DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT,pre-matching'
+  - 'DOMAIN-WILDCARD,mquic-*.sankuai.com,REJECT,pre-matching'
+  - 'DOMAIN-WILDCARD,mquic-*.dianping.com,REJECT,pre-matching'
+
+  # ── 2. 整段掐断 2405:1480::/32（美团自有网段）──
+  # App 的 HTTPDNS 池在滚动，/128 逐个封永远追不上；整段封后 API 自动回落 IPv4，
+  # 回落通道进 mitm 被解密，mock 才有机会执行。本规则不带 pre-matching：
+  # 纯 IP 连接在提前阶段不一定有可判定的主机属性，正常匹配阶段按 IP 命中更可靠。
+  - 'IP-CIDR6,2405:1480::/32,${args.kill_api_ipv6},no-resolve'
+
+  # ── 3. 隧道 TCP 端点（二进制内置默认池 + DNS 实测池 + 历史下发池，全协议封杀）──
+  # sharkCipDefaultIpList：101.50.8.64 / 103.63.160.64 / 203.76.217.243 / 203.76.217.241 / 119.29.48.215
+  - 'IP-CIDR,101.50.8.64/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.63.160.64/32,REJECT,no-resolve'
+  - 'IP-CIDR,203.76.217.241/32,REJECT,no-resolve'
+  - 'IP-CIDR,203.76.217.243/32,REJECT,no-resolve'
+  - 'IP-CIDR,119.29.48.215/32,REJECT,no-resolve'
+  - 'IP-CIDR6,2405:1480:3000:303b::303b/128,REJECT,no-resolve'
+  - 'IP-CIDR6,2405:1480:1000:3::1e/128,REJECT,no-resolve'
+  # shark-wm / shark-default
+  - 'IP-CIDR,101.50.8.62/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.63.160.61/32,REJECT,no-resolve'
+  - 'IP-CIDR,113.45.175.45/32,REJECT,no-resolve'
+  - 'IP-CIDR,119.29.126.181/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.108.60/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.110.47/32,REJECT,no-resolve'
+  - 'IP-CIDR,2405:1480:3000:303c::303c/128,REJECT,no-resolve'
+  - 'IP-CIDR6,2405:1480:1000:3::1f/128,REJECT,no-resolve'
+  - 'IP-CIDR6,2405:1480:3000:303f::303f/128,REJECT,no-resolve'
+  - 'IP-CIDR6,2405:1480:1000:3::20/128,REJECT,no-resolve'
+  # shark-mt / shark-dp / shark-ps
+  - 'IP-CIDR,101.50.8.60/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.63.160.60/32,REJECT,no-resolve'
+  - 'IP-CIDR,111.230.0.200/32,REJECT,no-resolve'
+  - 'IP-CIDR,119.29.126.219/32,REJECT,no-resolve'
+  - 'IP-CIDR,121.37.4.167/32,REJECT,no-resolve'
+  - 'IP-CIDR,139.9.47.231/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.108.13/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.110.46/32,REJECT,no-resolve'
+  - 'IP-CIDR,43.135.65.253/32,REJECT,no-resolve'
+  - 'IP-CIDR,43.135.66.58/32,REJECT,no-resolve'
+  - 'IP-CIDR,101.33.192.156/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.63.160.63/32,REJECT,no-resolve'
+  - 'IP-CIDR,113.45.9.109/32,REJECT,no-resolve'
+  - 'IP-CIDR,119.29.126.137/32,REJECT,no-resolve'
+  - 'IP-CIDR,121.37.4.252/32,REJECT,no-resolve'
+  - 'IP-CIDR,146.103.86.12/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.108.68/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.110.48/32,REJECT,no-resolve'
+  - 'IP-CIDR,43.174.220.19/32,REJECT,no-resolve'
+  - 'IP-CIDR,101.50.8.63/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.63.160.62/32,REJECT,no-resolve'
+  - 'IP-CIDR,113.45.165.140/32,REJECT,no-resolve'
+  - 'IP-CIDR,119.29.126.218/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.108.67/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.110.36/32,REJECT,no-resolve'
+  - 'IP-CIDR6,2405:1480:3000:303e::303e/128,REJECT,no-resolve'
+  - 'IP-CIDR6,2405:1480:1000:3::21/128,REJECT,no-resolve'
+  # shark.dianping.com
+  - 'IP-CIDR,101.50.8.36/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.63.160.27/32,REJECT,no-resolve'
+  - 'IP-CIDR6,2405:1480:3000:300f::300f/128,REJECT,no-resolve'
+  - 'IP-CIDR6,2405:1480:3000:400c::400c/128,REJECT,no-resolve'
+  # mquic 端点（二进制 sharkQuicDefaultIpList + DNS 实测）
+  - 'IP-CIDR,103.37.155.77/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.63.160.69/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.202.146.30/32,REJECT,no-resolve'
+  - 'IP-CIDR,203.76.217.51/32,REJECT,no-resolve'
+  - 'IP-CIDR,42.193.128.160/32,REJECT,no-resolve'
+  - 'IP-CIDR,139.9.76.176/32,REJECT,no-resolve'
+  - 'IP-CIDR,101.50.8.65/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.63.160.65/32,REJECT,no-resolve'
+  - 'IP-CIDR,106.53.131.20/32,REJECT,no-resolve'
+  - 'IP-CIDR,106.55.74.220/32,REJECT,no-resolve'
+  - 'IP-CIDR,113.45.18.29/32,REJECT,no-resolve'
+  - 'IP-CIDR,113.46.193.249/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.108.54/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.108.55/32,REJECT,no-resolve'
+  - 'IP-CIDR,101.32.70.231/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.37.155.120/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.63.160.70/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.202.146.49/32,REJECT,no-resolve'
+  - 'IP-CIDR,113.45.35.183/32,REJECT,no-resolve'
+  - 'IP-CIDR,113.46.198.30/32,REJECT,no-resolve'
+  - 'IP-CIDR,203.76.217.53/32,REJECT,no-resolve'
+  - 'IP-CIDR,42.193.128.37/32,REJECT,no-resolve'
+  - 'IP-CIDR,42.193.128.87/32,REJECT,no-resolve'
+  - 'IP-CIDR,43.132.242.39/32,REJECT,no-resolve'
+  - 'IP-CIDR6,2405:1480:2000:3::31/128,REJECT,no-resolve'
+  - 'IP-CIDR,101.236.9.151/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.63.160.68/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.202.146.51/32,REJECT,no-resolve'
+  - 'IP-CIDR,113.45.158.92/32,REJECT,no-resolve'
+  - 'IP-CIDR,113.45.236.63/32,REJECT,no-resolve'
+  - 'IP-CIDR,203.76.217.7/32,REJECT,no-resolve'
+  - 'IP-CIDR,42.193.128.49/32,REJECT,no-resolve'
+  - 'IP-CIDR,42.193.128.197/32,REJECT,no-resolve'
+  # CIP 隧道 whaletcp 备用池（sharkWhaleDefaultIpList 同段）
+  - 'IP-CIDR,202.90.108.62/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.108.69/32,REJECT,no-resolve'
+  - 'IP-CIDR,202.90.110.45/32,REJECT,no-resolve'
+  - 'IP-CIDR,203.76.217.49/32,REJECT,no-resolve'
+
+  # ── 4. 只封 UDP/443：把业务 API 的 HTTP/3 打回 TCP，TCP 通道保留 ──
+  # wmapi.meituan.com / dpapi.waimai / wmapi-mt / wmapi-sg 全部落在下面这几个 IP 上；
+  # 只封 UDP 不动 TCP，是"升级到 H2 而不是断网"的最小干预。
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,101.236.69.51/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,103.37.152.79/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,202.90.108.34/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,202.90.110.23/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,101.236.69.67/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,103.37.152.52/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,103.37.152.92/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR,101.236.69.43/32,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR6,2405:1480:1000:3::a/128,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR6,2405:1480:2000:3::13/128,no-resolve)),REJECT'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(IP-CIDR6,2405:1480:2000:3::18/128,no-resolve)),REJECT'
+
+  # ── 5. 拦截美团自建 HTTPDNS（防直连 IP 解析隧道端点）──
+  - 'DOMAIN,httpdns.meituan.com,REJECT,pre-matching'
+  - 'DOMAIN,httpdnsvip.meituan.com,REJECT,pre-matching'
+  - 'DOMAIN,httpdnsmultiapi.meituan.com,REJECT,pre-matching'
+  - 'DOMAIN,httpdnsmultiapivip.meituan.com,REJECT,pre-matching'
+  - 'DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT,pre-matching'
+  - 'DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT,pre-matching'
+  - 'IP-CIDR,103.37.152.224/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.37.152.97/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.37.152.92/32,REJECT,no-resolve'
+  - 'IP-CIDR,101.236.69.43/32,REJECT,no-resolve'
+  - 'IP-CIDR,103.37.155.60/32,REJECT,no-resolve'
+  - 'IP-CIDR,106.55.217.56/32,REJECT,no-resolve'
+  - 'IP-CIDR,203.76.217.49/32,REJECT,no-resolve'
+
+  # ── 6. 美团 MadsSDK 纯广告曝光与点击计费上报 ──
+  - 'DOMAIN,mads.meituan.com,REJECT,pre-matching'
+
+  # ── 7. 灵犀与性能埋点上报（支持按参数切换直连放行）──
+  - 'DOMAIN,lx0.meituan.com,${args.telemetry_action},no-track'
+  - 'DOMAIN,hlx.meituan.com,${args.telemetry_action},no-track'
+  - 'DOMAIN,plx.meituan.com,${args.telemetry_action},no-track'
+  - 'DOMAIN-SUFFIX,d.meituan.net,${args.telemetry_action},no-track'
+  - 'DOMAIN-SUFFIX,dreport.meituan.net,${args.telemetry_action},no-track'
+  - 'DOMAIN,catdot.dianping.com,${args.telemetry_action},no-track'
+  - 'DOMAIN,catfront.dianping.com,${args.telemetry_action},no-track'
+  - 'DOMAIN,mlog.meituan.com,${args.telemetry_action},no-track'
+  - 'DOMAIN,mlog.dianping.com,${args.telemetry_action},no-track'
+  - 'DOMAIN,report.meituan.com,${args.telemetry_action},no-track'
+
+http:
+  force-http-engine:
+    - 'wmapi.meituan.com:80'
+    - 'wmapi-mt.meituan.com:80'
+    - 'wmapi-sg.meituan.com:80'
+    - 'dpapi.waimai.meituan.com:80'
+    - 'mt.waimai.meituan.com:80'
+    - 'i.waimai.meituan.com:80'
+    - 'adapi.waimai.meituan.com:80'
+    - 'promote.waimai.meituan.com:80'
+    - 'scapi.waimai.meituan.com:80'
+    - 'hcapi.waimai.meituan.com:80'
+
+  mitm:
+    - 'wmapi.meituan.com'
+    - 'wmapi-mt.meituan.com'
+    - 'wmapi-sg.meituan.com'
+    - 'dpapi.waimai.meituan.com'
+    - 'mt.waimai.meituan.com'
+    - 'i.waimai.meituan.com'
+    - 'adapi.waimai.meituan.com'
+    - 'promote.waimai.meituan.com'
+    - 'scapi.waimai.meituan.com'
+    - 'hcapi.waimai.meituan.com'
+    - 'mgm.meituan.com'
+    - 'creditcard-fin.meituan.com'
+    # 开屏素材图床：必须进 mitm，否则 HTTPS 图在 TLS 直通里，下面的 url-rewrite 永远不执行
+    - 'p0.meituan.net'
+    - 'p1.meituan.net'
+    - 'p2.meituan.net'
+    - 'img.meituan.net'
+
+  url-rewrite:
+    # 开屏整屏图（1284 宽）→ 302 到一个不可解析域名，让素材在“拉取阶段”硬失败。
+    # 真机三种失败形态对照（2026-12-05，同一份 mitm）：
+    #   reject-img(200+1px GIF) → App 渲染白底容器 + 倒计时 3 秒
+    #   reject(404)             → 同样白底容器 + 倒计时
+    #   302 → null.invalid      → 连容器都不出现，冷启 3 次均无开屏 ✅
+    # 注意：从 1px 方案切过来时 App 缓存里可能还有旧的 1px，需清一次 App 缓存才生效。
+    - '^https?://(p0|p1|p2|img)\.meituan\.net/.*@1284w_1l http://null.invalid/blank.png 302'
+
+  mock:
+    # 实时开屏（/v7/openscreen）与预加载/前台预取（/v7/startpicture）：
+    # 期望效果是返回双重 JSON 空数组字符串，触发 WMStartUpViewService 的 removeAllMaterial: 清理本地开屏缓存。
+    # 真机状态（2026-12-05，未完全验证）：06:53:01 该 mock 确实命中并被 App 接收（read_capture_body 核对
+    # version=sent，92 字节），但 App 之后仍展示广告；抓包 1720 条里 App 只在极少数启动才请求这两个接口，
+    # 广告主要来自本地缓存 + App 内频控（cycle_time / daily_time / last_ad_cpt_show_time_key）。
+    # 因此：这一条能保证"App 每次请求都拿不到素材"，但清掉历史缓存仍需一次真实请求命中，未验证是否足够。
+    - match: '^https?://(?:wmapi|wmapi-mt|wmapi-sg|dpapi\.waimai|mt\.waimai|i\.waimai)\.meituan\.com/(?:api|mtapi|sgapi|dp)?/?v7/(?:openscreen|startpicture)(?:\?|$)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"msg":"成功","data":{"startpicture":[],"start_pictures":[],"start_picture":"{\"ad\":[],\"mk\":[],\"birthdaymk\":[]}"}}'
+    # 开屏渲染信息接口
+    - match: '^https?://promote\.waimai\.meituan\.com/api/launch/renderinfo(?:\?|$)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"msg":"成功","data":{}}'
+    # 外卖广告平台纯广告位（避开 /api/allowance* 天天神券）
+    - match: '^https?://adapi\.waimai\.meituan\.com/(?:adhub/lite/(?:landingPage/)?getAds|api/(?:adx/ads|franchise/(?:category/)?ads?/get))(?:\?|$)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"msg":"成功","data":{}}'
+    # 蒲公英广告 SDK 素材与广告接口
+    - match: '^https?://(?:mgm|creditcard-fin)\.meituan\.com/marketing/unLoginapi/pgy_sdk/ad/(?:getSdkAd|container/getSdkMaterial)(?:\?|$)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"msg":"成功","data":{}}'
+
+
+  body-rewrite:
+    # 启动初始化配置 /v7/loadInfo：仅清空开屏字段，保留 startconfig 皮肤、地址等业务配置
+    - '^https?://(?:wmapi|wmapi-mt|wmapi-sg|dpapi\.waimai|mt\.waimai|i\.waimai)\.meituan\.com/(?:api|mtapi|sgapi|dp)?/?v7/loadInfo(?:\?|$) response-jq if (type == "object" and (.data? | type) == "object") then .data |= ((if has("startpicture") then .startpicture = [] else . end) | (if (.start_picture? | type) == "string" then .start_picture = "{\"ad\":[],\"mk\":[],\"birthdaymk\":[]}" elif (.start_picture? | type) == "object" then .start_picture |= (.ad = [] | .mk = [] | .birthdaymk = []) else . end)) else . end'
+    # 首页顶部浮窗（topbuoy）
+    - '^https?://(?:wmapi|wmapi-mt|wmapi-sg|dpapi\.waimai|mt\.waimai|i\.waimai)\.meituan\.com/(?:api|mtapi|sgapi|dp)?/?v6/home/topbuoy(?:\?|$) response-jq if (${args.clean_home_buoy} and type == "object" and (.data? | type) == "object") then .data.positions = [] else . end'
+    # 首页底部横幅广告资源与通知权限引导弹窗
+    - '^https?://(?:wmapi|wmapi-mt|wmapi-sg|dpapi\.waimai|mt\.waimai|i\.waimai)\.meituan\.com/(?:api|mtapi|sgapi|dp)?/?(?:v6/home/bottom/resources|dsp/push_auth_layers)(?:\?|$) response-jq if (${args.clean_home_buoy} and type == "object") then .data = {} else . end'
+    # 首页引导与营销弹窗
+    - '^https?://(?:wmapi|wmapi-mt|wmapi-sg|dpapi\.waimai|mt\.waimai|i\.waimai)\.meituan\.com/(?:api|mtapi|sgapi|dp)?/?(?:dsp/getwindows|v6/home/feeds/listwindows)(?:\?|$) response-jq if (${args.clean_home_popups} and type == "object") then .data = {} else . end'
+    # 闪购与买药频道活动弹窗/横幅
+    - '^https?://(scapi|hcapi)\.waimai\.meituan\.com/(?:api|mtapi|sgapi|dp)/v1/activity/(?:dialog|banner)(?:\?|$) response-jq if (${args.clean_home_popups} and type == "object") then .data = {} else . end'
+    # 首页搜索栏滚动推荐词
+    - '^https?://(?:wmapi|wmapi-mt|wmapi-sg|dpapi\.waimai|mt\.waimai|i\.waimai)\.meituan\.com/(?:api|mtapi|sgapi|dp)?/?search/home/rcmd/word(?:\?|$) response-jq if (${args.clean_search_ads} and type == "object" and (.data? | type) == "object") then .data.roll_keywords = [] else . end'
+    # 搜索推广词与热搜榜单（不碰 hotlabelandhistory，保留搜索历史）
+    - '^https?://(?:wmapi|wmapi-mt|wmapi-sg|dpapi\.waimai|mt\.waimai|i\.waimai)\.meituan\.com/(?:api|mtapi|sgapi|dp)?/?(?:v1[123]/search/promotionwords|search/guide/ranks)(?:\?|$) response-jq if (${args.clean_search_ads} and type == "object") then .data = {} else . end'
+    # 广告平台搜索热词
+    - '^https?://adapi\.waimai\.meituan\.com/api/search/hotword(?:\?|$) response-jq if (${args.clean_search_ads} and type == "object") then .data = {} else . end'
+
+
+
+
+
+

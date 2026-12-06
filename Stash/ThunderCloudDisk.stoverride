@@ -1,22 +1,31 @@
 name: '迅雷 去广告'
-desc: |-
-  迅雷 去广告，共 2 条规则。
-openUrl: 'https://apps.apple.com/app/id1509021336'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xunlei.png
+desc: '迅雷我的页推广卡片纯声明式白名单过滤，并结合脚本解锁会员显示与相关权益，支持开关，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1509021336'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xunlei.png'
 category: '去广告'
-date: '2026-11-16'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_mytab_slots:
+    type: switch
+    title: '精简我的页推广卡片槽位'
+    description: '我的页仅保留 VIP 图标、清理助手、云盘容量与远程设备 4 项入口；关闭后恢复全部槽位卡片。'
+    default: true
 
 http:
   mitm:
-    - 'conf-m-ssl.xunlei.com'
     - 'api-shoulei-ssl.xunlei.com'
     - 'xluser-ssl.xunlei.com'
+
   body-rewrite:
-    - '^https://api-shoulei-ssl\.xunlei\.com/flowhub/v1/slots:batchGet$ response-jq .slots |= map(select(.id == "xl_ios_mytab_vipicon" or (.native.assets.title.text.value? and (.native.assets.title.text.value | . == "清理助手" or . == "云盘容量" or . == "远程设备"))))'
+    - '^https://api-shoulei-ssl\.xunlei\.com/flowhub/v1/slots:batchGet$ response-jq ["清理助手","云盘容量","远程设备"] as $keep_titles | if (${args.clean_mytab_slots} and type == "object" and (.slots? | type) == "array") then .slots |= map(select(type == "object" and (.id? == "xl_ios_mytab_vipicon" or ((.native?.assets?.title?.text?.value? // "") as $v | ($keep_titles | index($v)) != null)))) else . end'
+
   script:
-    - name: 'thunderclouddisk-0'
+    - name: 'xunlei-vip'
       match: '^https://xluser-ssl\.xunlei\.com/xluser\.core\.login/v3/getuserinfo'
       type: response
       require-body: true
@@ -25,6 +34,6 @@ http:
       engine: auto
 
 script-providers:
-  thunderclouddisk-0:
+  xunlei-vip:
     url: 'https://raw.githubusercontent.com/Marol62926/MarScrpt/main/xunlei.js'
     interval: 86400

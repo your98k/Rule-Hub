@@ -1,27 +1,45 @@
 name: '百度文库 去广告'
-desc: '百度文库 去广告，共 12 条规则。'
+desc: '百度文库热搜词、会员弹窗、任务列表、首页横幅与信息流纯声明式净化，支持分模块开关，需 MitM。'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id547799333'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/BaiduWenku.png'
-author: 'your98k'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_home_banner:
+    type: switch
+    title: '移除首页横幅与召回推荐'
+    description: '清除文库首页各类轮播横幅与同步召回卡片；若需查看首页活动入口请关闭。'
+    default: true
+  clean_feed_tab:
+    type: switch
+    title: '清空标签栏与广场推荐流'
+    description: '清除文库顶部运营标签配置与主推荐信息流内容；关闭后保留原始标签与广场动态。'
+    default: true
 
 http:
   mitm:
     - 'appwk.baidu.com'
     - 'tanbi.baidu.com'
-  url-rewrite:
-    - '^https://appwk\.baidu\.com/xpage/interface/wknaad\? - reject-dict'
-    - '^https://appwk\.baidu\.com/appapi/search/hot\? - reject-dict'
-    - '^https://appwk\.baidu\.com/naapi/search/wkhotwords\? - reject-dict'
-    - '^https://appwk\.baidu\.com/appapi/task/viptasklist\? - reject-dict'
-    - '^https://appwk\.baidu\.com/activity/interface/wkapppopup\? - reject-dict'
-    - '^https://appwk\.baidu\.com/appapi/abg/index\? - reject-dict'
-    - '^https://appwk\.baidu\.com/naapi/recommend/recommenddoc\? - reject-dict'
-    - '^https://appwk\.baidu\.com/naapi/recommend/vipdoccard\? - reject-dict'
+
+  mock:
+    - match: '^https://appwk\.baidu\.com/(?:xpage/interface/wknaad|activity/interface/wkapppopup|appapi/(?:task/viptasklist|abg/index))\?'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://appwk\.baidu\.com/(?:appapi/search/hot|naapi/(?:search/wkhotwords|recommend/(?:recommenddoc|vipdoccard)))\?'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://appwk\.baidu\.com/appapi/index/home\? response-jq del(.data.bannerInfo, .data.bannerList, .data.bannerListV2)'
-    - '^https://(appwk|tanbi)\.baidu\.com/gsula/sula/syncmrecall$ response-jq del(.data.items)'
-    - '^https://appwk\.baidu\.com/appapi/index/tab\? response-jq del(.data)'
-    - '^https://appwk\.baidu\.com/appapi/forum/feed\?reqMode=wenkuapp_main_feed response-jq del(.data)'
+    - '^https://appwk\.baidu\.com/appapi/index/home\? response-jq if (${args.clean_home_banner} and type == "object" and (.data? | type) == "object") then .data |= del(.bannerInfo, .bannerList, .bannerListV2) else . end'
+    - '^https://(?:appwk|tanbi)\.baidu\.com/gsula/sula/syncmrecall$ response-jq if (${args.clean_home_banner} and type == "object" and (.data? | type) == "object") then .data |= del(.items) else . end'
+    - '^https://appwk\.baidu\.com/appapi/index/tab\? response-jq if (${args.clean_feed_tab} and type == "object") then del(.data) else . end'
+    - '^https://appwk\.baidu\.com/appapi/forum/feed\?reqMode=wenkuapp_main_feed response-jq if (${args.clean_feed_tab} and type == "object") then del(.data) else . end'

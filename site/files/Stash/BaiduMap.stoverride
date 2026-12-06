@@ -1,0 +1,70 @@
+name: '百度地图去广告'
+desc: '百度地图开屏、打车营销、周边推广与我的页净化，支持分模块开关（需去签名校验版本与 MitM）。'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/BaiduMap.png'
+category: '去广告'
+date: '2026-12-05'
+version: '2.2.0'
+
+# =====================================================================
+# 2.2.0 变更（2026-12-05 真机抓包定位，百度地图 22.2.20 / iOS 27.2 / Stash 5.1.0）
+#
+# 问题：afd.baidu.com 那条开屏规则已失效——整次冷启动期间该域名 0 次连接，
+#       App 根本不再请求它，规则命中率为 0。
+# 实测真实链路：
+#   · 每次冷启动都会向 sofire-h3.baidu.com:443 发起 QUIC(HTTP/3) 请求，
+#     成对出现（upload ≈14KB→download ≈7KB、upload ≈7.4KB→download ≈11KB），
+#     三次启动响应体积完全一致，是百度联盟广告 SDK 的竞价/下发通道。
+#   · 伴随 nsclick.baidu.com/v.gif?tpl=mobimap&type=1023（曝光）与
+#     sofire.baidu.com/ios/5/r/…（点击/回报）。
+#   · Stash 不支持 HTTP/3，QUIC 按普通 UDP 转发，不解密、不进 HTTP 引擎，
+#     所以 url-rewrite / body-rewrite / mock 对它全部无效。
+# 处置：在建连前丢弃 sofire-h3 的 UDP/443。该主机名为 HTTP/3 专用入口，
+#       实测封掉后 App 不回落 TCP，整条竞价链路直接失败。
+# =====================================================================
+
+arguments-version: 1
+arguments:
+  clean_mine_page:
+    type: switch
+    title: '精简我的页服务与营销'
+    description: '移除我的页顶部服务卡片与活动运营入口；若需使用相关服务请关闭。'
+    default: true
+  clean_nearby_feed:
+    type: switch
+    title: '过滤周边页推广卡片'
+    description: '移除周边页固定推广卡片位；若页面布局出现异常请关闭。'
+    default: true
+
+rules:
+  # 旧版开屏下发入口：22.2.20 已不请求，保留兼容老版本
+  - 'DOMAIN,afd.baidu.com,REJECT,pre-matching'
+  # 22.2.20 起的真实开屏链路：百度联盟 sofire-h3（纯 HTTP/3，Stash 无法解密）
+  - 'AND,((DOMAIN,sofire-h3.baidu.com),(NETWORK,UDP)),REJECT-DROP,pre-matching,no-track'
+
+http:
+  mitm:
+    - 'newclient.map.baidu.com'
+    - 'yongche.baidu.com'
+    - 'ecom.map.baidu.com'
+    - 'maphotel.baidu.com'
+
+  mock:
+    - match: '^https://yongche\.baidu\.com/(?:gomarketing/api/popup/getentrancecordovaurl$|goorder/passenger/(?:cobuild/pull\?|operationgirdle$|baseinfo$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"errno":0,"data":{}}'
+    - match: '^https://(?:ecom\.map\.baidu\.com/ad-ops/afd/popup|maphotel\.baidu\.com/hotel/goextranet/activity/detail)\?'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"errno":0,"data":{}}'
+
+  body-rewrite:
+    - '^https://newclient\.map\.baidu\.com/feed/govui/rich_content response-jq if type == "object" then del(.data) else . end'
+    - '^https://newclient\.map\.baidu\.com/client/noticebar/get\? response-jq if (type == "object" and (.content | type) == "object") then .content |= del(.multi_data) else . end'
+    - '^https://newclient\.map\.baidu\.com/(?:client/)?usersystem/mine/page\? response-jq if (${args.clean_mine_page} and type == "object") then .data = {} else . end'
+    - '^https://newclient\.map\.baidu\.com/client/phpui2/\?qt=ads&type=user_home_new_service response-jq if (${args.clean_mine_page} and type == "object") then del(.ads) else . end'
+    - '^https://newclient\.map\.baidu\.com/living/nearby/api\? response-jq if (${args.clean_nearby_feed} and type == "object" and (.Result | type) == "object" and (.Result.cards | type) == "array") then (.Result.cards |= [to_entries[] | select(.key != 1 and .key != 4 and .key != 5 and .key != 9) | .value]) else . end'

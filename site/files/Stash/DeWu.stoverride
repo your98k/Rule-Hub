@@ -1,24 +1,43 @@
 name: '得物 去广告'
-desc: '得物 去广告，共 10 条规则。'
-openUrl: 'https://apps.apple.com/app/id1012871328'
+desc: '得物开屏、优惠券、搜索热词、钱包入口与发现页纯声明式净化，支持分模块开关，需 MitM。'
 author: 'your98k'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/dewu.png
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1012871328'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/dewu.png'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_profile_wallet:
+    type: switch
+    title: '精简我的页与钱包入口'
+    description: '移除商家服务、折扣券模块，钱包区仅保留优惠券、津贴、礼品与余额四项核心资产；关闭后恢复完整入口。'
+    default: true
+  clean_discovery:
+    type: switch
+    title: '精简发现页入口列表'
+    description: '发现页仅保留「消息中心」入口，隐藏其余活动与推广板块；若需浏览发现页其他栏目请关闭。'
+    default: true
 
 http:
   mitm:
     - 'app.dewu.com'
-  url-rewrite:
-    - '^https://app\.dewu\.com/api/v1/app/advertisement/ - reject-dict'
-    - '^https://app\.dewu\.com/hacking-newbie/v1/app/coupon/module\? - reject-dict'
-    - '^https://app\.dewu\.com/api/v1/app/search/lexicon/v3/background_words\? - reject-dict'
-    - '^https://app\.dewu\.com/api/v1/app/search/lexicon/v1/rank_words\? - reject-dict'
-    - '^https://app\.dewu\.com/sns-rec/v1/attention/feed\? - reject-dict'
-    - '^https://app\.dewu\.com/sns-rec/v1/search/word-skip/new-list\? - reject-dict'
-    - '^https://app\.dewu\.com/sns-rec/v1/search/hotword-list\? - reject-dict'
+
+  mock:
+    - match: '^https://app\.dewu\.com/(?:api/v1/app/advertisement/|hacking-newbie/v1/app/coupon/module\?)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://app\.dewu\.com/(?:api/v1/app/search/lexicon/v(?:1/rank|3/background)_words|sns-rec/v1/(?:attention/feed|search/(?:word-skip/new-list|hotword-list)))\?'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://app\.dewu\.com/api/v1/app/biz-aggregate/me/user-index\? response-jq .data.modules |= map(if .key == "wallet" then .data.menus |= map(select(.key == "coupon" or .key == "allowance" or .key == "gift" or .key == "balance")) else . end) | .data.modules |= map(select(.key != "merchant" and .key != "discountCoupon"))'
-    - '^https://app\.dewu\.com/api/v1/app/account/wallet/page/entrance\? response-jq .data.groupInfoDTOS |= map(.moduleInfoDTO = {assetModule: .moduleInfoDTO.assetModule}) | .data.moduleNames = [.data.moduleNames[] | select(. == "assetModule")] | .data.groupNames |= (map(select(. == "MAIN" or . == "ASYNC_COMMON" or . == "ASYNC_GOODS_FEEDS")))'
-    - '^https://app\.dewu\.com/identify-discovery/v1/discovery/index\? response-jq .data.groups |= map(.items |= map(select(.title == "消息中心")))'
+    - '^https://app\.dewu\.com/api/v1/app/biz-aggregate/me/user-index\? response-jq if (${args.clean_profile_wallet} and type == "object" and (.data | type) == "object" and (.data.modules | type) == "array") then ["merchant","discountCoupon"] as $drop_mod | ["coupon","allowance","gift","balance"] as $keep_wallet | .data.modules |= map(select(type != "object" or ((.key? // "") as $k | ($drop_mod | index($k)) == null)) | if (type == "object" and .key? == "wallet" and (.data | type) == "object" and (.data.menus | type) == "array") then .data.menus |= map(select(type == "object" and ((.key? // "") as $m | ($keep_wallet | index($m)) != null))) else . end) else . end'
+    - '^https://app\.dewu\.com/api/v1/app/account/wallet/page/entrance\? response-jq if (${args.clean_profile_wallet} and type == "object" and (.data? | type) == "object") then ["MAIN","ASYNC_COMMON","ASYNC_GOODS_FEEDS"] as $keep_grp | .data |= ((if (.groupInfoDTOS? | type) == "array" then .groupInfoDTOS |= map(if (type == "object" and (.moduleInfoDTO? | type) == "object") then .moduleInfoDTO = {assetModule: .moduleInfoDTO.assetModule} else . end) else . end) | (if (.moduleNames? | type) == "array" then .moduleNames |= map(select(. == "assetModule")) else . end) | (if (.groupNames? | type) == "array" then .groupNames |= map(select(. as $g | ($keep_grp | index($g)) != null)) else . end)) else . end'
+    - '^https://app\.dewu\.com/identify-discovery/v1/discovery/index\? response-jq if (${args.clean_discovery} and type == "object" and (.data | type) == "object" and (.data.groups | type) == "array") then .data.groups |= map(if (type == "object" and (.items? | type) == "array") then .items |= map(select(type == "object" and .title? == "消息中心")) else . end) else . end'

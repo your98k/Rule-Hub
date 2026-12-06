@@ -1,11 +1,20 @@
 name: '粉笔 去广告'
-desc: '粉笔 去广告，共 15 条规则。'
+desc: '粉笔网横幅、红点提醒、热搜词、会员入口与 AI 引导等纯声明式拦截与清洗，支持开关，需 MitM。'
 openUrl: 'https://apps.apple.com/cn/app/id1228600770'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/FenBi.png'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_banner_nav:
+    type: switch
+    title: '移除推荐轮播与底栏动态图标'
+    description: '清理推荐页滚动横幅，并删除客户端配置中底部导航栏的自定义推广图标链接；关闭后恢复原生样式。'
+    default: true
 
 http:
   mitm:
@@ -13,25 +22,24 @@ http:
     - 'market-api.fenbi.com'
     - 'ke.fenbi.com'
     - 'hera-webapp.fenbi.com'
-  url-rewrite:
-    - '^https://keapi\.fenbi\.com/app/(?:iphone|ipad)/position_resource/get_banners\? - reject-dict'
-    - '^https://market-api\.fenbi\.com/(?:iphone|ipad)/v1/assistant/info\? - reject-dict'
-    - '^https://keapi\.fenbi\.com/app/(?:iphone|ipad)/\w+/reddot\? - reject-dict'
-    - '^https://ke\.fenbi\.com/(?:iphone|ipad)/v3/timetable/today_with_public_episodes\? - reject-dict'
-    - '^https://hera-webapp\.fenbi\.com/(?:iphone|ipad)/topic/hotquery/list\? - reject-dict'
-    - '^https://hera-webapp\.fenbi\.com/(?:iphone|ipad)/explore/consts\? - reject-dict'
-    - '^https://hera-webapp\.fenbi\.com/(?:iphone|ipad)/announcement/hotquery/list\? - reject-dict'
-    - '^https://ke\.fenbi\.com/(?:iphone|ipad)/v3/user_member/entry\? - reject-dict'
-    - '^https://market-api\.fenbi\.com/(?:iphone|ipad)/v1/assistant/my\? - reject-dict'
-    - '^https://ke\.fenbi\.com/(?:iphone|ipad)/v3/remind/instant\? - reject-dict'
-    - '^https://keapi\.fenbi\.com/ai/(?:iphone|ipad)/exercise_remark/get_questions_remark\? - reject-dict'
-    - '^https://keapi\.fenbi\.com/app/(?:iphone|ipad)/position_resource/get_tiku_banners\? - reject-dict'
-  body-rewrite:
-    - '^https://hera-webapp\.fenbi\.com/(?:iphone|ipad)/recommend/info\? response-jq del(.data.rollingBanner)'
-    - '^https://ke\.fenbi\.com/(?:iphone|ipad)/v3/apps/config\? response-jq del(.data.bottomIconInfos.position.iconDefaultUrl, .data.bottomIconInfos.position.iconSelectedUrl, .data.bottomIconInfos.position.nightModeIconDefaultUrl, .data.bottomIconInfos.position.nightModeIconSelectedUrl)'
+
   mock:
     - match: '^https://keapi\.fenbi\.com/ai/(?:iphone|ipad)/entry\?'
-      text: '{"msg":"","data":null,"code":404}'
       status-code: 200
       headers:
-        Content-Type: 'application/json'
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"msg":"","data":null,"code":404}'
+    - match: '^https://keapi\.fenbi\.com/(?:app/(?:iphone|ipad)/(?:position_resource/get_(?:tiku_)?banners|\w+/reddot)|ai/(?:iphone|ipad)/exercise_remark/get_questions_remark)\?'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://(?:market-api\.fenbi\.com/(?:iphone|ipad)/v1/assistant/(?:info|my)|ke\.fenbi\.com/(?:iphone|ipad)/v3/(?:timetable/today_with_public_episodes|user_member/entry|remind/instant)|hera-webapp\.fenbi\.com/(?:iphone|ipad)/(?:(?:topic|announcement)/hotquery/list|explore/consts))\?'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
+  body-rewrite:
+    - '^https://hera-webapp\.fenbi\.com/(?:iphone|ipad)/recommend/info\? response-jq if (${args.clean_banner_nav} and type == "object" and (.data | type) == "object") then .data |= del(.rollingBanner) else . end'
+    - '^https://ke\.fenbi\.com/(?:iphone|ipad)/v3/apps/config\? response-jq if (${args.clean_banner_nav} and type == "object" and (.data | type) == "object" and (.data.bottomIconInfos | type) == "object" and (.data.bottomIconInfos.position | type) == "object") then .data.bottomIconInfos.position |= del(.iconDefaultUrl, .iconSelectedUrl, .nightModeIconDefaultUrl, .nightModeIconSelectedUrl) else . end'

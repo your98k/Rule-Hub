@@ -1,36 +1,51 @@
 name: '滴滴出行 去广告'
-desc: '滴滴出行 去广告，接口版本自适应，共 91 条规则。'
+desc: '滴滴首页导航、个人中心、钱包资产、行程卡片、顺风车与代驾广告净化，支持分模块开关，需 MitM。'
 openUrl: 'https://apps.apple.com/app/id1482968390'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/DiDi.png'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 category: '去广告'
-date: '2026-11-16'
-version: '1.2.0'
+date: '2026-12-04'
+version: '2.0.0'
+
 arguments-version: 1
 arguments:
   BlockDaijiaGateway:
     type: switch
-    title: 强拦截代驾主网关
-    description: |-
-      上游 snippet 会整段拦截 daijia.kuaidadi.com/gateway，这里做成开关。
-      开启后可能出现：代驾下单或行程页加载失败、代驾页面空白、喇叭/计价信息不显示；
-      同时本覆写里 apolloConfig、apolloToggle 两条改写会因为请求被拦截而失效。
-      默认关闭。开之前建议先在代驾页面确认关闭时功能正常。
+    title: '强拦截代驾主网关'
+    description: '开启后会整段拦截 daijia.kuaidadi.com/gateway，可能导致代驾下单或计价页异常，并使 apolloConfig/apolloToggle 失效；默认关闭。'
     default: false
   LegacyInTripFix:
     type: switch
-    title: 按下标清理行程页组件
-    description: |-
-      上游写法是 del(.data.order_components[8].data)，按下标删第 9 个组件的数据，这里做成开关。
-      开启后可能出现：行程页订单卡片信息缺失或空白；滴滴调整组件顺序时会删错对象，
-      表现为该显示的信息整块不见。默认关闭。
+    title: '按下标清理行程页组件'
+    description: '按下标清理行程页第 9 个组件数据，组件顺序变更时可能误删正常订单信息；默认关闭。'
     default: false
+  clean_home_nav:
+    type: switch
+    title: '精简首页导航与营销卡片'
+    description: '保留底部四大主入口、打车常用金刚位与打车布局核心区，清除快车/顺风车/自行车弹窗推广；关闭则保留完整首页。'
+    default: true
+  clean_mine_wallet:
+    type: switch
+    title: '净化我的页与金融钱包推广'
+    description: '移除我的页金融/企业/推广模块，钱包页仅保留资产卡与前三张优惠券并清理授信额度引导；关闭则保留。'
+    default: true
+  clean_trip_cards:
+    type: switch
+    title: '净化行程中卡片与顺风车/城际页'
+    description: '清理行程中推广卡片、支付完成页会员成长、历史行程引导条及顺风车/城际/POI 推荐终点；关闭则保留。'
+    default: true
+  clean_daijia_extra:
+    type: switch
+    title: '清理代驾推广配置与长连接开关'
+    description: '关闭代驾冗余 TCP 开关，过滤代驾广告返回及会员/分享配置项；关闭后恢复原生代驾配置。'
+    default: true
 
 rules:
-  - 'DOMAIN,as.xiaojukeji.com,REJECT'
-  - 'DOMAIN,gwp.xiaojukeji.com,REJECT'
-  - 'DOMAIN,gwpgz.diditaxi.com.cn,REJECT'
-  - 'DOMAIN,adtrack.xiaojukeji.com,REJECT'
+  - 'DOMAIN,as.xiaojukeji.com,REJECT,pre-matching'
+  - 'DOMAIN,gwp.xiaojukeji.com,REJECT,pre-matching'
+  - 'DOMAIN,gwpgz.diditaxi.com.cn,REJECT,pre-matching'
+  - 'DOMAIN,adtrack.xiaojukeji.com,REJECT,pre-matching'
   - 'AND,((IP-ASN,45090,no-resolve),(DST-PORT,25641),(PROTOCOL,TCP)),REJECT'
   - 'AND,((IP-ASN,55990,no-resolve),(DST-PORT,25641),(PROTOCOL,TCP)),REJECT'
   - 'AND,((IP-ASN,63646,no-resolve),(DST-PORT,25641),(PROTOCOL,TCP)),REJECT'
@@ -62,64 +77,67 @@ http:
     - 'poi.map.xiaojukeji.com'
     - 'htwkop-st.xiaojukeji.com'
     - 'htwkop.xiaojukeji.com'
-  url-rewrite:
-    - '^https://res\.xiaojukeji\.com/resapi/activity/getMulti\? - reject-dict'
-    - '^https://res\.xiaojukeji\.com/resapi/activity/xpget - reject-dict'
-    - '^https://freight\.xiaojukeji\.com/gateway - reject-dict'
-    - '^https://lion\.didialift\.com/broker/\? - reject-dict'
-    - '^https://conf\.diditaxi\.com\.cn/homepage/v\d/other/slow\? - reject-dict'
-    - '^https://ct\.xiaojukeji\.com/agent/v3/feeds\? - reject-dict'
-    - '^https://travel-alioth\.xiaojukeji\.com/didi_travel_home/infoList\? - reject-dict'
-    - '^https://conf\.diditaxi\.com\.cn/dynamic/conf - reject-dict'
-    - '^https://res\.xiaojukeji\.com/resapi/activity/getInsActivityV2 - reject-dict'
-    - '^https://api\.udache\.com/gulfstream/pandora/v1/invitation/shareAddress/pGetShareAddressPage - reject-dict'
-    - '^https://conf\.diditaxi\.com\.cn/ota/na/yuantu/infoList - reject-dict'
-    - '^https://poi\.map\.xiaojukeji\.com/mapapi/recommend\? - reject-dict'
-    - '^https://daijia\.kuaidadi\.com(:443)?/gateway\?api=prado\.cms\.delivery\.batch - reject-dict'
-    - '^https://daijia\.kuaidadi\.com(:443)?/gateway\?api=prado\.cms\.AggregateDeliveryRemoteService\.aggregateDelivery - reject-dict'
-    - '^https://daijia\.kuaidadi\.com(:443)?/gateway\?api=lj\.c\.p\.queryLevelAndRightsStatus - reject-dict'
-    - '^https://daijia\.kuaidadi\.com(:443)?/gateway\?api=lj\.cos\.p\.popup - reject-dict'
-    - '^https://htwkop-st\.xiaojukeji\.com/gateway\?api=cms\.htw\.delivery\.batch - reject-dict'
+
+  mock:
+    - match: '^https://res\.xiaojukeji\.com/resapi/activity/(?:getMulti\?|xpget|getInsActivityV2)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://conf\.diditaxi\.com\.cn/(?:homepage/v\d/other/slow\?|dynamic/conf|ota/na/yuantu/infoList)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://(?:freight\.xiaojukeji\.com/gateway|lion\.didialift\.com/broker/\?|ct\.xiaojukeji\.com/agent/v3/feeds\?|travel-alioth\.xiaojukeji\.com/didi_travel_home/infoList\?|poi\.map\.xiaojukeji\.com/mapapi/recommend\?|api\.udache\.com/gulfstream/pandora/v1/invitation/shareAddress/pGetShareAddressPage|htwkop-st\.xiaojukeji\.com/gateway\?api=cms\.htw\.delivery\.batch)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://daijia\.kuaidadi\.com(?::443)?/gateway\?api=(?:prado\.cms\.(?:delivery\.batch|AggregateDeliveryRemoteService\.aggregateDelivery)|lj\.c\.p\.queryLevelAndRightsStatus|lj\.cos\.p\.popup)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://conf\.diditaxi\.com\.cn/homepage/v\d/core\? response-jq .data.disorder_cards.bottom_nav_list.data |= map(select(.id == "home_page" or .id == "user_center" or .id == "message_center" or .id == "itinerary")) | .data.order_cards.nav_list_card.data |= map(select(.nav_id == "dache_anycar" or .nav_id == "carmate" or .nav_id == "driverservice" or .nav_id == "bike" or .nav_id == "nav_more_v3"))'
-    - '^https://conf\.diditaxi\.com\.cn/homepage/v\d/other/fast\? response-jq del(.data.disorder_cards.communicate_card, .data.disorder_cards.not_login_bottom_bar, .data.disorder_cards.riding_code_card, .data.disorder_cards.guess_card, .data.disorder_cards.scene_list_card, .data.order_cards, .data.disorder_cards.car_icon.data.icon_info_new_agreement)'
-    - '^https://res\.xiaojukeji\.com/resapi/activity/mget\? response-jq del(.data.mult_home_banner)'
-    - '^https://common\.diditaxi\.com\.cn/common/v\d/usercenter/layout response-jq .data.instances |= with_entries(select(.key=="center_base_info_card" or .key=="center_wallet_finance_card" or .key=="center_order_related_card" or .key=="center_tool_card")) | (.data.instances.center_tool_card?.data?[0]?.data |= map(select(.content_data.nav_id | IN("chengweisiji","chuxingchengjiu","chongzhizhongxin","shoucangjia","ditufankui")))) | (.data.instances.center_wallet_finance_card?.data.view_info |= map(select(.title=="优惠卡券")))'
-    - '^https://api\.udache\.com/gulfstream/porsche/v\d/dache_homepage_layout\? response-jq .data |= (.instances |= (to_entries | map(select(.key | test("feed_back_|dache_main_member|order_container_|dache_main_core_icon|dache_main_card_"))) | from_entries))'
-    - '^https://api\.udache\.com/gulfstream/porsche/v\d/pSFCHomePage\? response-jq .data |= (if . == null then null else {hot_route_info, legal_info} end) | . as $root | .data.tab_list = ($root.data.tab_list | map(select(.tab_id == "passenger")))'
-    - '^https://api\.udache\.com/gulfstream/passenger-center/v2/other/pInTripLayout response-jq .data.order_components |= map(select((.name != "passenger_common_casper") and (.name != "xp-card")))'
-    - '^https://api\.udache\.com/gulfstream/passenger-center/v2/bronze/pEndTripPaidLayout response-jq .data.layout.order |= ["finish-order-01"] | del(."data"."layout"."disorder"."member-growth")'
-    - '^https://api\.udache\.com/gulfstream/passenger-center/v2/bronze/pInTripLayout response-jq .data.layout.order |= ["header-card-1", "driver-card-1"]'
-    - '^https://daijia\.kuaidadi\.com:443/gateway\? response-jq del(.data.variantInfo)'
-    - '^https://daijia\.kuaidadi\.com:443/gateway\? response-jq .data |= with_entries(select(.value.isAd != 1))'
-    - '^https://common\.diditaxi\.com\.cn/common/v\d/usercenter/me response-jq .data.cards |= (map(select(.title != "天天领福利" and .title != "金融服务" and .title != "更多服务" and .title != "企业服务" and .title != "安全中心")) | map(if .tag == "wallet" then (.items |= map(select(.title == "优惠券"))) | (if .card_type == 4 then .bottom_items |= map(select(.title == "省钱套餐" or .title == "出行里程")) else . end) else . end))'
-    - '^https://api\.udache\.com/gulfstream/pre-sale/v1/other/pGetSceneList response-jq .data.scene_list |= map(select(.text != "优惠商城")) | .data.show_data |= map(.scene_ids |= map(select(. != "scene_coupon_mall")))'
-    - '^https://conf\.diditaxi\.com\.cn/homepage/v\d/oversea/layout response-jq del(.data.instances.oversea_main_banner)'
-    - '^https://mapi\.xiaojukeji\.com/passenger-wallet/api/v[\d.]+/wallet/homepage response-jq .data.cardList |= (map(if .mcode == "index_assets_v6" then .detailData |= (del(.myCreditLimit) | .discountList |= .[:3] | del(.noticeList)) else . end) | map(select(.mcode == "index_assets_v6")))'
-    - '^https://manhattan\.webapp\.xiaojukeji\.com/zootopia/api/my-assets/get-assets-data response-jq del(.data.myQuotaModularRes, .data.assetsData.myQuotaModularRes, .data.banner, .data.assetsData.banner, .data.myGuaranteeModularRes, .data.assetsData.myGuaranteeModularRes)'
-    - '^https://manhattan\.webapp\.xiaojukeji\.com/zootopia/api/my-assets/module-is-show response-jq .data = []'
-    - '^https://ddpay\.xiaojukeji\.com/ddpay/api/manhattan-small-change/get-all-config response-jq .data.result = []'
-    - '^https://ddpay\.xiaojukeji\.com/ddpay/api/manhattan-small-change/get-apollo-config response-jq .data.result.hideList = []'
-    - '^https://common\.diditaxi\.com\.cn/passenger/historyV2 response-jq .data.orders |= map(del(.guide_bar))'
-    - '^https://api\.udache\.com/intercity/ticket/api/v1/core/getFullPageInfoLayout\? response-jq .data.disorder_components |= (map(select(.name == "history_order_card" or .name == "inprogress_order_card" or .name == "station_calendar" or .name == "main_card_v2" or .name == "user_history_order")))'
-    - '^https://htwkop\.xiaojukeji\.com:443/gateway\? response-jq del(.data["didi-bike-homepage-popup"], .data.variantInfo)'
-    - '^https://as\.xiaojukeji\.com/ep/as/toggles\? response-jq .data |= map(if .name|IN("daijia_journey_new_tcp_switch","daijia_tcp_init","daijia_tcp_msg_encrypt","daijia_tcp_site_info","daijia_tcp_site_report")then.allow=false else. end)'
-    - '^https://daijia\.kuaidadi\.com(:443)?/gateway\?api=lj\.cos\.apolloConfig response-jq .data |= map(select(.name != "daijia-memberInfo-config" and .name != "daijia-transfer-share-config"))'
-    - '^https://daijia\.kuaidadi\.com(:443)?/gateway\?api=lj\.cos\.apolloToggle response-jq .data |= map(select(.name as $n | {daijia_app_estimate_pre_req_switch:true,daijia_agent_car_picture_check:true,daijia_bluetooth_wifi_degrade_switch:true,daijia_weixin_publish_login:true,daijia_estimate_recommend_degrade_switch:true,daijia_yugu_policy_switch:true,daijia_home_location_guide_switch:true,daijia_estimate_switch:true} | has($n)))'
-    - '^https://api\.udache\.com/gulfstream/porsche/v\d/bronze/pinchengle_homepage_layout$ response-jq .data.instances |= with_entries(select(.key | IN("dacheanycar-certificates-1", "main-card-1", "map-1", "nav-1", "tool-container-1")))'
-    - '^https://api\.udache\.com/gulfstream/porsche/v\d/SFCHomeTab\? response-jq .data.tab_list |= map(select(.tab_id == "passenger" or .tab_id == "driver"))'
-    - '^https://poi\.map\.xiaojukeji\.com/mapapi/startinfo\?api_version response-jq del(.rec_destination)'
-    - '^https://poi\.map\.xiaojukeji\.com/mapapi/poiinfo\?product_id response-jq del(.rec_destination)'
-    - '^https://common\.diditaxi\.com\.cn/user_common/itineraryList\? response-jq del(.data.tab_nav[]?.tab_param)'
+    - '^https://conf\.diditaxi\.com\.cn/homepage/v\d/core\? response-jq ["home_page","user_center","message_center","itinerary"] as $keep_btm | ["dache_anycar","carmate","driverservice","bike","nav_more_v3"] as $keep_nav | if (${args.clean_home_nav} and type == "object" and (.data | type) == "object") then .data |= ((if (.disorder_cards | type) == "object" and (.disorder_cards.bottom_nav_list | type) == "object" and (.disorder_cards.bottom_nav_list.data | type) == "array" then .disorder_cards.bottom_nav_list.data |= map(select(type == "object" and ((.id? // "") as $id | ($keep_btm | index($id)) != null))) else . end) | (if (.order_cards | type) == "object" and (.order_cards.nav_list_card | type) == "object" and (.order_cards.nav_list_card.data | type) == "array" then .order_cards.nav_list_card.data |= map(select(type == "object" and ((.nav_id? // "") as $n | ($keep_nav | index($n)) != null))) else . end)) else . end'
+    - '^https://conf\.diditaxi\.com\.cn/homepage/v\d/other/fast\? response-jq if (${args.clean_home_nav} and type == "object" and (.data | type) == "object") then .data |= (del(.order_cards) | if (.disorder_cards | type) == "object" then .disorder_cards |= (del(.communicate_card, .not_login_bottom_bar, .riding_code_card, .guess_card, .scene_list_card) | if (.car_icon | type) == "object" and (.car_icon.data | type) == "object" then .car_icon.data |= del(.icon_info_new_agreement) else . end) else . end) else . end'
+    - '^https://conf\.diditaxi\.com\.cn/homepage/v\d/oversea/layout response-jq if (${args.clean_home_nav} and type == "object" and (.data | type) == "object" and (.data.instances | type) == "object") then .data.instances |= del(.oversea_main_banner) else . end'
+    - '^https://res\.xiaojukeji\.com/resapi/activity/mget\? response-jq if (${args.clean_home_nav} and type == "object" and (.data | type) == "object") then .data |= del(.mult_home_banner) else . end'
+    - '^https://htwkop\.xiaojukeji\.com(?::443)?/gateway\? response-jq if (${args.clean_home_nav} and type == "object" and (.data | type) == "object") then .data |= del(.["didi-bike-homepage-popup"], .variantInfo) else . end'
+    - '^https://api\.udache\.com/gulfstream/porsche/v\d/dache_homepage_layout\? response-jq if (${args.clean_home_nav} and type == "object" and (.data | type) == "object" and (.data.instances | type) == "object") then .data.instances |= with_entries(select(.key | test("feed_back_|dache_main_member|order_container_|dache_main_core_icon|dache_main_card_"))) else . end'
+    - '^https://api\.udache\.com/gulfstream/porsche/v\d/bronze/pinchengle_homepage_layout$ response-jq ["dacheanycar-certificates-1","main-card-1","map-1","nav-1","tool-container-1"] as $keep | if (${args.clean_home_nav} and type == "object" and (.data | type) == "object" and (.data.instances | type) == "object") then .data.instances |= with_entries(select(.key as $k | ($keep | index($k)) != null)) else . end'
+    - '^https://api\.udache\.com/gulfstream/pre-sale/v1/other/pGetSceneList response-jq if (${args.clean_home_nav} and type == "object" and (.data | type) == "object") then .data |= ((if (.scene_list | type) == "array" then .scene_list |= map(select(type != "object" or .text? != "优惠商城")) else . end) | (if (.show_data | type) == "array" then .show_data |= map(if (type == "object" and (.scene_ids | type) == "array") then .scene_ids |= map(select(. != "scene_coupon_mall")) else . end) else . end)) else . end'
+    - '^https://common\.diditaxi\.com\.cn/common/v\d/usercenter/layout response-jq ["center_base_info_card","center_wallet_finance_card","center_order_related_card","center_tool_card"] as $keep_inst | ["chengweisiji","chuxingchengjiu","chongzhizhongxin","shoucangjia","ditufankui"] as $keep_tool | if (${args.clean_mine_wallet} and type == "object" and (.data | type) == "object" and (.data.instances | type) == "object") then .data.instances |= (with_entries(select(.key as $k | ($keep_inst | index($k)) != null)) | (if (.center_tool_card | type) == "object" and (.center_tool_card.data | type) == "array" and (.center_tool_card.data[0] | type) == "object" and (.center_tool_card.data[0].data | type) == "array" then .center_tool_card.data[0].data |= map(select(type == "object" and (.content_data | type) == "object" and ((.content_data.nav_id? // "") as $n | ($keep_tool | index($n)) != null))) else . end) | (if (.center_wallet_finance_card | type) == "object" and (.center_wallet_finance_card.data | type) == "object" and (.center_wallet_finance_card.data.view_info | type) == "array" then .center_wallet_finance_card.data.view_info |= map(select(type == "object" and .title? == "优惠卡券")) else . end)) else . end'
+    - '^https://common\.diditaxi\.com\.cn/common/v\d/usercenter/me response-jq ["天天领福利","金融服务","更多服务","企业服务","安全中心"] as $drop | if (${args.clean_mine_wallet} and type == "object" and (.data | type) == "object" and (.data.cards | type) == "array") then .data.cards |= map(select(type != "object" or ((.title? // "") as $t | ($drop | index($t)) == null)) | if (type == "object" and .tag? == "wallet") then ((if (.items | type) == "array" then .items |= map(select(type == "object" and .title? == "优惠券")) else . end) | (if (.card_type? == 4 and (.bottom_items | type) == "array") then .bottom_items |= map(select(type == "object" and (.title? == "省钱套餐" or .title? == "出行里程"))) else . end)) else . end) else . end'
+    - '^https://mapi\.xiaojukeji\.com/passenger-wallet/api/v[\d.]+/wallet/homepage response-jq if (${args.clean_mine_wallet} and type == "object" and (.data | type) == "object" and (.data.cardList | type) == "array") then .data.cardList |= map(select(type == "object" and .mcode? == "index_assets_v6") | if (.detailData | type) == "object" then .detailData |= (del(.myCreditLimit, .noticeList) | if (.discountList | type) == "array" then .discountList |= .[0:3] else . end) else . end) else . end'
+    - '^https://manhattan\.webapp\.xiaojukeji\.com/zootopia/api/my-assets/get-assets-data response-jq if (${args.clean_mine_wallet} and type == "object" and (.data | type) == "object") then .data |= (del(.myQuotaModularRes, .banner, .myGuaranteeModularRes) | if (.assetsData | type) == "object" then .assetsData |= del(.myQuotaModularRes, .banner, .myGuaranteeModularRes) else . end) else . end'
+    - '^https://manhattan\.webapp\.xiaojukeji\.com/zootopia/api/my-assets/module-is-show response-jq if (${args.clean_mine_wallet} and type == "object") then .data = [] else . end'
+    - '^https://ddpay\.xiaojukeji\.com/ddpay/api/manhattan-small-change/get-all-config response-jq if (${args.clean_mine_wallet} and type == "object" and (.data | type) == "object") then .data.result = [] else . end'
+    - '^https://ddpay\.xiaojukeji\.com/ddpay/api/manhattan-small-change/get-apollo-config response-jq if (${args.clean_mine_wallet} and type == "object" and (.data | type) == "object" and (.data.result | type) == "object") then .data.result.hideList = [] else . end'
+    - '^https://api\.udache\.com/gulfstream/porsche/v\d/pSFCHomePage\? response-jq if (${args.clean_trip_cards} and type == "object" and (.data | type) == "object") then .data |= {hot_route_info: .hot_route_info, legal_info: .legal_info, tab_list: (if (.tab_list | type) == "array" then (.tab_list | map(select(type == "object" and .tab_id? == "passenger"))) else .tab_list end)} else . end'
+    - '^https://api\.udache\.com/gulfstream/porsche/v\d/SFCHomeTab\? response-jq if (${args.clean_trip_cards} and type == "object" and (.data | type) == "object" and (.data.tab_list | type) == "array") then .data.tab_list |= map(select(type == "object" and (.tab_id? == "passenger" or .tab_id? == "driver"))) else . end'
+    - '^https://api\.udache\.com/gulfstream/passenger-center/v2/other/pInTripLayout response-jq if (${args.clean_trip_cards} and type == "object" and (.data | type) == "object" and (.data.order_components | type) == "array") then .data.order_components |= map(select(type != "object" or (.name? != "passenger_common_casper" and .name? != "xp-card"))) else . end'
+    - '^https://api\.udache\.com/gulfstream/passenger-center/v2/bronze/pEndTripPaidLayout response-jq if (${args.clean_trip_cards} and type == "object" and (.data | type) == "object" and (.data.layout | type) == "object") then .data.layout |= (.order = ["finish-order-01"] | if (.disorder | type) == "object" then .disorder |= del(.["member-growth"]) else . end) else . end'
+    - '^https://api\.udache\.com/gulfstream/passenger-center/v2/bronze/pInTripLayout response-jq if (${args.clean_trip_cards} and type == "object" and (.data | type) == "object" and (.data.layout | type) == "object") then .data.layout.order = ["header-card-1","driver-card-1"] else . end'
+    - '^https://common\.diditaxi\.com\.cn/passenger/historyV2 response-jq if (${args.clean_trip_cards} and type == "object" and (.data | type) == "object" and (.data.orders | type) == "array") then .data.orders |= map(if type == "object" then del(.guide_bar) else . end) else . end'
+    - '^https://common\.diditaxi\.com\.cn/user_common/itineraryList\? response-jq if (${args.clean_trip_cards} and type == "object" and (.data | type) == "object" and (.data.tab_nav | type) == "array") then .data.tab_nav |= map(if type == "object" then del(.tab_param) else . end) else . end'
+    - '^https://api\.udache\.com/intercity/ticket/api/v1/core/getFullPageInfoLayout\? response-jq ["history_order_card","inprogress_order_card","station_calendar","main_card_v2","user_history_order"] as $keep | if (${args.clean_trip_cards} and type == "object" and (.data | type) == "object" and (.data.disorder_components | type) == "array") then .data.disorder_components |= map(select(type == "object" and ((.name? // "") as $n | ($keep | index($n)) != null))) else . end'
+    - '^https://poi\.map\.xiaojukeji\.com/mapapi/(?:startinfo\?api_version|poiinfo\?product_id) response-jq if (${args.clean_trip_cards} and type == "object") then del(.rec_destination) else . end'
+    - '^https://as\.xiaojukeji\.com/ep/as/toggles\? response-jq ["daijia_journey_new_tcp_switch","daijia_tcp_init","daijia_tcp_msg_encrypt","daijia_tcp_site_info","daijia_tcp_site_report"] as $off | if (${args.clean_daijia_extra} and type == "object" and (.data | type) == "array") then .data |= map(if (type == "object" and ((.name? // "") as $n | ($off | index($n)) != null)) then .allow = false else . end) else . end'
+    - '^https://daijia\.kuaidadi\.com(?::443)?/gateway\?api=lj\.cos\.apolloConfig response-jq if (${args.clean_daijia_extra} and type == "object" and (.data | type) == "array") then .data |= map(select(type != "object" or (.name? != "daijia-memberInfo-config" and .name? != "daijia-transfer-share-config"))) else . end'
+    - '^https://daijia\.kuaidadi\.com(?::443)?/gateway\?api=lj\.cos\.apolloToggle response-jq ["daijia_app_estimate_pre_req_switch","daijia_agent_car_picture_check","daijia_bluetooth_wifi_degrade_switch","daijia_weixin_publish_login","daijia_estimate_recommend_degrade_switch","daijia_yugu_policy_switch","daijia_home_location_guide_switch","daijia_estimate_switch"] as $keep | if (${args.clean_daijia_extra} and type == "object" and (.data | type) == "array") then .data |= map(select(type == "object" and ((.name? // "") as $n | ($keep | index($n)) != null))) else . end'
+    - '^https://daijia\.kuaidadi\.com(?::443)?/gateway\?(?!api=lj\.cos\.apollo(?:Config|Toggle)(?:&|$)) response-jq if (${args.clean_daijia_extra} and type == "object" and (.data | type) == "object") then .data |= (del(.variantInfo) | with_entries(select((.value | type) != "object" or .value.isAd? != 1))) else . end'
 
   script:
-    - name: didi-extra
-      match: '^https://daijia\.kuaidadi\.com(:443)?/gateway'
-      type: request
+    - name: 'didi-extra'
+      match: '^https://daijia\.kuaidadi\.com(?::443)?/gateway'
+      type: 'request'
       argument: '{"BlockDaijiaGateway":${args.BlockDaijiaGateway|json},"LegacyInTripFix":${args.LegacyInTripFix|json}}'
-    - name: didi-extra
+    - name: 'didi-extra'
       match: '^https://api\.udache\.com/gulfstream/passenger-center/v2/other/pInTripLayout'
-      type: response
+      type: 'response'
       require-body: true
       argument: '{"BlockDaijiaGateway":${args.BlockDaijiaGateway|json},"LegacyInTripFix":${args.LegacyInTripFix|json}}'
 
@@ -127,9 +145,3 @@ script-providers:
   didi-extra:
     url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/didi-extra.js'
     interval: 86400
-
-# 说明（可选参数）：
-# 本覆写默认不含任何有副作用的行为。两个参数都默认关闭，只在用户明确开启时生效：
-#   BlockDaijiaGateway：整段拦截 daijia 主网关，可能影响代驾下单/行程显示
-#   LegacyInTripFix   ：按下标删除行程页第 9 个组件的数据，结构变化时会删错
-# 若开启后滴滴出现功能异常，先关掉对应开关复测，再判断是否为本覆写导致。

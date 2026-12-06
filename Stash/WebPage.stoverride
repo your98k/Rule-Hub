@@ -1,18 +1,30 @@
 name: 'WebPage'
-desc: |-
-  过滤部分网页广告
+desc: '常用网页弹窗、插屏广告与第三方广告统计拦截，需 MitM。'
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
+homepage: 'https://github.com/your98k/Rule-Hub'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Alook.png'
-date: '2026-10-31 22:00'
+date: '2026-12-04'
+version: '2.0.0'
 category: '去广告'
-# 由 Loon 插件自动转换：WebPage.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：RuCu6[https://github.com/RuCu6], kokoryh[https://github.com/kokoryh]
 http:
+  mock:
+    - match: '^https://asserts\.avple\.tv/file/avple-images/ad\.js'
+      status-code: 404
+      base64: ''
+    - match: '^https://cn\.pornhub\.com/_xa/ads'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
   url-rewrite:
-  - '^https://asserts\.avple\.tv/file/avple-images/ad\.js - reject'
-  - '^https://cn\.pornhub\.com/(?:interstitial|_xa/ads) - reject-dict'
+    - '^https://cn\.pornhub\.com/interstitial\?[^#]*\bviewkey=([A-Za-z0-9]+).* https://cn.pornhub.com/view_video.php?viewkey=$1 302'
+  body-rewrite:
+    - '^https://(?:www|m)\.baidu\.com(?:/|/\?(?:tn=&)?from=\d+\w)?$ response-replace-regex </head> <style>#s_wrap,#s_main,#bottom_layer,.s-hotsearch-wrapper,#s-hotsearch-wrapper,.news-wrapper,#page-copyright,.callicon-wrap,#index-card,.blank-frame,.rec-wrapper,#water-container,.c-recomm-wrap,.ecom-ad-wrapper,.ec_ad_results,[data-module="feed"],[data-module="hot"]{display:none!important}</style></head>'
+    - '^https://zhidao\.baidu\.com/(?:question|index|\?fr|\?word) response-replace-regex <head> <head><style>.ec_ad_results,.ad-icon,.wpbyuwfarr-ecom-ads,div[class*=fc-][tplid],.w-question-list[data-sign],.ec-ad{display:none!important}</style>'
+    - '^https://missav\.(?:ai|fans|ws)/(?!favicon)(?!(?:build|fonts|img|js|api|cdn-cgi)/). response-replace-regex <script[^>]*tsyndicate\.com[^>]*>[\s\S]*?</script> <!----> <script[^>]*>[^<]*(?:TSOutstreamVideo|htmlAds)[^<]*</script> <!---->'
+    - '^https://missav\.(?:ai|fans|ws)/(?!favicon)(?!(?:build|fonts|img|js|api|cdn-cgi)/). response-replace-regex </head> <style>.lg\:block,.lg\:hidden,a[href*="//bit.ly/"],div[x-init*="#genki-counter\000027"],div:has(a[href*="go.myavlive.com"]),[x-show$="video_details\000027"]>div>ul,div[style*="width:\000020300px;\000020height:\000020250px;"],.relative>div[x-init*="campaignId=under_player"],div[x-show^=recommendItems]~div[class]:has(>div>div.mx-auto>div.flex>a[rel^=sponsored]),div>a[href^="https://missav"][href$="/vip"],div>a[href*="myavlive.com"],div.space-y-6.mb-6{display:none!important}</style><script>(()=>{document.addEventListener("ready",()=>{window.open=()=>{};((p)=>{if(p)window.player.pause=()=>{document.hasFocus()&&p()}})(window.player?.pause)})})();</script></head>'
+    - '^https://cn\.pornhub\.com/(?!.*(?:_xa/|cdn-cgi/|\.(?:js|css|jpg|jpeg|png|webp|gif|svg|ico|woff2?|mp4|m3u8|ts|json)(?:\?|$))) response-replace-regex <style>body\.blurredAVModal\{[^<]*?</style> <!----> <style>\s*#ageDisclaimerOverlay,#ageVerificationOverlay\{[\s\S]*?</style> <!----> \b(?:blurredAVModal|is-blurred)\b ph-unblurred <div\s+id="ageDisclaimerOverlay"[^>]*></div> <!----> \binitModal\(\); void(0); <script\b[^>]*>\s*var\s+tjPreloadAds\s*=[\s\S]*?</script> <!----> <script\b[^>]*>\s*var\s+tjEmbeddedAdsDuration\s*=[\s\S]*?</script> <!----> <script\b[^>]*\bsrc="[^"]*trafficjunky[^"]*"[^>]*>\s*</script> <!----> <ins\b[^>]*\badsbytrafficjunky\b[^>]*>[\s\S]*?</ins> <!----> (["\x27\s])js-popUnder(["\x27\s]) $1js-noop$2 (["\x27\s])js-pop(["\x27\s]) $1js-noop$2 "adRollGlobalConfig":\[(?:[^\[\]{}]|\[[^\]]*\]|\{[^{}]*\})*\] "adRollGlobalConfig":[] ("adOutstreamGlobalConfig":\{(?:[^{}]|\[[^\]]*\])*"json":")[^"]*(") $1$2'
+    - '^https://cn\.pornhub\.com/(?!.*(?:_xa/|cdn-cgi/|\.(?:js|css|jpg|jpeg|png|webp|gif|svg|ico|woff2?|mp4|m3u8|ts|json)(?:\?|$))) response-replace-regex </head> <style>#ageDisclaimerOverlay,#ageVerificationOverlay,#js-ageDisclaimerModal,.ageDisclaimer,ins.adsbytrafficjunky,div.rdisc5k,div.rdisc5aa,div.watchpageAd,li.rdisc5,li.js-nativeTjMob,.abovePlayerButtons,.abovePlayerButtonsWrapper,div.trendingPillsTitle,.relatedSearchTermsWrapper,.adsRemoveButtonWrapper,.gtm-event-header-paidtabs{display:none!important}body.blurredAVModal,body.is-blurred{filter:none!important;opacity:1!important}div.tabWrapper>.tabFilterWrapper,.tabFilterWrapper{position:static!important}</style></head>'
   mitm:
   - 'asserts.avple.tv'
   - 'e-hentai.org'
@@ -29,16 +41,11 @@ http:
   - '18hlw.com'
   - '8olbt.imsatcmn.cc'
   - 'javranking.cc'
-  - 'miniapp2.52ywy.com'
-  - '*.zimuquan*.top'
-  - '*.zimuquan*.uk'
-  - '*.zimuquan*.com'
   - 'hanime1.me'
   - 'javdb.com'
   - 'missav.ai'
   - 'missav.fans'
   - 'missav.ws'
-  - 'baidu.com'
   - 'd.xyz'
   script:
   - name: 'webpage_hanime'
@@ -52,16 +59,6 @@ http:
   - name: 'baiduNoRedirect'
     match: '^https://boxer\.baidu\.com/scheme\?scheme'
     type: 'request'
-    timeout: 10
-  - name: 'baidu_index'
-    match: '^https://(?:www|m)\.baidu\.com(/|/\?(tn=&)?from=\d+\w)?$'
-    type: 'response'
-    require-body: true
-    timeout: 10
-  - name: 'baidu_zhidao'
-    match: '^https://zhidao\.baidu\.com/(?:question|index|\?fr|\?word)'
-    type: 'response'
-    require-body: true
     timeout: 10
   - name: 'myblockads'
     match: '^https://www\.(?:hgeme|xn--wcv59z)\.com/'
@@ -87,21 +84,6 @@ http:
     match: '^https://javranking\.cc/(?:zh-hans|en)/'
     type: 'response'
     require-body: true
-  - name: 'a_52ywy'
-    match: '^https://miniapp2\.52ywy\.com/(?:ywyminiappbot/(?:getLatest|getLatestAll|getCategoryVideos|getSearch|series|movies|tv|av|getbloger)|player/getPlayer)(\?|$)'
-    type: 'response'
-    require-body: true
-    timeout: 10
-  - name: 'zimuquan'
-    match: '^https?://[^/]*zimuquan[^/]*/index\.php/vod/play/'
-    type: 'response'
-    require-body: true
-    timeout: 10
-  - name: 'ehentai'
-    match: '^https://e-hentai\.org/g/'
-    type: 'response'
-    require-body: true
-    timeout: 10
   - name: 'hanime'
     match: '^https://hanime1\.me/(?!(favicon|css|js|cdn-cgi|load))'
     type: 'response'
@@ -109,16 +91,6 @@ http:
     timeout: 10
   - name: 'myblockads'
     match: '^https://javdb\.com/(?!over18\?)'
-    type: 'response'
-    require-body: true
-    timeout: 10
-  - name: 'missav'
-    match: '^https://missav\.(?:ai|fans|ws)/(?!favicon)(?!(build|fonts|img|js|api|cdn-cgi)/).'
-    type: 'response'
-    require-body: true
-    timeout: 10
-  - name: 'pornhub'
-    match: '^https://cn\.pornhub\.com/'
     type: 'response'
     require-body: true
     timeout: 10
@@ -134,44 +106,23 @@ rules:
 - 'DOMAIN,yhg007.com,PROXY'
 script-providers:
   webpage_hanime:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/raw.githubusercontent.com/kokoryh__Sparkle/master/dist/webpage.hanime.js'
+    url: 'https://raw.githubusercontent.com/kokoryh/Sparkle/master/dist/webpage.hanime.js'
     interval: 86400
   webpage_ehentai:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/raw.githubusercontent.com/kokoryh__Sparkle/master/dist/webpage.ehentai.js'
+    url: 'https://raw.githubusercontent.com/kokoryh/Sparkle/master/dist/webpage.ehentai.js'
     interval: 86400
   baiduNoRedirect:
     url: 'https://rucu6.pages.dev/Scripts/baidu/baiduNoRedirect.js'
     interval: 86400
     headers:
       User-Agent: Loon/3.2.4
-  baidu_index:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/webpage/baidu-index.js'
-    interval: 86400
-  baidu_zhidao:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/webpage/baidu-zhidao.js'
-    interval: 86400
   myblockads:
     url: 'https://rucu6.pages.dev/Scripts/webpage/myblockads.js'
     interval: 86400
     headers:
       User-Agent: Loon/3.2.4
-  a_52ywy:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/webpage/52ywy.js'
-    interval: 86400
-  zimuquan:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/webpage/zimuquan.js'
-    interval: 86400
-  ehentai:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/webpage/ehentai.js'
-    interval: 86400
   hanime:
     url: 'https://rucu6.pages.dev/Scripts/webpage/hanime.js'
     interval: 86400
     headers:
       User-Agent: Loon/3.2.4
-  missav:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/webpage/missav.js'
-    interval: 86400
-  pornhub:
-    url: 'https://raw.githubusercontent.com/harmonizr/loon-plugins/main/scripts/rucu6.pages.dev/Scripts/webpage/pornhub.js'
-    interval: 86400

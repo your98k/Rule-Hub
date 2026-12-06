@@ -13,16 +13,16 @@ const RSS_URL = 'https://developer.apple.com/news/releases/rss/releases.rss';
 
 // 各系统对应的 Bark 通知图标 URL
 const SYSTEM_ICONS = {
-  ios: 'https://loon.103516.xyz/Icon/Other-Icon/iOS.png',
-  ipados: 'https://loon.103516.xyz/Icon/Other-Icon/iPadOS.png',
-  macos: 'https://loon.103516.xyz/Icon/Other-Icon/macOS.png',
-  tvos: 'https://loon.103516.xyz/Icon/Other-Icon/tvOS.png',
-  watchos: 'https://loon.103516.xyz/Icon/Other-Icon/watchOS.png',
-  visionos: 'https://loon.103516.xyz/Icon/Other-Icon/visionOS.png'
+  ios: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/iOS.png',
+  ipados: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/iPadOS.png',
+  macos: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/macOS.png',
+  tvos: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/tvOS.png',
+  watchos: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/watchOS.png',
+  visionos: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/Other/visionOS.png'
 };
 
 // 默认图标
-const DEFAULT_ICON = 'https://loon.103516.xyz/Icon/App-Icon/Apple.png';
+const DEFAULT_ICON = 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/apple.png';
 
 /**
  * 从 RSS XML 文本中解析出 <item> 条目

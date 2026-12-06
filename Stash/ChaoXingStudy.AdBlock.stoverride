@@ -39,11 +39,18 @@ http:
     - 'ulogs.umeng.com'
     - 'msg.umengcloud.com'
     - 'cnlogs.umengcloud.com'
-  url-rewrite:
-    # 首页轮播/推荐广告
-    - '^https?://home-yd\.chaoxing\.com/apis/data/getAdsRecommend - reject-dict'
-    # 友盟 UPush 推送广告消息：拉取开屏广告、卡片广告与广告统计
-    - '^https?://(?:cnlogs|ulogs|msg)\.umeng(?:cloud)?\.com/admsg/ - reject-dict'
+  mock:
+    # 首页轮播/推荐广告与友盟 UPush 推送广告消息
+    - match: '^https?://home-yd\.chaoxing\.com/apis/data/getAdsRecommend'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https?://(?:cnlogs|ulogs|msg)\.umeng(?:cloud)?\.com/admsg/'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
   script:
     - name: chaoxing-appconfig-ad-strip
       match: '^https://learn\.chaoxing\.com/apis/service/appConfig'

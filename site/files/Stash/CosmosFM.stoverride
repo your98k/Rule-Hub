@@ -1,21 +1,37 @@
 name: '小宇宙 去广告'
-desc: '小宇宙 去广告，移除开屏、AI 总结、搜索推荐与首页运营位。'
-openUrl: 'https://apps.apple.com/app/id1488894313'
-icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xiaoyuzhou.png
+desc: '小宇宙开屏、AI 总结、每日推荐、搜索引导及播客详情运营位纯声明式净化，支持分模块开关，需 MitM。'
 author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1488894313'
+icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xiaoyuzhou.png'
 category: '去广告'
-date: '2026-11-16'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_discovery_banner:
+    type: switch
+    title: '移除发现页顶部与横幅推广'
+    description: '过滤发现页列表中的顶部展示位、横幅与封面横幅模块；关闭后保留发现页活动横幅。'
+    default: true
+  clean_related_feed:
+    type: switch
+    title: '清空相关播客与运营资源推荐'
+    description: '清空播客详情页与单集下方的相关推荐及运营位列表；关闭后恢复相关推荐显示。'
+    default: true
 
 http:
   mitm:
     - 'api.xiaoyuzhoufm.com'
-  url-rewrite:
-    - '^https://api\.xiaoyuzhoufm\.com/v\d/flash - reject-dict'
-    - '^https://api\.xiaoyuzhoufm\.com/v\d/ai - reject-dict'
-    - '^https://api\.xiaoyuzhoufm\.com/v\d/search/get - reject-dict'
-    - '^https://api\.xiaoyuzhoufm\.com/v1/category/list-daily - reject-dict'
+
+  mock:
+    - match: '^https://api\.xiaoyuzhoufm\.com/(?:v\d/(?:flash|ai|search/get)|v1/category/list-daily)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://api\.xiaoyuzhoufm\.com/v1/related-podcast/list$ response-jq .data=[]'
-    - '^https://api\.xiaoyuzhoufm\.com/v1/discovery-feed/list response-jq .data |= ((. // []) | map(select(.type? != "DISCOVERY_HEADER" and .type? != "DISCOVERY_BANNER" and .type? != "DISCOVERY_COVER_BANNER")))'
-    - '^https?://api\.xiaoyuzhoufm\.com/v1/(related-episode|operation-resource)/list response-jq .data=[]'
+    - '^https://api\.xiaoyuzhoufm\.com/v1/discovery-feed/list response-jq if (${args.clean_discovery_banner} and type == "object" and (.data? | type) == "array") then ["DISCOVERY_HEADER","DISCOVERY_BANNER","DISCOVERY_COVER_BANNER"] as $drop | .data |= map(select(type != "object" or ((.type? // "") as $t | ($drop | index($t)) == null))) else . end'
+    - '^https://api\.xiaoyuzhoufm\.com/v1/(?:related-podcast|related-episode|operation-resource)/list(?:\?|$) response-jq if (${args.clean_related_feed} and type == "object") then .data = [] else . end'

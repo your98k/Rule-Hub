@@ -3,8 +3,8 @@ desc: '微博与微博国际版原生净化，覆盖开屏、信息流、评论�
 category: '去广告'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/WeiBo.png'
 openUrl: 'https://apps.apple.com/cn/app/id350962117'
-date: '2026-11-19'
-version: '2.0.0'
+date: '2026-12-05'
+version: '2.2.1'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 
@@ -53,8 +53,6 @@ arguments:
 
 http:
   mitm:
-    - '*.api.weibo.cn'
-    - '*.api.weibo.com'
     - '*.uve.weibo.com'
     - 'api.weibo.cn'
     - 'api.weibo.com'
@@ -65,66 +63,86 @@ http:
     - 'weibo.com'
     - 'weibointl.api.weibo.cn'
     - 'weibointl.api.weibo.com'
-  url-rewrite:
-    - '^https?://m?api\.weibo\.c(n|om)/\d/statuses/(container_positive|push_info) - reject-200'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/push/info - reject-200'
-    - '^https?://m?api\.weibo\.c(n|om)/.*account/recommend_interesttags - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/.*/media_homelist - reject-200'
-    - '^https?://m?api\.weibo\.c(n|om)/.*finder/searchbarchange - reject-200'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/ad/preload - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/profile/recommend_popuser - reject-dict'
-    - '^https?://boot(preload|realtime)\.uve\.weibo\.com/v\d/ad/realtime - reject-200'
-    - '^https?://m?api\.weibo\.c(n|om)/.*discovery_home_bottom_getdotinfo - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/push/daily - reject-dict'
-    - '^https?://(preload-click|preload-impression)\.uve\.weibo\.com/(interface/wbpullad/wbpullad_click\.php|wbapplua/get_wbpullad_log\.lua) - reject'
-    - '^https?://sdkapp\.uve\.weibo\.com/interface/sdk/sdkconfig\.php - reject'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/hot/hours_spotlight - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/cardlist\?v_f=.*Weibo_intl - reject-dict'
-    - '^https?://weibointl\.api\.weibo\.c(n|om)/portal\.php\?a=hot_search_users - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/ad/weibointl\? - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/logservice/service\? - reject'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/ug/checkin/list\? - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/!/live/media_homelist\? - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/comments/bullet_screens\? - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/photo/info\? - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/vote/get_vote_detail\? - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/video/redpacket\? - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/video/tiny_video_info_show\? - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/!/chaohua/discovery/home_bottom/switch\? - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/!/huati/(discovery_home_bottom_channels|discovery_home_bottom_getdotinfo|mobile_discovery_searchchange) - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/!/wbox/\w+/(home_bottom_modal|interest_category) - reject-dict'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/!/(search/finder_nav_polling|sug/list/finderchange|was/finder/searchbarchange)\? - reject-200'
-    - '^https?://m?api\.weibo\.c(n|om)/\d/search/(container_discover|finder_nav_polling)\? - reject-dict'
-    - '^https?://sdkapp\.uve\.weibo\.com/interface/sdk/get-lbs-cell-info\.php - reject'
-    - '^https?://card\.weibo\.com/article/m/aj/(reward|uvead) - reject-dict'
-    - '^https?://weibo\.com/ttarticle/x/m/aj/(reward|uvead) - reject-dict'
-    - '^https?://weibointl\.api\.weibo\.c(n|om)/portal\.php\?a=(treehole&auth=|get_searching_info) - reject-dict'
+  header-rewrite:
+    - '^https?://m?api\.weibo\.c(?:n|om)/\d/(?:cardlist(?:\?|$)|checkin/show|client/publisher_list|comments/build_comments|container/asyn|direct_messages/user_list|flow(?:list|page)(?:\?|$)|friendships/|groups/allgroups/v2|messageflow/notice|page\?|profile/(?:container_timeline|dealatt|me(?:\?|$)|statuses/tab|userinfo)|push/active|search/(?:container_timeline|finder(?:\?|$))|searchall(?:\?|$)|shproxy/chaohua/discovery/searchactive|statuses/(?:comments_expand_child|container_detail\?|container_detail_comment|container_timeline|extend(?:\?|$)|repost_timeline|show(?:\?|$)|unread_hot_timeline)|ug/checkin/stream|video/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)|!/huati/discovery_home_bottom_channels) request-replace Accept-Encoding gzip'
+  mock:
+    # 开屏：必须返回与真实包同构的空广告。自造精简结构会被 App 判为无效、
+    # 继续吃本地缓存的创意素材（实测 cached_ad.ads 里有 19 条不删，开屏照出）。
+    - match: '^https?://[^/]+\.uve\.weibo\.com/wbapplua/wbpullad\.lua'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"cached_ad":{"ads":[],"delete_days":7}}'
+    - match: '^https?://[^/]+\.uve\.weibo\.com/v[12]/ad/preload'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":200,"background_interval":5,"last_ad_show_interval":1800,"realtime_api_timeout":1000,"realtime_video_stall_time":300,"foreground_req_preload":true,"disable_show_lfid_list":[],"realtime_stop_conf":{"api_timeout":1000,"request_interval":86400},"ads":[]}'
+    - match: '^https?://[^/]+\.uve\.weibo\.com/(?:v\d/ad/realtime|.*preload/get_ad)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":200,"ads":[],"realtime_stop_conf":{"api_timeout":1000,"request_interval":86400}}'
+    - match: '^https?://[^/]+\.uve\.weibo\.com/interface/sdk/sdkad\.php'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"ads":[],"show_push_splash_ad":false,"needlocation":false,"background_delay_display_time":31536000,"lastAdShow_delay_display_time":31536000,"realtime_ad_video_stall_time":0,"realtime_ad_timeout_duration":0}'
+    - match: '^https?://(?:m?api\.weibo\.c(?:n|om)/(?:\d/(?:statuses/(?:container_positive|push_info)|push/info|!/(?:search/finder_nav_polling|sug/list/finderchange|was/finder/searchbarchange)\?)|.*media_homelist|.*finder/searchbarchange))'
+      status-code: 200
+      base64: ''
+    - match: '^https?://sdkapp\.uve\.weibo\.com/interface/sdk/(?:sdkconfig\.php|get-lbs-cell-info\.php)'
+      status-code: 404
+      base64: ''
+    - match: '^https?://m?api\.weibo\.c(?:n|om)/(?:.*(?:account/recommend_interesttags|discovery_home_bottom_getdotinfo)|\d/(?:ad/(?:preload|weibointl\?)|profile/recommend_popuser|push/daily|hot/hours_spotlight|cardlist\?v_f=.*Weibo_intl|ug/checkin/list\?|!/live/media_homelist\?|comments/bullet_screens\?|video/(?:redpacket|tiny_video_info_show)\?))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https?://m?api\.weibo\.c(?:n|om)/\d/(?:!/chaohua/discovery/home_bottom/switch\?|!/huati/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)|!/wbox/\w+/(?:home_bottom_modal|interest_category)|search/finder_nav_polling\?)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https?://(?:weibointl\.api\.weibo\.c(?:n|om)/portal\.php\?a=(?:hot_search_users|treehole&auth=|get_searching_info)|card\.weibo\.com/article/m/aj/(?:reward|uvead)|weibo\.com/ttarticle/x/m/aj/(?:reward|uvead))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
   body-rewrite:
-    - '^https?://m?api\.weibo\.c(?:n|om)/\d/ug/checkin/stream response-jq .items |= map(select(.category != "card"))'
+    - '^https?://m?api\.weibo\.c(?:n|om)/\d/ug/checkin/stream response-jq if (type == "object" and (.items? | type) == "array") then .items |= map(select(type != "object" or .category? != "card")) else . end'
   script:
     - name: weibo-clean
-      match: '^https?://m?api\.weibo\.c(?:n|om)/'
+      match: '^https?://m?api\.weibo\.c(?:n|om)/\d/(?:cardlist(?:\?|$)|checkin/show|client/publisher_list|comments/build_comments|container/asyn|direct_messages/user_list|flow(?:list|page)(?:\?|$)|friendships/|groups/allgroups/v2|messageflow/notice|page\?|profile/(?:container_timeline|dealatt|me(?:\?|$)|statuses/tab|userinfo)|push/active|search/(?:container_timeline|finder(?:\?|$))|searchall(?:\?|$)|shproxy/chaohua/discovery/searchactive|statuses/(?:comments_expand_child|container_detail\?|container_detail_comment|container_timeline|extend(?:\?|$)|repost_timeline|show(?:\?|$)|unread_hot_timeline)|video/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)|!/huati/discovery_home_bottom_channels)'
       type: response
       require-body: true
-      max-size: 8388608
-      timeout: 10
-      engine: auto
+      max-size: 4194304
+      timeout: 5
+      engine: jsc
       argument: '{"splash":${args.splash|json},"detail_extra":${args.detail_extra|json},"comment_related":${args.comment_related|json},"interest_user":${args.interest_user|json},"home_vip":${args.home_vip|json},"lvzhou":${args.lvzhou|json},"main_tab":${args.main_tab|json},"debug":${args.debug|json}}'
     - name: weibo-clean
-      match: '^https?://[^/]+\.uve\.weibo\.com/'
+      match: '^https?://[^/]+\.uve\.weibo\.com/(?:interface/sdk/sdkad\.php|v[12]/ad/preload|wbapplua/wbpullad\.lua|.*preload/get_ad)'
       type: response
       require-body: true
-      max-size: 8388608
-      timeout: 10
-      engine: auto
+      max-size: 2097152
+      timeout: 5
+      engine: jsc
       argument: '{"splash":${args.splash|json},"detail_extra":${args.detail_extra|json},"comment_related":${args.comment_related|json},"interest_user":${args.interest_user|json},"home_vip":${args.home_vip|json},"lvzhou":${args.lvzhou|json},"main_tab":${args.main_tab|json},"debug":${args.debug|json}}'
     - name: weibo-clean
-      match: '^https?://(?:new\.vip|weibointl\.api)\.weibo\.c(?:n|om)/'
+      match: '^https?://new\.vip\.weibo\.cn/aj/appicon/list'
       type: response
       require-body: true
-      max-size: 8388608
-      timeout: 10
-      engine: auto
+      max-size: 2097152
+      timeout: 5
+      engine: jsc
+      argument: '{"splash":${args.splash|json},"detail_extra":${args.detail_extra|json},"comment_related":${args.comment_related|json},"interest_user":${args.interest_user|json},"home_vip":${args.home_vip|json},"lvzhou":${args.lvzhou|json},"main_tab":${args.main_tab|json},"debug":${args.debug|json}}'
+    - name: weibo-clean
+      match: '^https?://weibointl\.api\.weibo\.c(?:n|om)/portal\.php\?(?:[^#]*&)?a=(?:open_app|get_coopen_ads|search_topic|trends)(?:&|$)'
+      type: response
+      require-body: true
+      max-size: 2097152
+      timeout: 5
+      engine: jsc
       argument: '{"splash":${args.splash|json},"detail_extra":${args.detail_extra|json},"comment_related":${args.comment_related|json},"interest_user":${args.interest_user|json},"home_vip":${args.home_vip|json},"lvzhou":${args.lvzhou|json},"main_tab":${args.main_tab|json},"debug":${args.debug|json}}'
 
 script-providers:
@@ -492,9 +510,9 @@ script-providers:
               if (isObj(i.mblog) && text(i.mblog.mblogtypename).indexOf('广告') >= 0) return false;
               return true;
             });
-          } else if (isArr(o.card_group)) {
+          } else if (isArr(o.card_group) && cfg.interest_user) {
             o.card_group = o.card_group.filter(function (i) {
-              return isObj(i) && text(i.desc).indexOf('你可能感兴趣的超话') >= 0;
+              return !(isObj(i) && text(i.desc).indexOf('你可能感兴趣的超话') >= 0);
             });
           }
         }
@@ -1301,7 +1319,7 @@ script-providers:
           if (/\/2\/profile\/container_timeline/.test(url)) return hProfileTimeline;
           if (/\/2\/profile\/dealatt/.test(url)) return hFollowMenu;
           if (/\/2\/friendships\//.test(url)) return hFollowMenu;
-          if (/\/2\/profile\/me/.test(url)) return hProfileMe;
+          if (/\/2\/profile\/me(?:\?|$)/.test(url)) return hProfileMe;
           if (/\/2\/profile\/statuses\/tab/.test(url)) return hProfileStatuses;
           if (/\/2\/profile\/userinfo/.test(url)) return hUserinfo;
           if (/\/2\/push\/active/.test(url)) return hPushActive;
@@ -1382,7 +1400,7 @@ rules:
   - 'DOMAIN-SUFFIX,biz.weibo.com,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,click.uve.weibo.com,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,datacollection.uve.weibo.com,REJECT,pre-matching'
-  - 'DOMAIN-SUFFIX,dp.im.weibo.cn,REJECT,pre-matching'
+  - 'DOMAIN,dns.weibo.cn,DIRECT'
   - 'DOMAIN-SUFFIX,dsp.edm.weibo.cn,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,game.weibo.cn,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,game.weibo.com,REJECT,pre-matching'
@@ -1399,12 +1417,16 @@ rules:
   - 'DOMAIN-SUFFIX,weibomingzi.com,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,widget.weibo.com,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT,pre-matching'
+  - 'DOMAIN,preload-click.uve.weibo.com,REJECT,pre-matching'
+  - 'DOMAIN,preload-impression.uve.weibo.com,REJECT,pre-matching'
+  # ── 强制回落 HTTP/2:QUIC 不走 HTTP 引擎,须排在 DIRECT 之前 ──
+  - 'AND,((DOMAIN-SUFFIX,api.weibo.cn),(PROTOCOL,QUIC)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,api.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,mapi.weibo.cn),(PROTOCOL,QUIC)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,mapi.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,uve.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track'
+  # ── 开屏接口域直连放行,交由 mock / 脚本精细处理 ──
   - 'DOMAIN,bootpreload.uve.weibo.com,DIRECT'
   - 'DOMAIN,bootrealtime.uve.weibo.com,DIRECT'
   - 'DOMAIN,sdkapp.uve.weibo.com,DIRECT'
   - 'DOMAIN,wbapp.uve.weibo.com,DIRECT'
-  # ── 强制回落 HTTP/2:QUIC 不走 HTTP 引擎,脚本与改写对 HTTP/3 完全无效 ──
-  - 'AND,((DOMAIN-SUFFIX,api.weibo.cn),(PROTOCOL,QUIC)),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,api.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,uve.weibo.com),(PROTOCOL,QUIC)),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,weibointl.api.weibo.cn),(PROTOCOL,QUIC)),REJECT,no-track'

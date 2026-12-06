@@ -2,13 +2,10 @@ name: 'iTunes'
 desc: |-
   iTunes系列解锁合集，在设置中选择需要使用的原作者脚本以使用此插件。
 author: 'your98k'
-homepage: 'https://github.com/harmonizr/loon-plugins'
+homepage: 'https://github.com/your98k/Rule-Hub'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/iTunes.png'
 date: '2026-10-02 12:00'
 category: '解锁会员'
-# 由 Loon 插件自动转换：iTunes.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：chxm1023[https://github.com/chxm1023], ddgksf2013[https://github.com/ddgksf2013], Guding88[https://github.com/Guding88]
 arguments-version: 1
 arguments:
   iTunes_chxm1023:

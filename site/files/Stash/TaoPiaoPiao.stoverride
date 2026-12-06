@@ -1,20 +1,37 @@
 name: '淘票票 去广告'
-desc: '淘票票 去广告，共 6 条规则。'
+desc: '淘票票弹窗推广、独立广告位、首页浮窗横幅与猜你喜欢模块纯声明式净化，支持分模块开关，需 MitM。'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id1124642406'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/TaoPiaoPiao.png'
-author: 'your98k'
 category: '去广告'
-date: '2026-11-15'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.0.0'
+
+arguments-version: 1
+arguments:
+  clean_home_config:
+    type: switch
+    title: '净化首页浮窗横幅与搜索底纹'
+    description: '移除首页悬浮广告横幅、搜索底纹词与顶部推广标签装饰图；关闭后恢复完整首页装饰。'
+    default: true
+  clean_feed_banners:
+    type: switch
+    title: '过滤页面内横幅与猜你喜欢'
+    description: '递归移除频道结构树中的 tpp_banner 横幅及 tpp_guess_like 猜你喜欢节点；关闭后保留原推荐流。'
+    default: true
 
 http:
   mitm:
     - 'acs.m.taobao.com'
-  url-rewrite:
-    - '^https://acs\.m\.taobao\.com/gw/mtop\.film\.life\.popup\.get/ - reject-dict'
-    - '^https://acs\.m\.taobao\.com/gw/mtop\.film\.mtopindependentadvertiseapi\.queryadvertise/ - reject-dict'
-    - '^https://acs\.m\.taobao\.com/gw/mtop\.film\.mtopitemadvertiseapi\.queryadvertise/ - reject-dict'
+
+  mock:
+    - match: '^https://acs\.m\.taobao\.com/gw/mtop\.film\.(?:life\.popup\.get|mtop(?:independent|item)advertiseapi\.queryadvertise)/'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
   body-rewrite:
-    - '^https://acs\.m\.taobao\.com/gw/mtop\.film\.mtopintegrationapi\.homeconfig/ response-jq del(.data.returnValue.floatingBanner, .data.returnValue.searchShadeList)'
-    - '^https://acs\.m\.taobao\.com/gw/mtop\.film\.mtopintegrationapi\.homeconfig/ response-jq .data.returnValue.topTab |= map(select(.activeImage | not)) | .data.returnValue.topTab |= map(del(.backgroundColor))'
-    - '^https://acs\.m\.taobao\.com/gw/mtop\.film\.life\.aristotle\.get/ response-jq def filter_nodes: map(if .data.componentId? and (.data.componentId | type == "string") and (.data.componentId | (contains("tpp_banner") or . == "tpp_guess_like")) then empty else .nodes |= (if . then filter_nodes else . end) end); .data.nodes |= (if . then filter_nodes else . end)'
+    - '^https://acs\.m\.taobao\.com/gw/mtop\.film\.mtopintegrationapi\.homeconfig/ response-jq if (${args.clean_home_config} and type == "object" and (.data | type) == "object" and (.data.returnValue | type) == "object") then .data.returnValue |= (del(.floatingBanner, .searchShadeList) | if (.topTab? | type) == "array" then .topTab |= map(select(type != "object" or (.activeImage | not)) | if type == "object" then del(.backgroundColor) else . end) else . end) else . end'
+    - '^https://acs\.m\.taobao\.com/gw/mtop\.film\.life\.aristotle\.get/ response-jq def prune_ad_nodes: if type == "array" then map(select(if (type == "object" and (.data | type) == "object" and (.data.componentId | type) == "string") then (((.data.componentId | contains("tpp_banner")) or .data.componentId == "tpp_guess_like") | not) else true end) | if (type == "object" and has("nodes")) then .nodes |= prune_ad_nodes else . end) else . end; if (${args.clean_feed_banners} and type == "object" and (.data | type) == "object" and (.data | has("nodes"))) then .data.nodes |= prune_ad_nodes else . end'

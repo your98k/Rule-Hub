@@ -1,0 +1,59 @@
+name: 'Uki 界面净化'
+desc: 'Uki 开屏、弹窗、横幅、娱乐浮窗与搜索推荐纯声明式净化，支持分模块开关，需 MitM。'
+author: 'your98k'
+homepage: 'https://github.com/your98k/Rule-Hub'
+openUrl: 'https://apps.apple.com/app/id1298912284'
+icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/UkiPure.png'
+category: '去广告'
+date: '2026-12-04'
+version: '1.0.0'
+
+arguments-version: 1
+arguments:
+  clean_match_card:
+    type: switch
+    title: '净化匹配卡顶部横幅'
+    description: '移除匹配卡商品列表中的顶部横幅图片与跳转配置；若需查看官方活动横幅请关闭。'
+    default: true
+  clean_close_friend:
+    type: switch
+    title: '隐藏密友主页横幅'
+    description: '清除密友主页响应中的推广横幅字段；若密友页布局异常请关闭。'
+    default: true
+  clean_party_module:
+    type: switch
+    title: '精简娱乐页横幅与浮窗'
+    description: '移除娱乐派对页的新手任务配置、悬浮活动列表及各类页面横幅；若需参与平台活动请关闭。'
+    default: true
+  clean_search_suggest:
+    type: switch
+    title: '清空广场搜索推荐词'
+    description: '清空广场搜索栏的默认填充词与热词推荐列表；若需保留搜索热词请关闭。'
+    default: true
+
+http:
+  mitm:
+    - 'api.chenlongtech.cn'
+
+  mock:
+    - match: '^https://api\.chenlongtech\.cn/(?i:v\d+/friends/(?:startInfo|advConf))(?:\?|$)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://api\.chenlongtech\.cn/(?i:v\d+/friends/(?:(?:indexBanner|allPopUpConfig)(?:\?|$)|getPopup))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+    - match: '^https://api\.chenlongtech\.cn/(?i:v\d+/user/checkQTSheInsurance)(?:\?|$)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{}'
+
+  body-rewrite:
+    - '^https://api\.chenlongtech\.cn/(?i:v\d+/lover/productList) response-jq if (${args.clean_match_card} and type == "object" and (.data? | type) == "object") then .data |= del(.topBannerImg, .topBannerIndex, .topBannerLink) else . end'
+    - '^https://api\.chenlongtech\.cn/(?i:v\d+/friends/closeFriend/home) response-jq if (${args.clean_close_friend} and type == "object" and (.data? | type) == "object") then .data |= del(.banner) else . end'
+    - '^https://api\.chenlongtech\.cn/(?i:v\d+/party/config)(?:\?|$) response-jq if (${args.clean_party_module} and type == "object" and (.data? | type) == "object") then .data |= del(.newUserTaskConfig, .partyActivityList, .partyBannerIndex, .partyListBanner, .partyTopBanner) else . end'
+    - '^https://api\.chenlongtech\.cn/(?i:v\d+/post/fetchSearchRecommend)(?:\?|$) response-jq if (${args.clean_search_suggest} and type == "object" and (.data? | type) == "object" and (.data.list? | type) == "array") then .data.list = [] else . end'

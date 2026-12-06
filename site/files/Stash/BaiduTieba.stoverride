@@ -1,70 +1,77 @@
-name: '百度贴吧 去广告'
-desc: '去除开屏、信息流、帖内广告与直播入口,精简侧栏和个人页。需开启 MitM;走 HTTP/3 的请求不经过改写与脚本,若个别广告仍在多为 QUIC 绕行。'
+name: '百度贴吧去广告'
+desc: '百度贴吧开屏、信息流、帖内广告与直播入口净化，支持分模块开关与推荐视频帖过滤，需 MitM。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
-icon: https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/BaiduTieba.png
+icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/BaiduTieba.png'
 category: '去广告'
-date: '2026-11-28'
-version: '1.0.0'
+date: '2026-12-04'
+version: '2.1.0'
 openUrl: 'https://apps.apple.com/app/id477927812'
 
 arguments-version: 1
 arguments:
-  per_filter_video_thread:
+  filter_video_thread:
     type: switch
-    title: 推荐页屏蔽视频帖
-    description: 打开后,首页「推荐」标签下的视频帖会被隐藏;关闭则保留。
+    title: '推荐页屏蔽视频帖'
+    description: '打开后首页「推荐」标签下的视频帖会被隐藏；关闭则保留。'
     default: false
+  simplify_tabs:
+    type: switch
+    title: '精简首页顶部与底部导航'
+    description: '底部导航仅保留「推荐」、顶部导航仅保留「推荐 / 侧边栏 / 关注」；关闭则保留全部导航入口。'
+    default: true
+  simplify_profile:
+    type: switch
+    title: '精简个人页与侧边栏入口'
+    description: '隐藏个人页游戏大厅/短故事/创建智能体/领话费及侧边栏任务与游戏中心等模块；关闭则保留。'
+    default: true
+
+rules:
+  - 'DOMAIN,httpdns.baidu.com,REJECT,pre-matching'
+  - 'IP-CIDR,180.76.76.200/32,REJECT,no-resolve,pre-matching'
 
 http:
   mitm:
     - 'tiebac.baidu.com'
     - 'tieba.baidu.com'
     - 'c.tieba.baidu.com'
-  url-rewrite:
-    # 吧分类、搜索发现、吧相册、热门吧 —— 直接返回空对象,客户端当作无数据
-    - '^https?://tiebac\.baidu\.com/c/f/forum/getInterestClassList$ - reject-dict'
-    - '^https?://tiebac\.baidu\.com/c/f/search/discover$ - reject-dict'
-    - '^https?://tieba\.baidu\.com/c/f/search/discover$ - reject-dict'
-    - '^https?://tieba\.baidu\.com/c/f/forum/getForumAlbum$ - reject-dict'
-    - '^https?://c\.tieba\.baidu\.com/c/f/forum/hotforum$ - reject-dict'
   mock:
-    # 搜索起始页的推广配置
+    - match: '^https?://tiebac\.baidu\.com/c/f/(?:forum/getInterestClassList|search/discover)$'
+      text: '{}'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+    - match: '^https?://tieba\.baidu\.com/c/f/(?:search/discover|forum/getForumAlbum)$'
+      text: '{}'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+    - match: '^https?://c\.tieba\.baidu\.com/c/f/forum/hotforum$'
+      text: '{}'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
     - match: '^https?://tieba\.baidu\.com/mo/q/search/startPage\?'
       text: '{"no":0,"error":"success"}'
       status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
   body-rewrite:
-    # ── 启动同步配置 c/s/sync:关掉各种广告开关与弹窗 ──
-    - '^https?://tiebac\.baidu\.com/c/s/sync$ response-json-del activity_switch video_report_config advertisement_config next_start push_strategy_new live_activity_guide h5_pop_ups duxiaoman_url is_need_remind_live_rooms floating_icon ad_stlog_switch first_time_motivate windowStrategyList ad_adsense ad_config videoup_guide_pop ad_origin_config_switch needNewUserLead h5_pop_ups_config alaTabColor search_guide ad_sdk_priority low_version_pop_config ad_num_competition_frs live_new_user_guide_day screen_fill_data_result yy_live_tab ad_num_competition_personalize complete_apk_url user_activity homepage_guide bottom_bubble_config home_screen_ad afSearch_tab recent_client_info video_activity namoaixud_url yy_live_config user_growth_task_list cloud_control_data_info wl_config.pb_banner_funad_cache_strategy wl_config.pb_comment_asyncafd_cache_strategy wl_config.download_edge_float wl_config.download_pause_retain_dialog_conf wl_config.download_mobile_dialog_conf wl_config.download_fake_progress_config_a wl_config.download_fake_progress_config_b scheme_whitelist'
-    # 广告密度归零;两个首楼楼层上限给极大值,避免「楼层不足」判断
-    - '^https?://tiebac\.baidu\.com/c/s/sync$ response-json-replace wl_config.home_ad_num 0 wl_config.frs_ad_num 0 wl_config.pb_comment_ad_num 0 wl_config.index_bear_density 0 wl_config.frs_bear_density 0 wl_config.index_bear_first_floor_max 999999999 wl_config.index_bear_first_floor_min 999999999'
-    # 底部标签只留「推荐」,顶部导航只留三项
-    - '^https?://tiebac\.baidu\.com/c/s/sync$ response-jq .index_tab_info |= map(select(.tab_name == "推荐")) | .top_level_navi |= {"推荐": .["推荐"], "侧边栏": .["侧边栏"], "关注": .["关注"]}'
-    # ── 个人页:删运营位、关摇一摇跳广告、剔除游戏/预约/话费/短故事入口 ──
-    - '^https?://tiebac\.baidu\.com/c/u/user/profile$ response-json-del url_map user_agent_info bubble_info duxiaoman_entry uc_card finance_tab vip_banner ala_live_info recom_naws_list duxiaoman user.consume_info namoaixud_entry'
-    - '^https?://tiebac\.baidu\.com/c/u/user/profile$ response-json-replace user.shake_ad_switch.is_show 0'
-    - '^https?://tiebac\.baidu\.com/c/u/user/profile$ response-jq .custom_grid |= map(select(.title != "游戏大厅" and .title != "预约管理" and .title != "领话费" and .title != "短故事")) | .zone_info |= map(.common_func |= (if .common_func_noraml then .common_func_noraml |= map(select(.name != "创建智能体")) else . end)) | .zone_info |= map(select(.type != "commerce" and .type != "banner" and .type != "game"))'
-    # ── 侧边栏:去掉游戏中心、工具箱、任务、会员横幅 ──
-    - '^https?://tiebac\.baidu\.com/c/f/sidebar/home$ response-json-del game_center tools task_list vip_banner'
-    # ── 吧首页热搜、楼底活动卡片 ──
-    - '^https?://tieba\.baidu\.com/c/f/forum/forumGuide$ response-json-del hot_search'
-    - '^https?://tieba\.baidu\.com/c/f/frs/frsBottom\? response-json-del card_activity'
-    - '^https?://tiebac\.baidu\.com/c/f/frs/frsBottom$ response-json-del card_activity'
+    - '^https?://tiebac\.baidu\.com/c/s/sync$ response-jq def sync_paths: ("activity_switch video_report_config advertisement_config next_start push_strategy_new live_activity_guide h5_pop_ups duxiaoman_url is_need_remind_live_rooms floating_icon ad_stlog_switch first_time_motivate windowStrategyList ad_adsense ad_config videoup_guide_pop ad_origin_config_switch needNewUserLead h5_pop_ups_config alaTabColor search_guide ad_sdk_priority low_version_pop_config ad_num_competition_frs live_new_user_guide_day screen_fill_data_result yy_live_tab ad_num_competition_personalize complete_apk_url user_activity homepage_guide bottom_bubble_config home_screen_ad afSearch_tab recent_client_info video_activity namoaixud_url yy_live_config user_growth_task_list cloud_control_data_info scheme_whitelist" | split(" ") | map([.])) + ("pb_banner_funad_cache_strategy pb_comment_asyncafd_cache_strategy download_edge_float download_pause_retain_dialog_conf download_mobile_dialog_conf download_fake_progress_config_a download_fake_progress_config_b" | split(" ") | map(["wl_config", .])); if type == "object" then delpaths(sync_paths) | (if (.wl_config? | type) == "object" then .wl_config |= (.home_ad_num = 0 | .frs_ad_num = 0 | .pb_comment_ad_num = 0 | .index_bear_density = 0 | .frs_bear_density = 0 | .index_bear_first_floor_max = 999999999 | .index_bear_first_floor_min = 999999999) else . end) | (if ${args.simplify_tabs} then (if (.index_tab_info? | type) == "array" then .index_tab_info |= map(select(type != "object" or .tab_name? == "推荐")) else . end) | (if (.top_level_navi? | type) == "object" then .top_level_navi |= { "推荐": .["推荐"], "侧边栏": .["侧边栏"], "关注": .["关注"] } else . end) else . end) else . end'
+    - '^https?://tiebac\.baidu\.com/c/u/user/profile$ response-jq ["游戏大厅","预约管理","领话费","短故事"] as $drop_grid | ["commerce","banner","game"] as $drop_zone | def profile_paths: ("url_map user_agent_info bubble_info duxiaoman_entry uc_card finance_tab vip_banner ala_live_info recom_naws_list duxiaoman namoaixud_entry" | split(" ") | map([.])) + [["user", "consume_info"]]; if type == "object" then delpaths(profile_paths) | (if ((.user? | type) == "object" and (.user.shake_ad_switch? | type) == "object") then .user.shake_ad_switch.is_show = 0 else . end) | (if ${args.simplify_profile} then (if (.custom_grid? | type) == "array" then .custom_grid |= map(select(type != "object" or ((.title? // "") as $t | ($drop_grid | index($t)) == null))) else . end) | (if (.zone_info? | type) == "array" then .zone_info |= map(select(type != "object" or ((.type? // "") as $z | ($drop_zone | index($z)) == null)) | if (type == "object" and (.common_func?.common_func_noraml? | type) == "array") then .common_func.common_func_noraml |= map(select(type != "object" or .name? != "创建智能体")) else . end) else . end) else . end) else . end'
+    - '^https?://tiebac\.baidu\.com/c/f/sidebar/home$ response-jq if (${args.simplify_profile} and type == "object") then delpaths([["game_center"],["tools"],["task_list"],["vip_banner"]]) else . end'
+    - '^https?://tieba\.baidu\.com/c/f/forum/forumGuide$ response-jq if type == "object" then delpaths([["hot_search"]]) else . end'
+    - '^https?://tiebac?\.baidu\.com/c/f/frs/frsBottom(?:\?|$) response-jq if type == "object" then delpaths([["card_activity"]]) else . end'
   script:
-    # protobuf 响应只能靠脚本解析:列表页、帖子页、信息流、广告位的二进制体都在这里处理
     - name: 'Tieba.proto'
-      match: '^https?://tieba(?:c)?\.baidu\.com/c/(f/excellent/personalized|f/frs/page|b/ad/adBid|f/ad/getFeedAd|f/pb/page|f/frs/generalTabList)\?cmd=\d+&format=protobuf'
+      match: '^https?://tieba(?:c)?\.baidu\.com/c/(?:f/excellent/personalized|f/frs/page|f/frs/threadlist|b/ad/adBid|f/ad/getFeedAd|f/pb/page|f/frs/generalTabList)\?cmd=\d+&format=protobuf'
       type: response
       require-body: true
       binary-mode: true
+      engine: auto
       max-size: 3145728
       timeout: 10
-      argument: 'per_filter_video_thread=${args.per_filter_video_thread|json}'
-
-rules:
-  # 贴吧 HTTPDNS,拦掉后回落常规 DNS
-  - 'DOMAIN,180.76.76.200,REJECT'
-  - 'IP-CIDR,180.76.76.200/32,REJECT,no-resolve'
+      argument: '{"filterVideo":${args.filter_video_thread|json}}'
 
 script-providers:
   Tieba.proto:
