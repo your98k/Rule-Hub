@@ -1,4 +1,3 @@
-# 来源：https://github.com/
 # 纯声明式 body-rewrite，无远程脚本、无参数。
 name: 'Pinterest 去广告'
 desc: '移除 Pinterest 首页瀑布流与相关推荐中的推广条目，支持分区域开关，需 MitM。'

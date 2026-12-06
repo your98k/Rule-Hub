@@ -1,4 +1,3 @@
-# 来源：https://github.com/
 name: '酷安去广告'
 desc: '清理酷安搜索热词、首页与信息流赞助卡片及评论区推广，支持分模块开关，需 MitM。'
 category: '去广告'
@@ -6,7 +5,26 @@ icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/CoolApk.
 openUrl: 'https://apps.apple.com/app/id1422581869'
 homepage: 'https://github.com/your98k/Rule-Hub'
 author: 'your98k'
-homepage: 'https://github.com/your98k/Rule-Hub'
+date: '2026-12-06'
+version: '2.1.1'
+
+arguments-version: 1
+arguments:
+  clean_home_feed:
+    type: switch
+    title: '清理首页与信息流推广'
+    description: '移除首页推荐、信息流与页面列表中的赞助卡片、精选配件、热搜及红包推广位。'
+    default: true
+  clean_comments:
+    type: switch
+    title: '清理帖子详情与评论广告'
+    description: '移除帖子详情中的赞助卡片、关联商品及无有效 ID 的广告评论条目。'
+    default: true
+  clean_init_tabs:
+    type: switch
+    title: '精简启动配置与推广标签页'
+    description: '移除启动配置里的推广入口与酷品板块；若需保留全部内置板块请关闭。'
+    default: true
 
 http:
   mitm:

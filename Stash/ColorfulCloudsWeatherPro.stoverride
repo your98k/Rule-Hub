@@ -5,6 +5,27 @@ icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Colo
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id1067198688'
 category: '去广告, 解锁会员'
+date: '2026-12-06'
+version: '2.0.1'
+
+arguments-version: 1
+arguments:
+  domain_policy:
+    type: select
+    title: '广告域建连前拦截策略'
+    description: '对彩云天气广告与数据采集域名的建连前处理方式；默认静默丢弃避免频繁重试。'
+    default: 'REJECT-DROP'
+    options:
+      - value: 'REJECT-DROP'
+        label: '静默丢弃（推荐）'
+      - value: 'REJECT'
+        label: '立即拒绝'
+
+rules:
+  - 'DOMAIN,abyss.cyapi.cn,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ad.cyapi.cn,${args.domain_policy},pre-matching'
+  - 'DOMAIN,gather.colorfulclouds.net,${args.domain_policy},pre-matching'
+
 http:
   mitm:
     - 'api.caiyunapp.com'

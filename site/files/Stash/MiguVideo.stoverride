@@ -5,9 +5,22 @@ icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Migu
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id787130974'
 category: '去广告, 解锁会员'
-# 由 Loon 插件自动转换：MiguVideo.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：ddgksf2013[https://github.com/ddgksf2013]
+date: '2026-12-06'
+version: '2.0.1'
+
+arguments-version: 1
+arguments:
+  clean_rec_hotword:
+    type: switch
+    title: '清空推荐流与搜索热词数据'
+    description: '清空推荐数据源列表与热词接口 body 内容；若发现频道或搜索建议异常可关闭排查。'
+    default: true
+  clean_nav_personal:
+    type: switch
+    title: '精简底栏导航与个人中心推广'
+    description: '底栏仅保留首页、体育、我的并清空个人中心推广数据；若需访问其他底栏标签可关闭。'
+    default: true
+
 http:
   mitm:
     - '*.miguvideo.com'

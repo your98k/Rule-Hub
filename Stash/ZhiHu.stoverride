@@ -5,6 +5,51 @@ homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id432274380'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/zhihu.png'
 category: '去广告'
+date: '2026-12-06'
+version: '2.0.1'
+
+arguments-version: 1
+arguments:
+  domain_policy:
+    type: select
+    title: '广告域建连前拦截策略'
+    description: '对知乎应用配置、埋点日志、长连接与遥测域名的建连前处理方式；默认静默丢弃减少重试。'
+    default: 'REJECT-DROP'
+    options:
+      - value: 'REJECT-DROP'
+        label: '静默丢弃（推荐）'
+      - value: 'REJECT'
+        label: '立即拒绝'
+  clean_network_cfg:
+    type: switch
+    title: '禁用云控 HTTPDNS 与 QUIC 配置'
+    description: '从云端配置下发列表中剔除 HTTPDNS、Tars 核心网与 QUIC 探测开关；若网络异常可关闭。'
+    default: true
+  clean_tabs_feed:
+    type: switch
+    title: '精简顶栏标签与推荐信息流'
+    description: '顶栏仅保留关注/推荐/热榜/圈子，推荐流过滤非标准卡片并剔除圈子子卡片、商业广告回答；关闭则保留。'
+    default: true
+  clean_detail_page:
+    type: switch
+    title: '净化内容详情与评论氛围调查'
+    description: '移除回答/文章/想法页商业推广、悬浮热搜词、圈子卡片及评论氛围投票挂件；关闭后保留原始组件。'
+    default: true
+  clean_search_mine:
+    type: switch
+    title: '净化搜索推荐、个人页与会员页'
+    description: '精简搜索标签栏、移除搜索页挂件、推荐词花样、播客横幅及我的页/会员页活动横幅；关闭则保留。'
+    default: true
+
+rules:
+  - 'DOMAIN,appcloud.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,appcloud2.in.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,crash2.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,lens.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,mqtt.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,sugar.zhihu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,zxid-m.mobileservice.cn,${args.domain_policy},pre-matching'
+
 http:
   mitm:
     - '*.zhihu.com'

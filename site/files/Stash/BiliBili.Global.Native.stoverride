@@ -1,5 +1,3 @@
-# 上游作者：VirgilClyne (https://github.com/VirgilClyne)；Stash 原生参数适配：your98k
-# Native form adaptation of Biliverse Global v0.9.3; core author attribution retained.
 # Arrays prepend by default; no CA, proxy group, routing rules or persistent settings are replaced.
 name: '📺 BiliBili: 🌐 Global · 原生参数版'
 desc: '中国站自动线路及全区搜索，支持原生参数设置地区与策略（需 Stash 3.7+）。'

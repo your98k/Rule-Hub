@@ -151,8 +151,7 @@ script-providers:
       /**
        * 微博去广告 · Stash 原生响应脚本(署名 your98k)
        *
-       * 对齐上游 Loon 插件 weibo.lpx(weibo.js 1609 行 / 约 40 个端点)的行为,
-       * 全部逻辑在本地完成,不依赖任何远程脚本。
+       * 覆盖约 40 个接口端点,全部逻辑在本地完成,不依赖任何远程脚本。
        *
        * 设计约束:
        *   1. 只改结构已知的字段;任何一步不符预期(非 JSON / 无对应根节点)一律原样放行。
@@ -203,7 +202,7 @@ script-providers:
         }
         function text(v) { return typeof v === 'string' ? v : ''; }
 
-        // 广告判据:对齐上游 isAd(),另补 readtimetype / ads_material_info
+        // 广告判据:按 isAd 语义判定,另补 readtimetype / ads_material_info
         function isAd(d) {
           if (!isObj(d)) return false;
           if (d.mblogtypename === '广告' || d.mblogtypename === '热推') return true;
@@ -243,7 +242,7 @@ script-providers:
           if (isObj(it.page_info) && isObj(it.page_info.media_info)) delete it.page_info.media_info.vote_info;
         }
 
-        // ── 详情页菜单白名单(上游 itemMenusConfig) ──────────────────────
+        // ── 详情页菜单白名单(itemMenusConfig) ──────────────────────
         var MENUS = {
           creatortypeask: false, mblog_menus_apeal: true, mblog_menus_avatar_widget: false,
           mblog_menus_bullet_shield: true, mblog_menus_card_bg: false, mblog_menus_comment_manager: true,
@@ -262,7 +261,7 @@ script-providers:
           if (!cfg.splash) return;
           if (has(o, 'needlocation')) o.needlocation = false;
           if (o.show_push_splash_ad) o.show_push_splash_ad = false;
-          // 「延迟展示」:上游设一年,设 0 等于立即展示
+          // 「延迟展示」:设一年,设 0 等于立即展示
           if (o.background_delay_display_time) o.background_delay_display_time = 31536000;
           if (o.lastAdShow_delay_display_time) o.lastAdShow_delay_display_time = 31536000;
           if (has(o, 'realtime_ad_video_stall_time')) o.realtime_ad_video_stall_time = 0;

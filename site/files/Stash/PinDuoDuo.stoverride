@@ -5,9 +5,46 @@ homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id1044283059'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/pinduoduo.png'
 category: '去广告'
-# 由 Loon 插件自动转换：PinDuoDuo.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：sooyaaabo[https://github.com/sooyaaabo], ZenmoFeiShi[https://github.com/ZenmoFeiShi], RuCu6[https://github.com/RuCu6], ishowshu[https://github.com/ishowshu], 🅥[https://github.com/
+date: '2026-12-06'
+version: '2.0.1'
+
+arguments-version: 1
+arguments:
+  domain_policy:
+    type: select
+    title: '广告域建连前拦截策略'
+    description: '对拼多多广告追踪及 1RTB 域名的建连前处理方式；默认静默丢弃减少重试。'
+    default: 'REJECT-DROP'
+    options:
+      - value: 'REJECT-DROP'
+        label: '静默丢弃（推荐）'
+      - value: 'REJECT'
+        label: '立即拒绝'
+  clean_home_hub:
+    type: switch
+    title: '精简首页模块与底栏标签'
+    description: '底部仅保留首页/聊天/个人中心，移除首页横幅/时间线模块、图标集与搜索热词；关闭则保留完整首页。'
+    default: true
+  clean_personal_hub:
+    type: switch
+    title: '净化个人中心与搜索扩展'
+    description: '移除个人页月卡、横幅、顶部图标集及搜索结果扩展区块；若需使用个人页活动入口请关闭。'
+    default: true
+  clean_order_render:
+    type: switch
+    title: '净化商详悬浮提示与订单推广'
+    description: '移除商品详情底部与直播浮窗，清除订单详情营销横幅与订单列表成长提示；关闭则保留。'
+    default: true
+
+rules:
+  - 'DOMAIN,sdk.1rtb.net,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ta-a.pinduoduo.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,ta.pinduoduo.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,th-a.pinduoduo.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,th-b.pinduoduo.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,th.pinduoduo.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,titan.pinduoduo.com,${args.domain_policy},pre-matching'
+
 http:
   mitm:
     - 'api.pinduoduo.com'

@@ -20,12 +20,56 @@ import yaml
 JQ = shutil.which('jq')
 HAVE_JQ = JQ is not None
 
-URL_ACT = {'reject','reject-200','reject-img','reject-dict','reject-array','302','307','transparent'}
+URL_ACT = {'reject','reject-200','reject-img','reject-dict','reject-array','reject-tinygif','302','307','transparent'}
 BODY_ACT = {'request-replace-regex','response-replace-regex','request-jq','response-jq',
             'request-json-replace','response-json-replace','request-json-add','response-json-add',
             'request-json-del','response-json-del'}
 HDR_ACT = {'request-add','request-del','request-replace','request-replace-regex',
            'response-add','response-del','response-replace','response-replace-regex'}
+DISPLAY_KEYS = {'name','desc','author','category','date','version','icon','openUrl','homepage'}
+ARG_REF_RE = re.compile(r'\$\{args\.([A-Za-z0-9_]+)(?:\|([A-Za-z0-9_]+))?\}')
+
+
+def walk_strings(obj, path=''):
+    """递归遍历 YAML 对象中的所有字符串及其路径。"""
+    if isinstance(obj, str):
+        yield path, obj
+    elif isinstance(obj, list):
+        for idx, item in enumerate(obj):
+            yield from walk_strings(item, f'{path}[{idx}]')
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from walk_strings(v, f'{path}.{k}' if path else str(k))
+
+
+def substitute_declared_args(expr, declared_args, has_valid_ver):
+    """仅替换已正确声明的 ${args.xxx} 为合法占位值；未声明参数保留原样以暴露编译错。"""
+    if not (has_valid_ver and isinstance(declared_args, dict)):
+        return expr
+    sentinel = '__ESC_DOLLAR_ARGS__'
+    s = expr.replace('$${args.', sentinel)
+
+    def _repl(m):
+        name, filt = m.group(1), m.group(2)
+        if name not in declared_args:
+            return m.group(0)
+        spec = declared_args[name] if isinstance(declared_args[name], dict) else {}
+        t = spec.get('type')
+        if 'default' in spec:
+            val = spec['default']
+        elif t == 'switch':
+            val = False
+        elif t == 'input' and spec.get('value-type') == 'integer':
+            val = 0
+        else:
+            val = ''
+        if filt == 'json':
+            return json.dumps(val, ensure_ascii=False)
+        if isinstance(val, bool):
+            return 'true' if val else 'false'
+        return str(val)
+
+    return ARG_REF_RE.sub(_repl, s).replace(sentinel, '${args.')
 
 
 IP_RULE_SEG = re.compile(r'(?:^|\()((?:IP-CIDR6?|GEOIP|IP-ASN),[^()]+)', re.I)
@@ -45,25 +89,53 @@ def ip_rules_without_no_resolve(rule):
 
 
 def _selftest():
-    """判据自检：两条坏样本必须被抓住，两条正样本必须放行（逐个隔离运行，避免互相干扰）。"""
+    """判据自检：坏样本必须被抓住，正样本必须放行（逐个隔离运行，避免互相干扰）。"""
     import tempfile, subprocess
     cases = [
-        ("bad-flat.stoverride", "rules:\n  - 'IP-CIDR,203.0.113.9/32,REJECT'\n", True),
-        ("bad-and.stoverride", "rules:\n  - 'AND,((DST-PORT,443),(IP-CIDR,203.0.113.9/32)),Proxy'\n", True),
-        ("good-flat.stoverride", "rules:\n  - 'IP-CIDR,203.0.113.9/32,REJECT,no-resolve'\n", False),
-        ("good-and.stoverride", "rules:\n  - 'AND,((DST-PORT,443),(IP-CIDR,203.0.113.9/32,no-resolve)),Proxy'\n", False),
+        ("bad-flat.stoverride", "rules:\n  - 'IP-CIDR,203.0.113.9/32,REJECT'\n", True, 'no-resolve'),
+        ("bad-and.stoverride", "rules:\n  - 'AND,((DST-PORT,443),(IP-CIDR,203.0.113.9/32)),Proxy'\n", True, 'no-resolve'),
+        ("good-flat.stoverride", "rules:\n  - 'IP-CIDR,203.0.113.9/32,REJECT,no-resolve'\n", False, 'no-resolve'),
+        ("good-and.stoverride", "rules:\n  - 'AND,((DST-PORT,443),(IP-CIDR,203.0.113.9/32,no-resolve)),Proxy'\n", False, 'no-resolve'),
+        (
+            "bad-undeclared-arg-jq.stoverride",
+            "http:\n  mitm:\n    - 'api.example.com'\n  body-rewrite:\n"
+            "    - '^https://api\\.example\\.com/v1 response-jq if (${args.clean_flag} and type == \"object\") then .data = [] else . end'\n",
+            True,
+            '未声明',
+        ),
+        (
+            "bad-missing-args-ver.stoverride",
+            "arguments:\n  clean_flag:\n    type: switch\n    title: '开关'\n    description: '测试缺少 arguments-version'\n    default: true\n"
+            "http:\n  mitm:\n    - 'api.example.com'\n  body-rewrite:\n"
+            "    - '^https://api\\.example\\.com/v1 response-jq if (${args.clean_flag} and type == \"object\") then .data = [] else . end'\n",
+            True,
+            'arguments-version',
+        ),
+        (
+            "good-declared-arg-jq.stoverride",
+            "arguments-version: 1\narguments:\n  clean_flag:\n    type: switch\n    title: '开关'\n    description: '测试正确声明参数与 jq'\n    default: true\n"
+            "http:\n  mitm:\n    - 'api.example.com'\n  body-rewrite:\n"
+            "    - '^https://api\\.example\\.com/v1 response-jq if (${args.clean_flag} and type == \"object\") then .data = [] else . end'\n",
+            False,
+            'arguments',
+        ),
     ]
-    head = "name: '自检样本'\ndesc: 'IP 规则选项自检'\nauthor: 'your98k'\n"
+    head = "name: '自检样本'\ndesc: '静态校验自检'\nauthor: 'your98k'\nicon: 'https://example.com/icon.png'\n"
     bad = 0
-    for fn, body, should_flag in cases:
-        tmp = tempfile.mkdtemp(prefix='no-resolve-selftest-')
+    for fn, body, should_flag, kw in cases:
+        tmp = tempfile.mkdtemp(prefix='override-selftest-')
         open(os.path.join(tmp, fn), 'w', encoding='utf-8').write(head + body)
         r = subprocess.run([sys.executable, os.path.abspath(__file__), tmp],
                            capture_output=True, text=True)
-        flagged = any(fn in ln and 'no-resolve' in ln and ('[rules]' in ln or '[pre-matching]' in ln)
-                      for ln in (r.stdout + r.stderr).splitlines())
+        out = r.stdout + r.stderr
+        if should_flag:
+            flagged = any(fn in ln and kw in ln for ln in out.splitlines())
+        else:
+            flagged = r.returncode != 0 or any(fn in ln for ln in out.splitlines())
         ok = flagged == should_flag
         print(f"  {'PASS' if ok else 'FAIL'} {fn}: 期望{'报错' if should_flag else '放行'}，实际{'报错' if flagged else '放行'}")
+        if not ok:
+            print('   输出:', out.strip())
         bad += 0 if ok else 1
         shutil.rmtree(tmp, ignore_errors=True)
     print('判据自检：' + ('全部通过' if bad == 0 else f'{bad} 条不符'))
@@ -193,6 +265,17 @@ def main():
                 except Exception:
                     issues.append((f, 'mock', 'text 不是合法 JSON（检查是否残留 \\" 转义）'))
 
+        has_args_block = isinstance(d.get('arguments'), dict) and len(d.get('arguments') or {}) > 0
+        has_valid_ver = d.get('arguments-version') == 1
+        declared_args = d.get('arguments') if isinstance(d.get('arguments'), dict) else {}
+
+        if has_args_block and 'arguments-version' not in d:
+            issues.append((f, 'arguments-version', '定义了 arguments 但缺少 arguments-version: 1'))
+        elif 'arguments-version' in d and d.get('arguments-version') != 1:
+            issues.append((f, 'arguments-version', f"arguments-version 必须为 1，实际 {d.get('arguments-version')}"))
+        if 'arguments-version' in d and 'arguments' not in d:
+            issues.append((f, 'arguments', '声明了 arguments-version 但缺少 arguments'))
+
         # jq 表达式语法与嵌套深度校验（有 jq 才做语法校验；深度限制对齐 Stash 300 层上限）
         for r in h.get('body-rewrite') or []:
             parts = str(r).split(' ', 2)
@@ -204,9 +287,8 @@ def main():
                     issues.append((f, parts[1],
                                    f'jq 逗号/管道过多（,={comma_cnt}, |={pipe_cnt}），可能超过 Stash 300 层嵌套上限，请改用 split()+delpaths()'))
                 if HAVE_JQ:
-                    # 参数占位符 ${args.xxx} 由 Stash 在应用覆写时展开，
-                    # 静态校验前先替换成 true，否则 jq 会误报语法错
-                    expr = re.sub(r'\$\{args\.[A-Za-z0-9_]+\}', 'true', parts[2])
+                    # 仅替换已在 arguments 中正确声明的参数；未声明的 ${args.xxx} 保留原样让 jq 报错
+                    expr = substitute_declared_args(parts[2], declared_args, has_valid_ver)
                     pr = subprocess.run([JQ, '-n', expr],
                                         capture_output=True, text=True, timeout=10)
                     # 只把语法/编译错误算问题：jq -n 是空输入求值，
@@ -234,18 +316,44 @@ def main():
                 if not (av.get('description') or '').strip():
                     issues.append((f, 'arguments', f'{an} 缺少 description（需写明开启/关闭的影响与可能的异常）'))
         # arguments 的 label/value 必须是字符串，否则 YAML 会把 yes/no 解析成布尔；
-        # select/带 options 参数的 default 也必须是字符串
+        # select/带 options 参数的 default 也必须是字符串；同时检查 switch/default 类型匹配
         for an, spec in (d.get('arguments') or {}).items():
             if not isinstance(spec, dict):
                 continue
+            atype = spec.get('type')
+            if atype == 'switch':
+                if 'required' in spec:
+                    issues.append((f, 'arguments', f'{an}: switch 类型不支持 required'))
+                if 'default' in spec and not isinstance(spec['default'], bool):
+                    issues.append((f, 'arguments', f'{an}.default 必须是布尔值（实际是 {type(spec["default"]).__name__}）'))
             opts = spec.get('options') or []
-            if (spec.get('type') == 'select' or opts) and 'default' in spec and not isinstance(spec['default'], str):
+            if (atype == 'select' or opts) and 'default' in spec and not isinstance(spec['default'], str):
                 issues.append((f, 'arguments', f'{an}.default 必须是字符串（实际是 {type(spec["default"]).__name__}）'))
+            if atype == 'select' and 'default' in spec:
+                opt_vals = {o.get('value') for o in opts if isinstance(o, dict)}
+                if spec['default'] not in opt_vals:
+                    issues.append((f, 'arguments', f'{an}.default={spec["default"]!r} 不在 options value 列表中'))
             for oi, opt in enumerate(opts):
                 if isinstance(opt, dict):
                     for k in ('label', 'value'):
                         if k in opt and not isinstance(opt[k], str):
                             issues.append((f, 'arguments', f'{an}.options[{oi}].{k} 必须是字符串（yes/no 要加引号）'))
+
+        # 全局参数引用一致性检查：所有 ${args.xxx} 必须在 arguments 中声明且 arguments-version 为 1
+        for path, sval in walk_strings(d):
+            top = path.split('.')[0].split('[')[0]
+            if top in ('arguments', 'arguments-version'):
+                continue
+            cleaned = sval.replace('$${args.', '__ESC_DOLLAR_ARGS__')
+            for arg_name, filt in ARG_REF_RE.findall(cleaned):
+                if top in DISPLAY_KEYS:
+                    issues.append((f, 'arguments', f'展示字段 {path} 不应引用参数 ${{args.{arg_name}}}'))
+                if filt and filt != 'json':
+                    issues.append((f, 'arguments', f'{path} 使用了不支持的过滤器 |{filt}'))
+                if arg_name not in declared_args:
+                    issues.append((f, 'arguments', f'{path} 引用了未声明参数 ${{args.{arg_name}}}'))
+                elif not has_valid_ver:
+                    issues.append((f, 'arguments-version', f'{path} 引用了 ${{args.{arg_name}}} 但缺少 arguments-version: 1'))
 
         for i, mk in enumerate(h.get('mock') or []):
             for k in ('match', 'text', 'base64'):

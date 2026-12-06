@@ -20,18 +20,31 @@ echo
 echo "== 3/3 response-jq 语法 =="
 if command -v jq >/dev/null 2>&1 && jq --version >/dev/null 2>&1; then
   python3 - "$DIR" <<'PY'
-import yaml, glob, re, subprocess, sys
+import yaml, glob, re, subprocess, sys, json
 root = sys.argv[1] if len(sys.argv) > 1 else 'Stash'
 n = bad = 0
+ARG_RE = re.compile(r'\$\{args\.([A-Za-z0-9_]+)(\|json)?\}')
 for p in glob.glob(root + '/*.stoverride'):
-    d = yaml.safe_load(open(p, encoding='utf-8'))
+    d = yaml.safe_load(open(p, encoding='utf-8')) or {}
+    args_def = d.get('arguments') if (d.get('arguments-version') == 1 and isinstance(d.get('arguments'), dict)) else {}
     for r in (d.get('http') or {}).get('body-rewrite') or []:
         s = r.split(' ', 2)
         if len(s) == 3 and s[1] == 'response-jq':
             n += 1
-            e = re.sub(r'\$\{args\.[A-Za-z0-9_]+\}', 'true', s[2])
+            sentinel = '__ESC_DOLLAR_ARGS__'
+            raw_e = s[2].replace('$${args.', sentinel)
+            def _repl(m):
+                name, is_json = m.group(1), m.group(2)
+                if name not in args_def:
+                    return m.group(0)
+                spec = args_def[name] if isinstance(args_def[name], dict) else {}
+                val = spec.get('default', False if spec.get('type') == 'switch' else '')
+                if is_json:
+                    return json.dumps(val, ensure_ascii=False)
+                return ('true' if val else 'false') if isinstance(val, bool) else str(val)
+            e = ARG_RE.sub(_repl, raw_e).replace(sentinel, '${args.')
             pr = subprocess.run(['jq', '-n', e], capture_output=True, text=True)
-            if pr.returncode and re.search(r'syntax error|unexpected', pr.stderr, re.I):
+            if pr.returncode and re.search(r'syntax error|unexpected|expected|compile error', pr.stderr, re.I):
                 bad += 1
                 print('  FAIL', p)
 print(f'  jq {n} 条，语法错 {bad}')

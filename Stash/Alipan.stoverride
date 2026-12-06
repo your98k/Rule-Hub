@@ -5,6 +5,22 @@ homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id1494661473'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/alidrive.png'
 category: '去广告'
+date: '2026-12-06'
+version: '2.0.1'
+
+arguments-version: 1
+arguments:
+  clean_home_widgets:
+    type: switch
+    title: '清理首页推广卡片与相册推荐'
+    description: '移除首页相册、顶部奖励、横版功能、认识阿里云盘与备份设备推广模块，以及产品更新通知；关闭后保留首页组件。'
+    default: true
+  clean_onboard_banner:
+    type: switch
+    title: '清理列表顶部与公告横幅'
+    description: '过滤备份页、首页、资源页与视频页顶部横幅及公告栏；关闭后保留列表页宣传横幅。'
+    default: true
+
 http:
   mitm:
     - '*api.alipan.com'

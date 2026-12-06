@@ -5,9 +5,17 @@ icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Baid
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id547166701'
 category: '去广告, 解锁会员'
-# 由 Loon 插件自动转换：BaiduNetDisk.lpx
-# 上游主页：https://github.com/harmonizr/loon-plugins
-# 原作者：🅥[https://github.com/ ddgksf2013[https://github.com/ddgksf2013], chxm1023[https://github.com/chxm1023]
+date: '2026-12-06'
+version: '2.0.1'
+
+arguments-version: 1
+arguments:
+  clean_kingkong:
+    type: switch
+    title: '过滤金刚区小说短剧与招工推广'
+    description: '移除金刚区列表中的小说、短剧、打印与求职推广入口；关闭后保留原金刚区条目。'
+    default: true
+
 http:
   mitm:
     - 'pan.baidu.com'
