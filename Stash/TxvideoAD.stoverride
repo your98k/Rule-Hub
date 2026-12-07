@@ -4,15 +4,10 @@ author: 'your98k'
 icon: https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/tengxunshipin.png
 category: '去广告'
 date: '2026-12-07'
-version: '2.0.0'
+version: '2.1.0'
 
 arguments-version: 1
 arguments:
-  cut_tabs:
-    type: switch
-    title: '精简底部导航栏'
-    description: '只保留首页、会员专区、个人中心三个入口，去掉短剧与好物。关闭则保留全部入口。'
-    default: false
   drop_more:
     type: switch
     title: '隐藏个人中心「更多功能」'
@@ -28,13 +23,27 @@ rules:
   - 'AND,((DOMAIN,rdelivery.qq.com),(PROTOCOL,QUIC)),REJECT'
   - DOMAIN,iacc.stgw.qq.com,REJECT
   - DOMAIN,tacc.video.qq.com,REJECT
+  - 'AND,((DOMAIN,disp-qryapi.3g.qq.com),(PROTOCOL,QUIC)),REJECT'
+  - 'AND,((DOMAIN,iacc.rec.qq.com),(PROTOCOL,QUIC)),REJECT'
+  - 'AND,((IP-CIDR,113.108.28.233/32,no-resolve),(NETWORK,UDP)),REJECT'
 
 http:
+  force-http-engine:
+    - 'i.video.qq.com:80'
+    - 'iacc.qq.com:80'
+    - '119.29.29.98:80'
   mitm:
     - i.video.qq.com
     - iacc.qq.com
     - config.ab.qq.com
     - rdelivery.qq.com
+    - disp-qryapi.3g.qq.com
+  url-rewrite:
+    - '^http://119\.29\.29\.98/d\?(?:.*&)?id=8296(?:&|$) - reject'
+  header-rewrite:
+    - '^https?://(?:i\.video|iacc|config\.ab|rdelivery)\.qq\.com/ response-del Alt-Svc'
+  body-rewrite:
+    - '^https?://disp-qryapi\.3g\.qq\.com/v1/dispatch response-jq if (.unitResults | type) == "object" then .unitResults |= with_entries(if (.value | type) == "object" then .value |= (.endpoints = [] | .v6Endpoints = [] | .guarantees = [] | .v6Guarantees = []) else . end) else . end'
   script:
     - name: txvideo-clean
       match: '^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$'
@@ -42,7 +51,7 @@ http:
       require-body: true
       binary-mode: true
       max-size: 2097152
-      argument: 'cut_tabs=${args.cut_tabs|json}&drop_more=${args.drop_more|json}'
+      argument: 'drop_more=${args.drop_more|json}'
       timeout: 10
     - name: txvideo-clean
       match: '^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$'
@@ -50,7 +59,7 @@ http:
       require-body: true
       binary-mode: true
       max-size: 2097152
-      argument: 'cut_tabs=${args.cut_tabs|json}&drop_more=${args.drop_more|json}'
+      argument: 'drop_more=${args.drop_more|json}'
       timeout: 10
     - name: txvideo-clean
       match: '^https?:\/\/iacc\.qq\.com\/(?:\?.*)?$'
@@ -58,7 +67,7 @@ http:
       require-body: true
       binary-mode: true
       max-size: 2097152
-      argument: 'cut_tabs=${args.cut_tabs|json}&drop_more=${args.drop_more|json}'
+      argument: 'drop_more=${args.drop_more|json}'
       timeout: 10
     - name: txvideo-clean
       match: '^https?:\/\/config\.ab\.qq\.com\/tab\/GetTabRemoteConfig(?:\?.*)?$'
@@ -66,7 +75,7 @@ http:
       require-body: true
       binary-mode: true
       max-size: 2097152
-      argument: 'cut_tabs=${args.cut_tabs|json}&drop_more=${args.drop_more|json}'
+      argument: 'drop_more=${args.drop_more|json}'
       timeout: 10
     - name: txvideo-clean
       match: '^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$'
@@ -74,7 +83,7 @@ http:
       require-body: true
       binary-mode: false
       max-size: 262144
-      argument: 'cut_tabs=${args.cut_tabs|json}&drop_more=${args.drop_more|json}'
+      argument: 'drop_more=${args.drop_more|json}'
       timeout: 10
 
 # 自动更新：Stash 每 24h 从 Stash/txvideo-ad.stash.js 拉取；payload 仅作离线兜底。
@@ -85,30 +94,26 @@ script-providers:
     payload: |
 
       (() => {
-        /* 参数：cut_tabs 精简底栏（默认 0=保留全部入口）；drop_more 隐藏个人中心「更多功能」（默认 1） */
+        /* 参数：drop_more 隐藏个人中心「更多功能」（默认 1） */
         function readOpts(raw) {
-          const o = { cut: false, more: true };
+          const o = { more: true };
           if (typeof raw !== "string" || !raw) return o;
           for (const kv of raw.split("&")) {
             const eq = kv.indexOf("=");
             if (eq < 1) continue;
             const k = decodeURIComponent(kv.slice(0, eq).trim());
             const v = decodeURIComponent(kv.slice(eq + 1).trim()).toLowerCase();
-            if (k === "cut_tabs") o.cut = (v === "1" || v === "true");
-            else if (k === "drop_more") o.more = !(v === "0" || v === "false");
+            if (k === "drop_more") o.more = !(v === "0" || v === "false");
           }
           return o;
         }
         const OPT = readOpts(typeof $argument !== "undefined" ? $argument : "");
 
-        const TAB_DROP_KEYS = OPT.cut ? ["smallvideo_entrance", "goods_entrance"] : [];
-        const TAB_DROP_TITLES = OPT.cut ? ["短剧", "好物"] : [];
-        const TAB_CUT_WHITELIST = "0;2;4";
         const AD_ANY = ["AdResponseInfo", "InnerAdPromotionEventList", "InnerAdCommonPromotionEventActivityList", "LoadingConfig", "PreloadResourceInfo", "AdFeedInfo"];
         const DROP_MODULES = OPT.more ? ["user_center_more_function"] : [];
         const AD_MODULE_IDS = ["outerPaster"];
         const FEED_MODULE_TAGS = ["waterfall_feeds_module_mergeid"];
-        const MARKERS = ["AdFeedInfo", "AdResponseInfo", "InnerAd", "LoadingConfig", "PreloadResourceInfo", "GetTabListRsp", "_ad", "teenager_popup_ctrl"].concat(DROP_MODULES);
+        const MARKERS = ["AdFeedInfo", "AdResponseInfo", "InnerAd", "LoadingConfig", "PreloadResourceInfo", "_ad", "teenager_popup_ctrl"].concat(DROP_MODULES);
         const BLOCK_FUNCS = [
           "/trpc.business_splash.ad_ssp_splash.splashService/GetSplashPreload",
           "/trpc.business_splash.ad_ssp_splash.splashService/GetSplashRealtimePoll",
@@ -134,6 +139,8 @@ script-providers:
         // 暂停广告，body tag1.tag1 为包着广告单列表的 simple list
         const JCE_PAUSE_AD = 129196;
         const JCE_SPLASH = 129279;
+        // QAD 广告 SDK 配置，body tag1 为 JSON 字符串（控制开屏开关、本地缓存选单与 QUIC）
+        const JCE_AD_CONFIG = 129513;
         const DROP = {};
 
         function utf8(s) {
@@ -461,41 +468,6 @@ script-providers:
           if (f6 && FEED_MODULE_TAGS.indexOf(ascii(b, f6.vs, f6.e)) >= 0 && has("AdFeedInfo", x.vs, x.e) && adOnlyAtPath(b, kids)) return true;
           return false;
         }
-        function tabFix(b, x) {
-          if (anyName(b, x.vs, x.e) !== "GetTabListRsp") return null;
-          const rest = parse(b, ANYV, x.e);
-          const v = rest && rest.find(r => r.f === 2 && r.w === 2);
-          if (!v) return null;
-          const vf = parse(b, v.vs, v.e);
-          if (!vf) return null;
-          const items = vf.filter(r => r.f === 1 && r.w === 2), drop = new Set();
-          for (const it of items) {
-            const ik = parse(b, it.vs, it.e);
-            if (!ik) return null;
-            let key = "", title = "";
-            for (const r of ik) {
-              if (r.f === 3 && r.w === 2) title = text(b, r.vs, r.e) || "";
-              if (r.f === 22 && r.w === 2) {
-                const rk = parse(b, r.vs, r.e), k1 = rk && rk.find(z => z.f === 1 && z.w === 2);
-                if (k1) key = ascii(b, k1.vs, k1.e) || "";
-              }
-            }
-            if (TAB_DROP_KEYS.indexOf(key) >= 0 || TAB_DROP_TITLES.indexOf(title) >= 0) drop.add(it);
-          }
-          if (!drop.size) return null;
-          const edits = new Map();
-          let idx = 0;
-          for (const it of items) {
-            if (drop.has(it)) { edits.set(it, DROP); continue; }
-            const ik = parse(b, it.vs, it.e), parts = [];
-            if (idx > 0) parts.push(ev(16), ev(idx));
-            for (const r of ik) if (!(r.f === 2 && r.w === 0)) parts.push(b.subarray(r.s, r.e));
-            edits.set(it, lenField(1, concat(parts)));
-            idx++;
-          }
-          const nv = rebuild(b, v.vs, v.e, vf, edits);
-          return lenField(x.f, concat([b.subarray(x.vs, v.s), lenField(2, nv), b.subarray(v.e, x.e)]));
-        }
         function clean(b, s, e, depth) {
           if (depth > 48 || !has(null, s, e)) return null;
           const fs = parse(b, s, e);
@@ -506,10 +478,6 @@ script-providers:
             const kids = parse(b, x.vs, x.e);
             if (!kids || !kids.length) continue;
             if (isAdElement(b, x, kids)) { edits.set(x, DROP); continue; }
-            if (has("GetTabListRsp", x.vs, x.e)) {
-              const t = tabFix(b, x);
-              if (t) { edits.set(x, t); continue; }
-            }
             const r = clean(b, x.vs, x.e, depth + 1);
             if (r) edits.set(x, lenField(x.f, r));
           }
@@ -661,23 +629,6 @@ script-providers:
           if (!fr) return null;
           const hd = parse(u8, fr.hs, fr.he), fn = hd && hd.find(x => x.f === 7 && x.w === 2);
           const func = fn ? ascii(u8, fn.vs, fn.e) : null;
-          if (func && /\/getNaviPage$/.test(func) && find(u8, utf8("page_id"), fr.he, u8.length) >= 0 && find(u8, utf8("bottom"), fr.he, u8.length) >= 0) {
-            const key = utf8("data_identifier"), kp = find(u8, key, fr.he, u8.length);
-            if (kp >= 0) {
-              const out = u8.slice();
-              let p = kp + key.length;
-              while (p < out.length && (out[p] < 48 || out[p] > 57)) p++;
-              const s = p;
-              while (p < out.length && out[p] >= 48 && out[p] <= 57) p++;
-              if (p > s) {
-                const id = utf8(("0000000000000000000" + Date.now()).slice(-(p - s)));
-                if (id.length === p - s) {
-                  out.set(id, s);
-                  return gz ? gzip(out) : out;
-                }
-              }
-            }
-          }
           if (!func || BLOCK_FUNCS.indexOf(func) < 0) return null;
           const nb = utf8(func.slice(func.lastIndexOf("/") + 1)), out = u8.slice();
           for (let p = fr.hs; (p = find(out, nb, p, fr.he)) >= 0; p += nb.length) out[p] = out[p] === 0x58 ? 0x59 : 0x58;
@@ -851,11 +802,62 @@ script-providers:
           }
           return edits.size ? jRebuild(b, s, e, fs, edits) : null;
         }
+        function jStr4Enc(tag, bytes) {
+          const len = new Uint8Array(4);
+          put32(len, 0, bytes.length);
+          return concat([new Uint8Array(jHeadEnc(tag, 7)), len, bytes]);
+        }
+        function fixAdSdkConfig(b, s, e) {
+          if (find(b, utf8("splashConfig"), s, e) < 0 && find(b, utf8("pendantAdConfig"), s, e) < 0) return null;
+          const fs = jFields(b, s, e), cfg = fs.find(x => x.tag === 1 && x.t === 7 && x.e >= x.vs + 4);
+          if (!cfg) return null;
+          const raw = text(b, cfg.vs + 4, cfg.e);
+          if (!raw) return null;
+          let o;
+          try { o = JSON.parse(raw); } catch (x) { return null; }
+          if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+          let changed = false;
+          const sc = o.splashConfig;
+          if (sc && typeof sc === "object" && !Array.isArray(sc)) {
+            const patch = {
+              splashAdClose: true,
+              disableLocalOrderSelection: true,
+              enableHotLaunchSplashAd: false,
+              isLandscapeHotStartSplashOpen: false,
+              enableNoCacheOnlineSelect: false,
+              enableParallelSelectLocalCPM: false,
+              isRealtimeBestOrderEnable: false,
+              isSupportOnlineSelectCPD: false,
+              isSupportMergeLongTermSplashAd: false,
+              enableLocalSelectionOptimize: false,
+              isRealTimeLocalOptimizing: false,
+              enableSplashUseDiffvMindServer: false,
+              isQuicNetworkFrame: false,
+              splashQuicStrategy: 0
+            };
+            for (const k of Object.keys(patch)) {
+              if (sc[k] !== patch[k]) { sc[k] = patch[k]; changed = true; }
+            }
+          }
+          const pa = o.pendantAdConfig;
+          if (pa && typeof pa === "object" && !Array.isArray(pa)) {
+            if (pa.openStatus !== false) { pa.openStatus = false; changed = true; }
+            if (pa.showTimesPerDay !== 0) { pa.showTimesPerDay = 0; changed = true; }
+          }
+          const wvp = o.wvpConfig;
+          if (wvp && typeof wvp === "object" && !Array.isArray(wvp)) {
+            if (wvp.enableLandingPagePreload !== false) { wvp.enableLandingPagePreload = false; changed = true; }
+          }
+          if (!changed) return null;
+          const edits = new Map();
+          edits.set(cfg, jStr4Enc(1, utf8(JSON.stringify(o))));
+          return jRebuild(b, s, e, fs, edits);
+        }
         function onJce(raw) {
           const b = raw, n = b.length;
           if (n < 100 || b[0] !== 0x13 || u32(b, 1) !== n || b[n - 1] !== 0x03) return null;
           const cmd = (b[8] << 16) | (b[9] << 8) | b[10];
-          const fix = cmd === JCE_TEEN_CONFIG ? fixTeenConfig : cmd === JCE_PLAY_TIPS ? fixPlayTips : JCE_ROLL_ADS.indexOf(cmd) >= 0 ? fixRollAds : cmd === JCE_PAUSE_AD ? fixPauseAd : cmd === JCE_SPLASH ? fixSplash : null;
+          const fix = cmd === JCE_TEEN_CONFIG ? fixTeenConfig : cmd === JCE_PLAY_TIPS ? fixPlayTips : JCE_ROLL_ADS.indexOf(cmd) >= 0 ? fixRollAds : cmd === JCE_PAUSE_AD ? fixPauseAd : cmd === JCE_SPLASH ? fixSplash : cmd === JCE_AD_CONFIG ? fixAdSdkConfig : null;
           if (!fix) return null;
           const gz = find(b, new Uint8Array([0x1f, 0x8b, 0x08]), 60, Math.min(n, 140));
           if (gz < 4) return null;
@@ -878,28 +880,6 @@ script-providers:
           return out;
         }
 
-        const SIMPLE_KEY = "simple_mode_config";
-        function patchSimpleMode(js) {
-          let o;
-          try { o = JSON.parse(js); } catch (x) { return null; }
-          if (!o || typeof o !== "object" || Array.isArray(o)) return null;
-          const fc = o.feature_config && typeof o.feature_config === "object" ? o.feature_config : {};
-          if (o.enable === 1 && fc.enable === 1 && fc.tab_bar_cut_enable === 1 && fc.tab_bar_cut_whitelist === TAB_CUT_WHITELIST) return null;
-          fc.enable = 1;
-          fc.tab_bar_cut_enable = 1;
-          fc.tab_bar_cut_whitelist = TAB_CUT_WHITELIST;
-          o.enable = 1;
-          o.feature_config = fc;
-          return JSON.stringify(o);
-        }
-
-        function simpleModeJson() {
-          return JSON.stringify({ enable: 1, launch_config: { enable: 1, delay_create_tab_enable: 1, delay_create_tab_whitelist: "" }, feature_config: { enable: 1, tab_bar_cut_enable: 1, tab_bar_cut_whitelist: TAB_CUT_WHITELIST } });
-        }
-        function simpleModeEntry() {
-          const v = concat([lenField(1, utf8(simpleModeJson())), ev(16), ev(11276), lenField(4, utf8(SIMPLE_KEY))]);
-          return concat([lenField(1, utf8(SIMPLE_KEY)), lenField(2, v)]);
-        }
         function patchNoQuic(js) {
           let o;
           try { o = JSON.parse(js); } catch (x) { return null; }
@@ -919,15 +899,14 @@ script-providers:
           o.enableHdns = false;
           return JSON.stringify(o);
         }
-         const AB_PATCH = { simple_mode_config: patchSimpleMode, ios_nx_netframework_compatible: patchNoQuic, ios_nx_netframework_compatible_bbtf: patchNoQuic, network_resolve_config: patchNoPreResolve };
-        const AB_NEEDLES = [utf8(SIMPLE_KEY), utf8("ios_nx_netframework_compatible"), utf8("network_resolve_config")];
+        const AB_PATCH = { ios_nx_netframework_compatible: patchNoQuic, ios_nx_netframework_compatible_bbtf: patchNoQuic, network_resolve_config: patchNoPreResolve };
+        const AB_NEEDLES = [utf8("ios_nx_netframework_compatible"), utf8("network_resolve_config")];
         function onAbConfig(raw) {
           let u8 = raw, gz = false;
           if (u8[0] === 0x1f && u8[1] === 0x8b) { u8 = gunzip(u8); gz = true; }
           const top = parse(u8, 0, u8.length);
           if (!top) return null;
           const edits = new Map();
-          let found = false;
           for (const x of top) {
             if (x.f !== 3 || x.w !== 2 || !AB_NEEDLES.some(kb => find(u8, kb, x.vs, x.e) >= 0)) continue;
             const ef = parse(u8, x.vs, x.e);
@@ -936,7 +915,6 @@ script-providers:
             if (!key || !Object.prototype.hasOwnProperty.call(AB_PATCH, key)) continue;
             const vf = parse(u8, v.vs, v.e), j = vf && vf.find(z => z.f === 1 && z.w === 2);
             if (!j) continue;
-            if (key === SIMPLE_KEY) found = true;
             const js = text(u8, j.vs, j.e), nj = js ? AB_PATCH[key](js) : null;
             if (!nj) continue;
             const vm = new Map();
@@ -946,8 +924,7 @@ script-providers:
             em.set(v, lenField(2, nv));
             edits.set(x, lenField(3, rebuild(u8, x.vs, x.e, ef, em)));
           }
-          let out = rebuild(u8, 0, u8.length, top, edits);
-          if (!out && !found && top.some(x => x.f === 1 && x.w === 0 && x.v === 100) && top.some(x => x.f === 3 && x.w === 2)) out = concat([u8, lenField(3, simpleModeEntry())]);
+          const out = rebuild(u8, 0, u8.length, top, edits);
           if (!out) return null;
           return gz ? gzip(out) : out;
         }

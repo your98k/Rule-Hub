@@ -8,11 +8,12 @@ const SCRIPT = path.join(__dirname, "..", "Stash", "txvideo-ad.stash.js");
 const payload = fs.readFileSync(SCRIPT, "utf8");
 let tests = 0;
 
-function run(url, body, response = true) {
+function run(url, body, response = true, argument = "") {
   const output = [];
   const logs = [];
   const box = {
     $request: { url, method: "POST", headers: {} },
+    $argument: argument,
     $done: (value) => output.push(value),
     console: { log: (message) => logs.push(String(message)) },
   };
@@ -51,13 +52,6 @@ function frame(header, body = empty) {
 
 const url = "https://i.video.qq.com/?test=1";
 
-// 底栏切割白名单跟随上游取值，不要在这里硬编码，否则上游一调整就误报失败
-const tabCutWhitelist = (() => {
-  const match = /TAB_CUT_WHITELIST = "([^"]*)"/.exec(payload);
-  assert.ok(match, "payload must declare TAB_CUT_WHITELIST");
-  return match[1];
-})();
-
 // 1-2. Splash request blocking, plain and gzip.
 const splashFunc = "/trpc.business_splash.ad_ssp_splash.splashService/GetSplashPreload";
 const splashRequest = frame(field(7, Buffer.from(splashFunc)));
@@ -83,15 +77,29 @@ for (const zip of [false, true]) {
   assert.equal(out.subarray(16).toString(), field(2, Buffer.from("keep")).toString());
 }
 
-// 5-6. AB config injection, plain and gzip.
+// 5-6. AB config patching: disable QUIC/NAC without injecting simple_mode_config.
+const abEntry = (key, json) => field(3, concat(field(1, Buffer.from(key)), field(2, field(1, Buffer.from(json)))));
 const abBody = concat(ev(8), ev(100), field(3, field(1, Buffer.from("other_config"))));
 for (const zip of [false, true]) {
   const raw = zip ? zlib.gzipSync(abBody) : abBody;
-  const result = run("https://config.ab.qq.com/tab/GetTabRemoteConfig", raw, true);
-  let out = Buffer.from(result.body);
-  if (zip) out = zlib.gunzipSync(out);
-  assert.ok(out.includes(Buffer.from("simple_mode_config")));
-  assert.ok(out.includes(Buffer.from(tabCutWhitelist)), "injected tab_bar_cut_whitelist must match payload: " + tabCutWhitelist);
+  assert.equal(Object.keys(run("https://config.ab.qq.com/tab/GetTabRemoteConfig", raw, true, "drop_more=true")).length, 0);
+}
+{
+  const abWithNetQuic = concat(
+    ev(8),
+    ev(100),
+    abEntry("network_resolve_config", JSON.stringify({ enablePreResolve: true, enableNac: true, enableHdns: true })),
+    abEntry("ios_nx_netframework_compatible", JSON.stringify({ quic: { enabled: true, allPbReqEnabled: true, allJceReqEnabled: true } }))
+  );
+  for (const zip of [false, true]) {
+    const raw = zip ? zlib.gzipSync(abWithNetQuic) : abWithNetQuic;
+    const res = run("https://config.ab.qq.com/tab/GetTabRemoteConfig", raw, true, "drop_more=true");
+    let out = Buffer.from(res.body);
+    if (zip) out = zlib.gunzipSync(out);
+    assert.ok(!out.includes(Buffer.from("simple_mode_config")), "must not inject simple_mode_config");
+    assert.ok(out.includes(Buffer.from('"enableNac":false')), "network_resolve_config must be patched");
+    assert.ok(out.includes(Buffer.from('"enabled":false')), "ios_nx_netframework_compatible must disable quic");
+  }
 }
 
 // 7. rdelivery text rewrite.
@@ -178,7 +186,64 @@ const feedResult = run(url, frame(empty, feedBody("waterfall_feeds_module_mergei
 assert.equal(Buffer.from(feedResult.body).length, 16, "waterfall feed element must be removed");
 assert.equal(Object.keys(run(url, frame(empty, feedBody("normal_module")), true)).length, 0, "unrelated module must pass through");
 
-// 15. Invalid bodies pass through.
+// 15. QAD SDK config (JCE 129513): patch splashConfig/pendantAdConfig with UTF-8 preservation & idempotency.
+const str4 = (tag, value) => {
+  const buf = Buffer.from(value, "utf8");
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(buf.length, 0);
+  return concat(Buffer.from([(tag << 4) | 7]), len, buf);
+};
+{
+  const sdkJson = {
+    insideVideoAdConfig: { warnerAlertViewMessage: "跳过广告提示：当前内容包含赞助" },
+    splashConfig: {
+      splashAdClose: false,
+      disableLocalOrderSelection: false,
+      enableHotLaunchSplashAd: true,
+      isLandscapeHotStartSplashOpen: true,
+      enableNoCacheOnlineSelect: true,
+      enableParallelSelectLocalCPM: true,
+      isRealtimeBestOrderEnable: true,
+      isSupportOnlineSelectCPD: true,
+      isSupportMergeLongTermSplashAd: true,
+      enableLocalSelectionOptimize: true,
+      isRealTimeLocalOptimizing: true,
+      enableSplashUseDiffvMindServer: true,
+      isQuicNetworkFrame: true,
+      splashQuicStrategy: 1,
+    },
+    pendantAdConfig: { openStatus: true, showTimesPerDay: 999999 },
+    wvpConfig: { enableLandingPagePreload: true },
+  };
+  const sdkOut = jrun(129513, concat(Buffer.from([0x0c]), str4(1, JSON.stringify(sdkJson))));
+  const idx = sdkOut.indexOf(Buffer.from('{"insideVideoAdConfig"'));
+  assert.ok(idx > 0, "patched SDK JSON must exist in output");
+  const len = sdkOut.readUInt32BE(idx - 4);
+  const patched = JSON.parse(sdkOut.subarray(idx, idx + len).toString("utf8"));
+  assert.equal(patched.insideVideoAdConfig.warnerAlertViewMessage, "跳过广告提示：当前内容包含赞助");
+  assert.equal(patched.splashConfig.splashAdClose, true);
+  assert.equal(patched.splashConfig.disableLocalOrderSelection, true);
+  assert.equal(patched.splashConfig.enableHotLaunchSplashAd, false);
+  assert.equal(patched.splashConfig.isLandscapeHotStartSplashOpen, false);
+  assert.equal(patched.splashConfig.enableNoCacheOnlineSelect, false);
+  assert.equal(patched.splashConfig.enableParallelSelectLocalCPM, false);
+  assert.equal(patched.splashConfig.isRealtimeBestOrderEnable, false);
+  assert.equal(patched.splashConfig.isSupportOnlineSelectCPD, false);
+  assert.equal(patched.splashConfig.isSupportMergeLongTermSplashAd, false);
+  assert.equal(patched.splashConfig.enableLocalSelectionOptimize, false);
+  assert.equal(patched.splashConfig.isRealTimeLocalOptimizing, false);
+  assert.equal(patched.splashConfig.enableSplashUseDiffvMindServer, false);
+  assert.equal(patched.splashConfig.isQuicNetworkFrame, false);
+  assert.equal(patched.splashConfig.splashQuicStrategy, 0);
+  assert.equal(patched.pendantAdConfig.openStatus, false);
+  assert.equal(patched.pendantAdConfig.showTimesPerDay, 0);
+  assert.equal(patched.wvpConfig.enableLandingPagePreload, false);
+
+  // Already patched payload should pass through unchanged.
+  assert.equal(Object.keys(run("https://iacc.qq.com/", jce(129513, concat(Buffer.from([0x0c]), str4(1, JSON.stringify(patched)))), true)).length, 0);
+}
+
+// 16. Invalid bodies pass through.
 for (const host of ["i.video.qq.com", "iacc.qq.com"]) {
   assert.equal(Object.keys(run("https://" + host + "/", Buffer.from([0, 1, 2, 255]), true)).length, 0);
 }
