@@ -1,5 +1,5 @@
 name: '小红书'
-desc: '小红书广告域拦截、水印图屏蔽、搜索热词净化、信息流时间显示与去水印保存增强，支持开关，需 MitM。'
+desc: '小红书广告与 GSLB/QUIC 防绕过、去水印保存解锁、搜索热词净化与首页发布时间显示，支持开关，需 MitM。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id741292507'
@@ -34,6 +34,15 @@ rules:
   - 'DOMAIN,ads-video-al.xhscdn.com,${args.domain_policy},pre-matching'
   - 'DOMAIN,ads-video-qc.xhscdn.com,${args.domain_policy},pre-matching'
   - 'DOMAIN,t-ads.xiaohongshu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,httpdns.xiaohongshu.com,REJECT,pre-matching'
+  - 'DOMAIN,httpdns.rnote.com,REJECT,pre-matching'
+  # 强制回落 HTTP/2：QUIC 不经过 HTTP 引擎，会导致 MitM、改写与去水印脚本失效
+  - 'AND,((DOMAIN-SUFFIX,xiaohongshu.com),(PROTOCOL,QUIC)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,rnote.com),(PROTOCOL,QUIC)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,xiaohongshu.com),(NETWORK,UDP),(DST-PORT,443)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,rnote.com),(NETWORK,UDP),(DST-PORT,443)),REJECT,no-track'
+  # 拦截无域名的直连 IP QUIC/443（如小红书磁盘缓存的 GSLB IP），强制回落 TCP/TLS 走 SNI 嗅探与 MitM；不影响正常域名 QUIC 及非 QUIC UDP
+  - 'AND,((PROTOCOL,QUIC),(DST-PORT,443),(NOT,((DOMAIN-REGEX,.)))),REJECT,no-track'
 
 http:
   mitm:
@@ -42,11 +51,19 @@ http:
     - 'rec.xiaohongshu.com'
     - 'www.xiaohongshu.com'
     - 'so.xiaohongshu.com'
+    - 'gslb.xiaohongshu.com'
+    - 'mediacloud.xiaohongshu.com'
     - 'ci.rnote.com'
     - 'edith.rnote.com'
     - 'rec.rnote.com'
     - 'www.rnote.com'
     - 'so.rnote.com'
+    - 'gslb.rnote.com'
+    - 'mediacloud.rnote.com'
+
+  header-rewrite:
+    # 删除 alt-svc 响应头，防止 HTTP/2 连接升级为 HTTP/3（QUIC）
+    - '^https://(?:edith|rec|www|so|ci|gslb|mediacloud)\.(?:xiaohongshu|rnote)\.com/ response-del alt-svc'
 
   mock:
     - match: '^https?://ci\.(?:xiaohongshu|rnote)\.com/system_config/watermark'
@@ -66,13 +83,19 @@ http:
       text: '{}'
 
   body-rewrite:
+    # 清空小红书 GSLB / HTTPDNS 返回的直连 IP（保留 code:0 / success:true 以主动覆盖本地缓存）
+    - '^https?://gslb\.(?:xiaohongshu|rnote)\.com/api/gslb/ response-jq if (type == "object" and (.data? | type) == "array") then .data |= map(if type == "object" then .paths = [] | .default_value = {"ip":[],"backup_ip":[],"ttl":600} | .ttl = 600 else . end) else . end'
+    - '^https?://gslb\.(?:xiaohongshu|rnote)\.com/api/httpdns/ response-jq if (type == "object" and (.data? | type) == "array") then .data |= map(if type == "object" then .ip = [] | .backup_ip = [] else . end) else . end'
+    - '^https?://mediacloud\.(?:xiaohongshu|rnote)\.com/api/httpdns/ response-jq if (type == "object" and (.data? | type) == "object") then .data = {} else . end'
     - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/banner_list$ response-jq if (${args.clean_search_ads} and type == "object") then .data = {} else . end'
     - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/hot_list$ response-jq if (${args.clean_search_ads} and type == "object" and (.data? | type) == "object") then .data.items = [] else . end'
     - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v4/search/hint response-jq if (${args.clean_search_ads} and type == "object" and (.data? | type) == "object") then .data.hint_words = [] else . end'
+    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/config(?:\?|$) response-jq if (type == "object" and (.data? | type) == "object") then .data |= del(.app_theme, .loading_img, .splash, .store, .watermark_pic_path) else . end'
+    - '^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/note/(?:imagefeed|feed)(?:\?|$) response-jq if (type == "object" and (.data? | type) == "array") then .data |= map(if (type == "object" and (.note_list? | type) == "array") then .note_list |= map(if type == "object" then .media_save_config = ((if (.media_save_config? | type) == "object" then .media_save_config else {} end) + {"disable_save":false,"disable_watermark":true,"disable_weibo_cover":true}) | (if (.function_switch? | type) == "array" then .function_switch |= map(if (type == "object" and (.type == "image_download" or .type == "video_download")) then (.enable = true | del(.reason)) else . end) else . end) | (if (.note_text_press_options? | type) == "array" then .note_text_press_options |= (if any(type == "object" and .key == "copy") then . else . + [{"key":"copy","extra":""}] end) else . end) | (if (.hash_tag? | type) == "array" then .hash_tag |= map(select((type == "object" and .type == "interact_vote") | not)) else . end) else . end) else . end) else . end'
 
   script:
     - name: 'xiaohongshu'
-      match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v1/system(?:_service|/service/ui)/config\?|v2/(?:system_service/splash_config|note/widgets|user/followings/followfeed)|v5/recommend/user/follow_recommend\?)'
+      match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v\d+/system/service/ui/config|v\d+/(?:system_service/splash_config|note/widgets|user/followings/followfeed)|v\d+/recommend/user/follow_recommend)'
       type: 'response'
       require-body: true
       max-size: 5242880
@@ -87,21 +110,21 @@ http:
       engine: 'auto'
       argument: '{"rednote_feedtime":${args.rednote_feedtime|json}}'
     - name: 'xiaohongshu'
-      match: '^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v4/followfeed\?|v6/homefeed\?|v1/note/(?:imagefeed|live_photo/save)|v2/note/feed|v[34]/note/videofeed|v10/note/video/save)'
+      match: '^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v\d+/followfeed|v\d+/homefeed|v\d+/note/(?:imagefeed|live_photo/save|feed|videofeed|video/save))'
       type: 'response'
       require-body: true
       max-size: 5242880
       timeout: 10
       engine: 'auto'
     - name: 'xiaohongshu'
-      match: '^https://(?:edith|so)\.(?:xiaohongshu|rnote)\.com/api/sns/v10/search/notes\?'
+      match: '^https://(?:edith|so)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/notes'
       type: 'response'
       require-body: true
       max-size: 5242880
       timeout: 10
       engine: 'auto'
     - name: 'xiaohongshu'
-      match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v1/interaction/comment/video/download|v5/note/comment/list|v3/note/comment/sub_comments)'
+      match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v\d+/interaction/comment/video/download|v\d+/note/comment/(?:list|sub_comments))'
       type: 'response'
       require-body: true
       max-size: 5242880
