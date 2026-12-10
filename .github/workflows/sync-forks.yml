@@ -30,7 +30,7 @@ jobs:
           targets = [
               ('your98k/dsh-purge', 'ZiPengWei/dsh-purge', 'upstream-sync'),
               ('your98k/dsh-purge-', 'kingcharleslzy-ai/dsh-purge', None),
-              ('your98k/dsh-purge-safe', 'CallMeGuLab/dsh-purge-safe', None),
+              ('your98k/dsh-purge-safe', 'CallMeGuLab/dsh-purge-safe', 'upstream-sync'),
               ('your98k/gemini-playground', 'tech-shrimp/gemini-playground', None),
               ('your98k/rea', 'morluto/rea', None),
               ('your98k/wb2api-ios', 'chenyynx/wb2api-ios', None),
@@ -144,7 +144,8 @@ jobs:
               print('::error title=Schedule keepalive::' + str(error).replace('\n', ' '))
           results += ['', 'No force pushes, resets, branch deletions, or executions of upstream code are performed.',
                       'Merge conflicts and permission failures stop only the affected repository; other targets continue.',
-                      'dsh-purge: master is intentionally preserved; rewritten upstream history is tracked in upstream-sync.']
+                      'dsh-purge: master is intentionally preserved; rewritten upstream history is tracked in upstream-sync.',
+                      'dsh-purge-safe: main is intentionally preserved; rewritten upstream history is tracked in upstream-sync.']
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as output:
               output.write('\n'.join(results) + '\n')
           if failed:
