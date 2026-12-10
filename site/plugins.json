@@ -1,8 +1,127 @@
 {
-  "generated_at": "2026-12-07 08:38",
+  "generated_at": "2026-12-10 15:04",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
+    {
+      "id": "bankvpnguard-stash",
+      "name": "银行金融 防 VPN 检测",
+      "desc": "银行、支付与证券 App 直连、真实 IP、本地 DNS 与免 MitM；需开「仅使用 Tunnel 代理」，实测建设银行无效。",
+      "icon": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/BankVPNGuard.png",
+      "iconUrl": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/BankVPNGuard.png",
+      "date": "2026-12-10",
+      "version": "1.0.0",
+      "tags": [
+        "Stash 覆写",
+        "网络隐私"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 142,
+      "mitmHosts": [],
+      "needsMitm": false,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BankVPNGuard.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/BankVPNGuard.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/BankVPNGuard.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BankVPNGuard.stoverride"
+      },
+      "imageUrl": "./assets/icons/a9f1e6bd69-BankVPNGuard.png"
+    },
+    {
+      "id": "rednote-stash",
+      "name": "小红书",
+      "desc": "小红书广告与 GSLB/QUIC 防绕过、去水印保存解锁、搜索热词净化与首页发布时间显示，支持开关，需 MitM。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xiaohongshu.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xiaohongshu.png",
+      "date": "2026-12-10",
+      "version": "",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 12,
+      "mitmHosts": [
+        "ci.xiaohongshu.com",
+        "edith.xiaohongshu.com",
+        "rec.xiaohongshu.com",
+        "www.xiaohongshu.com",
+        "so.xiaohongshu.com",
+        "gslb.xiaohongshu.com",
+        "mediacloud.xiaohongshu.com",
+        "ci.rnote.com",
+        "edith.rnote.com",
+        "rec.rnote.com",
+        "www.rnote.com",
+        "so.rnote.com",
+        "gslb.rnote.com",
+        "mediacloud.rnote.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/RedNote.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/RedNote.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/RedNote.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/RedNote.stoverride"
+      },
+      "imageUrl": "./assets/icons/e372024b56-xiaohongshu.png"
+    },
+    {
+      "id": "jingdong-stash",
+      "name": "京东",
+      "desc": "京东广告拦截、去埋点、商品页直播讲解断流、启动页开屏净化、购物车净化与慢慢买历史比价，保留全部比价参数并新增去广告开关，需 MitM。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png",
+      "date": "2026-12-07",
+      "version": "2.2.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 5,
+      "mitmHosts": [
+        "api.m.jd.com",
+        "in.m.jd.com",
+        "apapia-sqk-weblogic.manmanbuy.com",
+        "m.360buyimg.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/JingDong.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/JingDong.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/JingDong.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/JingDong.stoverride"
+      },
+      "imageUrl": "./assets/icons/0d5ef9d856-jingdong.png"
+    },
     {
       "id": "quarkbrowser-stash",
       "name": "夸克浏览器 去广告",
@@ -379,50 +498,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/PinDuoDuo.stoverride"
       },
       "imageUrl": "./assets/icons/682b644b5f-pinduoduo.png"
-    },
-    {
-      "id": "rednote-stash",
-      "name": "小红书",
-      "desc": "小红书广告域拦截、水印图屏蔽、搜索热词净化、信息流时间显示与去水印保存增强，支持开关，需 MitM。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xiaohongshu.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xiaohongshu.png",
-      "date": "2026-12-06",
-      "version": "",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 5,
-      "mitmHosts": [
-        "ci.xiaohongshu.com",
-        "edith.xiaohongshu.com",
-        "rec.xiaohongshu.com",
-        "www.xiaohongshu.com",
-        "so.xiaohongshu.com",
-        "ci.rnote.com",
-        "edith.rnote.com",
-        "rec.rnote.com",
-        "www.rnote.com",
-        "so.rnote.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/RedNote.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/RedNote.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/RedNote.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/RedNote.stoverride"
-      },
-      "imageUrl": "./assets/icons/e372024b56-xiaohongshu.png"
     },
     {
       "id": "zhihu-stash",
@@ -1851,44 +1926,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/IQIYI_Ssports.stoverride"
       },
       "imageUrl": "./assets/icons/2b225da884-aiqiyitiyu.png"
-    },
-    {
-      "id": "jingdong-stash",
-      "name": "京东",
-      "desc": "京东广告拦截、去埋点、购物车净化与慢慢买历史比价，保留全部比价参数并新增去广告开关，需 MitM。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png",
-      "date": "2026-12-04",
-      "version": "2.0.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 1,
-      "mitmHosts": [
-        "api.m.jd.com",
-        "in.m.jd.com",
-        "apapia-sqk-weblogic.manmanbuy.com",
-        "m.360buyimg.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/JingDong.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/JingDong.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/JingDong.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/JingDong.stoverride"
-      },
-      "imageUrl": "./assets/icons/0d5ef9d856-jingdong.png"
     },
     {
       "id": "jingdongwaimai-stash",

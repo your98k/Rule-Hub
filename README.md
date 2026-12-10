@@ -8,7 +8,7 @@
 
 ✈️ **在线 Stash 配置工坊**：[your98k.github.io/Rule-Hub/builder.html](https://your98k.github.io/Rule-Hub/builder.html)（参考 Tower 塔台分流设计：管理机场订阅与自有节点、内置 ACL4SSR / 871 项在线规则库 / 自建规则集 / 分组补充规则定制，仅导出 Stash 专属 `.yaml` 配置与 `.stoverride` 覆写）
 
-> ⚠️ **带「自定义参数」的覆写需要 Stash 3.7 及以上版本。** 低于 3.7 导入会失败（报错类似 `the override is invalid`）。涉及：Porntube、哔哩哔哩、YouTube、京东、Reven、Telegram、Trakt、去上网、广告拦截整合版、HTTPDNS 防绕行、开屏广告净化、高德地图、百度地图、Pinterest、酷安、百度贴吧、DJ多多、Uki 界面净化、菜鸟、阿里云盘、百度网盘、网易云音乐、微博、小红书、爱奇艺、优酷视频、芒果TV、喜马拉雅、快手、雪球、夸克、得物、盒马、叮咚买菜、京东外卖、银行类、Soul、Spotify、小宇宙、知乎、拼多多、滴滴出行、闲鱼、粉笔、Keep、转转、财新、携程、淘宝、美柚、中国联通、爱回收、买单侠、爱奇艺体育、中国广电、咪咕视频、QQ音乐、MyBlockAds 等原生参数版覆写。
+> ⚠️ **带「自定义参数」的覆写需要 Stash 3.7 及以上版本。** 低于 3.7 导入会失败（报错类似 `the override is invalid`）。涉及：Porntube、哔哩哔哩、YouTube、京东、Reven、Telegram、Trakt、去上网、广告拦截整合版、HTTPDNS 防绕行、开屏广告净化、高德地图、百度地图、Pinterest、酷安、百度贴吧、DJ多多、Uki 界面净化、菜鸟、阿里云盘、百度网盘、网易云音乐、微博、小红书、爱奇艺、优酷视频、芒果TV、喜马拉雅、快手、雪球、夸克、得物、盒马、叮咚买菜、京东外卖、银行类、银行金融防 VPN 检测、Soul、Spotify、小宇宙、知乎、拼多多、滴滴出行、闲鱼、粉笔、Keep、转转、财新、携程、淘宝、美柚、中国联通、爱回收、买单侠、爱奇艺体育、中国广电、咪咕视频、QQ音乐、MyBlockAds 等原生参数版覆写。
 
 ## 安装
 
@@ -53,6 +53,7 @@
 | DNS 防泄漏（私人 DoH 版） | Stash 3.7+ | 纯自定义私人 DoH 版：移除公共海外上游防抢跑，支持 3 槽（域名/IPv4，可配海外/国内与代理/直连），国内默认阿里 DoH（可关）；勿与标准版同时启用。[设置与自定义说明](docs/DNSLeakGuard.md) | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DNSLeakGuard_Custom.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/DNSLeakGuard_Custom.stoverride) |
 | 志愿汇去广告 | Stash 3.7+ | 静态度量 iOS 5.9.5，拦 11 家广告 SDK（AnyThink/TopOn、GDT、快手、趣盟、Smartdigimkt、AdGain/YFAds、BeiZi、Tianmu、AdScope、JADYun、穿山甲）共 50 条域名规则；**纯域名层不开 MitM**——包内含 Wultra SSLPinning，碰自有 API 会让登录打卡失效；推送通道单列放行。2 项原生参数 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Volunteer.AdBlock.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Volunteer.AdBlock.stoverride) |
 | Uki 界面净化 | Stash 3.7+ | 纯声明式 `mock` + `response-jq` 净化开屏、弹窗、各类横幅、娱乐浮窗、个人页推广与搜索推荐词，零外部脚本，4 项分模块开关，需 MitM | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/UkiPure.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/UkiPure.stoverride) |
+| 银行金融 防 VPN 检测 | Stash 3.7+ | 138 个银行、支付清算、CFCA 与主流证券域名直连 + Fake-IP 真实解析放行 + 本地/国内直连 DNS + 全端口免 MitM，2 项原生参数，零脚本；需配合开启「仅使用 Tunnel 代理」，真机实测工/农/招/云闪付通过，建设银行无效 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BankVPNGuard.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/BankVPNGuard.stoverride) |
 
 ## 使用要点
 
@@ -81,6 +82,7 @@
 - **志愿汇**：纯域名拦截，无需 MitM，也不改任何接口响应。**不要**给它开 MitM——该 App 带 Wultra SSL Pinning，解密自有域名会让登录、打卡、志愿时长全部失效。推送通道（友盟 utoken、个推/个验）已单列放行，拦掉会收不到活动与审核通知；「统计与埋点」只覆盖日志上报端点。若某版本启动变慢，把「广告拦截方式」从 pre-matching 切成 REJECT。
 - **开屏广告净化**（`SplashAdGuard.stoverride`）：纯声明式规则与响应改写，无远程脚本，需信任 MitM CA。提供 2 项原生参数：「纯广告域拦截方式」控制 5 条建连前 `pre-matching` 规则（默认 `REJECT-DROP`）；「响应体结构化广告净化」控制全部 15 条 `response-jq` 清洗逻辑（默认开启），遇个别应用布局异常时可关闭排查。
 - **Uki 界面净化**（`UkiPure.stoverride`）：纯声明式 `mock` 与 `response-jq` 实现，无外部脚本依赖，需信任 MitM CA；启用或修改模块开关后请彻底退出 Uki 再重新打开。
+- **银行金融 防 VPN 检测**（`BankVPNGuard.stoverride`）：必须在 Stash 手动开启「设置 → 网络 → 仅使用 Tunnel 代理」，否则 App 读取系统 HTTP 代理仍会报警；覆写通过 `DIRECT` 前插规则、`fake-ip-filter`、`nameserver-policy` 与全端口 `-domain:*` 免 MitM 四层协同，防止走代理出口、返回 `198.18.x.x` 假 IP 或误解密触发 SSL Pinning。**真机实测结果**：工商银行、农业银行、招商银行、云闪付通过不弹窗，**中国建设银行无效**（即使全部连接均 `DIRECT` 且零 MitM 并开启「仅使用 Tunnel 代理」，建行仍触发本地 `utun` 网卡/环境检测弹窗，需改用 iOS「快捷指令 → 个人自动化」打开建行断开 Stash、关闭时恢复）。与 `DNSLeakGuard.stoverride` 共存时请将本覆写排在 `DNSLeakGuard` 之后，蜂窝网络下若遇解析异常可将参数「银行与金融域名 DNS」切至阿里云 `223.6.6.6` 或 DNSPod `1.12.12.12` DoH；与 `Bank.stoverride` 共存时本覆写 `-` 排除规则优先，会关闭银行域名 MitM。
 
 ## 鸣谢
 

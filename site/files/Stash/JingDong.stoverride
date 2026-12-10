@@ -1,12 +1,12 @@
 name: '京东'
-desc: '京东广告拦截、去埋点、购物车净化与慢慢买历史比价，保留全部比价参数并新增去广告开关，需 MitM。'
+desc: '京东广告拦截、去埋点、商品页直播讲解断流、启动页开屏净化、购物车净化与慢慢买历史比价，保留全部比价参数并新增去广告开关，需 MitM。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id414245413'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png'
 category: '去广告'
-date: '2026-12-04'
-version: '2.0.0'
+date: '2026-12-07'
+version: '2.2.0'
 
 arguments-version: 1
 arguments:
@@ -15,6 +15,36 @@ arguments:
     title: '启用京东接口响应净化'
     description: '移除精简广告标记、关闭 HTTPDNS 与长连接监控上报并清理购物车空位推荐；关闭后保留原始响应。'
     default: true
+  jd_live_layer:
+    type: switch
+    title: '[直播摘净]隐藏直播讲解'
+    description: '商品详情响应里带「直播讲解」字样的 liveInfo 节点整体移除；16.2.0 商品页已改 H5，由域名断流兜底。'
+    default: true
+  jd_live_api:
+    type: select
+    title: '[直播摘净]直播详情空返回'
+    description: 'liveBasicDetailV12010 / liveSimpleDetailV1206 直接返回 {}；新版 App 已改 H5，保留兼容旧版本。'
+    default: '(?:)'
+    options:
+      - value: '(?:)'
+        label: '开启'
+      - value: '(?!)'
+        label: '关闭'
+  jd_splash_clean:
+    type: switch
+    title: '[开屏净化]剥离启动页素材'
+    description: '在空 query 的启动配置响应里递归移除广告图集并把展示次数、停留时长归零。'
+    default: true
+  jd_splash_image:
+    type: select
+    title: '[开屏净化]全屏图兜底'
+    description: '改写未命中时把 360buyimg 上的竖版全屏广告图替换为 1×1 透明图，避免闪现。'
+    default: '(?:)'
+    options:
+      - value: '(?:)'
+        label: '开启'
+      - value: '(?!)'
+        label: '关闭'
   manmanbuy_cookie:
     type: select
     title: '[京东比价]获取慢慢买Cookie'
@@ -57,6 +87,10 @@ arguments:
         label: '关闭'
 
 rules:
+  - 'DOMAIN,zt-pull-las.jdcloud.com,REJECT,pre-matching'
+  - 'DOMAIN,zt-pull-ai.jdcloud.com,REJECT,pre-matching'
+  - 'DOMAIN,jdpull-las.jd.com,REJECT,pre-matching'
+  - 'DOMAIN-SUFFIX,discover.300hu.com,REJECT,pre-matching'
   - 'URL-REGEX,^http://\w{32}\.jddebug\.com/diagnose\?,REJECT,no-track'
 
 http:
@@ -66,8 +100,11 @@ http:
     - 'apapia-sqk-weblogic.manmanbuy.com'
     - 'm.360buyimg.com'
 
+  url-rewrite:
+    - '^${args.jd_live_api}https?://api\.m\.jd\.com/client\.action\?(?:[^#]*&)?functionId=(?:liveBasicDetailV12010|liveSimpleDetailV1206)(?:&|$) - reject-dict'
+
   mock:
-    - match: '^https?://m\.360buyimg\.com/mobilecms/s1125x2436_jfs'
+    - match: '^${args.jd_splash_image}https?://m\.360buyimg\.com/mobilecms/s\d{3,4}x(?:1[5-9]\d{2}|[2-9]\d{3})_jfs'
       status-code: 200
       headers:
         Content-Type: 'image/gif'
@@ -85,10 +122,12 @@ http:
     - '^https?://api\.m\.jd\.com/client\.action\?functionId=lite_advertising response-jq if (${args.clean_jd_ads} and (type == "object" or type == "array")) then walk(if type == "object" and has("jdLiteAdvertisingVO") then del(.jdLiteAdvertisingVO) else . end) else . end'
     - '^https?://api\.m\.jd\.com/client\.action\?functionId=basicConfig response-jq if (${args.clean_jd_ads} and type == "object" and (.data? | type) == "object") then .data |= ((if (.JDMessage?.socketmonitor? | type) == "object" then .JDMessage.socketmonitor |= (.isSocketEstablishedAhead = 0 | .isSocketReport = 0) else . end) | (if (.JDHttpToolKit?.httpdns? | type) == "object" then .JDHttpToolKit.httpdns.httpdns = 0 else . end)) else . end'
     - '^https?://api\.m\.jd\.com/client\.action\?functionId=cart response-jq if (${args.clean_jd_ads} and type == "object") then (del(.emptyCartRecommendFloor) | if (.cartLocationMap? | type) == "object" then .cartLocationMap |= del(.loc_emptyCartFloor2) else . end) else . end'
+    - '^https?://api\.m\.jd\.com/client\.action\?(?:[^#]*&)?functionId=(?:asyncWare|wareBusiness)(?:&|$) response-jq if ${args.jd_live_layer} then walk(if type=="object" then (if ((.liveInfo|tostring)|index("直播讲解")) then del(.liveInfo) else . end) else . end) else . end'
+    - '^https?://api\.m\.jd\.com/client\.action\?$ response-jq if ${args.jd_splash_clean} then walk(if type=="object" then (del(.images?,.imagesV2?,.splashImages?,.startImages?,.adImages?,.adList?,.splashAd?) | (if has("showTimesDaily") then .showTimesDaily=0 else . end) | (if has("fixedDisplayTime") then .fixedDisplayTime=0 else . end)) else . end) else . end'
 
   script:
     - name: 'jd-remove-ads'
-      match: '^https://api\.m\.jd\.com/client\.action\?functionId=(?:deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome)'
+      match: '^https://api\.m\.jd\.com/client\.action\?functionId=(?:deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|welcomeHome)'
       type: response
       require-body: true
       max-size: 2097152
@@ -129,6 +168,9 @@ script-providers:
       User-Agent: 'Loon/3.2.4'
     payload: |
       // 2025-05-19 23:40
+      // 开屏改由 http 声明式处理：真机取证（iPhone / 京东 16.2.0）启动配置是 functionId=startup，
+      // 且 functionId 在 POST body 里、URL query 为空，按 ?functionId=start 写规则永远不命中；
+      // 真正的开屏素材是 m.360buyimg.com/mobilecms/s1125x2436_jfs，由 mock 换 1×1 GIF。
 
       const url = $request.url;
       if (!$response.body) $done({});
@@ -387,14 +429,6 @@ script-providers:
             }
           }
           obj.others.floors = newFloors;
-        }
-      } else if (url.includes("functionId=start")) {
-        // 开屏广告
-        if (obj?.images?.length > 0) {
-          obj.images = [];
-        }
-        if (obj?.showTimesDaily) {
-          obj.showTimesDaily = 0;
         }
       } else if (url.includes("functionId=welcomeHome")) {
         // 首页配置
