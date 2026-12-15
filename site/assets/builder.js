@@ -4,6 +4,7 @@
 
   const STORAGE_KEY = 'rulehub_stash_builder_v1';
   const THEME_KEY = 'rulehub_theme_v1';
+  const SOUND_KEY = 'rulehub_sound_v1';
   const APPEARANCE_KEY = 'rulehub_appearance_v1';
 
   const CATEGORY_LABELS = [
@@ -49,8 +50,13 @@
   let catalogEntries = [];
   let catalogById = new Map();
 
+  let initialSound = true;
+  try {
+    if (localStorage.getItem(SOUND_KEY) === '0') initialSound = false;
+  } catch (_) {}
+
   let ui = {
-    soundEnabled: true,
+    soundEnabled: initialSound,
     darkMode: !document.documentElement.classList.contains('light-mode'),
     islandTimer: null,
     expandedPreviewSchemes: new Set(),
@@ -170,33 +176,30 @@
     } catch (_) {}
   }
 
+  function collapseIsland() {
+    const island = document.getElementById('dynamic-island');
+    if (island) island.classList.remove('island-visible');
+    if (ui.islandTimer) {
+      clearTimeout(ui.islandTimer);
+      ui.islandTimer = null;
+    }
+  }
+
   function notifyIsland(title, subtitle, icon = '✈️', badge = 'Stash') {
     playSound('success');
     const island = document.getElementById('dynamic-island');
-    const compact = document.getElementById('island-compact');
-    const expanded = document.getElementById('island-expanded-content');
     if (!island) return;
-    document.getElementById('island-exp-title').textContent = title;
-    document.getElementById('island-exp-sub').textContent = subtitle;
-    document.getElementById('island-exp-icon').textContent = icon;
-    document.getElementById('island-exp-badge').textContent = badge;
-    island.style.width = '370px';
-    island.style.height = '66px';
-    island.style.borderRadius = '28px';
-    island.classList.add('island-expanded');
-    compact.classList.add('hidden');
-    expanded.classList.remove('hidden');
-    expanded.classList.add('flex');
+    const titleEl = document.getElementById('island-exp-title');
+    const subEl = document.getElementById('island-exp-sub');
+    const iconEl = document.getElementById('island-exp-icon');
+    const badgeEl = document.getElementById('island-exp-badge');
+    if (titleEl) titleEl.textContent = title;
+    if (subEl) subEl.textContent = subtitle;
+    if (iconEl) iconEl.textContent = icon;
+    if (badgeEl) badgeEl.textContent = badge;
+    island.classList.add('island-visible');
     if (ui.islandTimer) clearTimeout(ui.islandTimer);
-    ui.islandTimer = setTimeout(() => {
-      island.style.width = '260px';
-      island.style.height = '38px';
-      island.style.borderRadius = '9999px';
-      island.classList.remove('island-expanded');
-      expanded.classList.add('hidden');
-      expanded.classList.remove('flex');
-      compact.classList.remove('hidden');
-    }, 2800);
+    ui.islandTimer = setTimeout(collapseIsland, 2600);
   }
 
   function safeCopy(text) {
@@ -297,7 +300,12 @@
     const customTotal = (cust.catalogFlows || []).length + (cust.enabledLocalIds || []).length + suppCnt;
     document.getElementById('bento-custom-val').textContent = `${customTotal} 项定制规则`;
     document.getElementById('bento-catalog-sub').textContent = `${catalogEntries.length} 项在线规则库`;
-    document.getElementById('island-count').textContent = `${eff.groups.length} 组 · Stash`;
+    const exportModeEl = document.getElementById('bento-export-mode');
+    if (exportModeEl) {
+      exportModeEl.textContent = state.exportOptions.outputMode === 'override' ? '分流覆写 .stoverride' : '完整配置 .yaml';
+    }
+    const islandCountEl = document.getElementById('island-count');
+    if (islandCountEl) islandCountEl.textContent = `${eff.groups.length} 组 · Stash`;
   }
 
   function renderAll() {
@@ -316,11 +324,7 @@
       const active = state.activeTab === tab;
       if (sec) sec.classList.toggle('hidden', !active);
       if (btn) btn.classList.toggle('active', active);
-      if (dock) {
-        dock.classList.toggle('bg-ios-blue/25', active);
-        dock.classList.toggle('text-cyan-300', active);
-        dock.classList.toggle('font-semibold', active);
-      }
+      if (dock) dock.classList.toggle('active', active);
     }
   }
 
@@ -1068,6 +1072,22 @@
     throw lastErr || new Error('网络拉取失败');
   }
 
+  function syncPreferenceSwitches() {
+    const themeIcon = document.getElementById('theme-icon');
+    const themeSwitch = document.getElementById('pref-theme-switch');
+    const soundSwitch = document.getElementById('pref-sound-switch');
+    if (themeIcon) themeIcon.textContent = ui.darkMode ? '🌙' : '☀️';
+    if (themeSwitch) {
+      const isLight = !ui.darkMode;
+      themeSwitch.classList.toggle('on', isLight);
+      themeSwitch.setAttribute('aria-checked', String(isLight));
+    }
+    if (soundSwitch) {
+      soundSwitch.classList.toggle('on', ui.soundEnabled);
+      soundSwitch.setAttribute('aria-checked', String(ui.soundEnabled));
+    }
+  }
+
   // -------------------------------------------------------------------------
   // 暴露给 HTML 的 BuilderApp API
   // -------------------------------------------------------------------------
@@ -1075,6 +1095,12 @@
   window.BuilderApp = {
     openModal,
     closeModal,
+    collapseIsland,
+
+    scrollToTop() {
+      playSound('tap');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
 
     toggleIslandDetail() {
       const base = getActiveBaseScheme();
@@ -1083,16 +1109,21 @@
 
     toggleSound() {
       ui.soundEnabled = !ui.soundEnabled;
-      document.getElementById('sound-icon').textContent = ui.soundEnabled ? '🔊' : '🔇';
+      try { localStorage.setItem(SOUND_KEY, ui.soundEnabled ? '1' : '0'); } catch (_) {}
+      const soundIcon = document.getElementById('sound-icon');
+      if (soundIcon) soundIcon.textContent = ui.soundEnabled ? '🔊' : '🔇';
+      syncPreferenceSwitches();
       if (ui.soundEnabled) playSound('success');
+      notifyIsland(ui.soundEnabled ? '交互声效已开启' : '已切换为静音模式', 'Web Audio 合成引擎反馈', ui.soundEnabled ? '🔊' : '🔇', ui.soundEnabled ? 'Audio ON' : 'Muted');
     },
 
     toggleTheme() {
       playSound('switch');
       ui.darkMode = !ui.darkMode;
       document.documentElement.classList.toggle('light-mode', !ui.darkMode);
-      document.getElementById('theme-icon').textContent = ui.darkMode ? '🌙' : '☀️';
+      syncPreferenceSwitches();
       try { localStorage.setItem(THEME_KEY, ui.darkMode ? 'dark' : 'light'); } catch (_) {}
+      notifyIsland(ui.darkMode ? '已切换至深空暗黑模式' : '已切换至冰晶浅色模式', 'VisionOS 自适应光影已更新', ui.darkMode ? '🌙' : '☀️', ui.darkMode ? 'Dark' : 'Light');
     },
 
     openAppearanceModal() {
@@ -1102,6 +1133,7 @@
       setVal('set-alpha', appearance.alpha);
       setVal('set-orb', appearance.orb);
       applyAppearance(null);
+      syncPreferenceSwitches();
       openModal('appearance-modal');
     },
 
@@ -1913,6 +1945,7 @@
       playSound('tap');
       state.exportOptions[k] = v;
       persistState();
+      renderBentoSummary();
       renderExportTab();
     },
 
@@ -1920,6 +1953,7 @@
       playSound('tap');
       state.exportOptions[k] = !state.exportOptions[k];
       persistState();
+      renderBentoSummary();
       renderExportTab();
     },
 
@@ -2026,9 +2060,13 @@
     }
   });
 
+  window.addEventListener('scroll', () => {
+    const btn = document.getElementById('back-to-top-btn');
+    if (btn) btn.classList.toggle('visible', window.scrollY > 420);
+  }, { passive: true });
+
   window.addEventListener('DOMContentLoaded', async () => {
-    const themeIcon = document.getElementById('theme-icon');
-    if (themeIcon) themeIcon.textContent = ui.darkMode ? '🌙' : '☀️';
+    syncPreferenceSwitches();
     applyAppearance(null);
 
     const [p, ic, cat] = await Promise.all([

@@ -2,7 +2,7 @@
 <html lang="zh-CN" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Rule-Hub · Stash 在线配置工坊</title>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/your98k/Icon-Hub/main/icons/Rule-Hub.png">
@@ -27,13 +27,13 @@
     }
     html.light-mode {
       --bg-primary: #eef2f9;
-      --card-alpha: 0.93;
+      --card-alpha: 0.94;
       --bg-card: rgba(255, 255, 255, var(--card-alpha));
       --bg-card-hover: rgba(255, 255, 255, calc(var(--card-alpha) + 0.04));
-      --border-glass: rgba(15, 23, 42, 0.08);
+      --border-glass: rgba(15, 23, 42, 0.10);
       --border-highlight: rgba(10, 132, 255, 0.35);
       --text-main: #0f172a;
-      --text-muted: #64748b;
+      --text-muted: #475569;
     }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     body {
@@ -43,6 +43,7 @@
       overflow-x: hidden;
       transition: background-color 0.5s var(--spring-easing), color 0.4s var(--spring-easing);
       min-height: 100vh;
+      padding-bottom: 48px;
     }
     .ambient-mesh {
       position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
@@ -77,7 +78,7 @@
       transition: transform 0.35s var(--spring-easing), box-shadow 0.35s var(--spring-easing), border-color 0.3s ease, background-color 0.3s ease;
     }
     html.light-mode .ios-glass {
-      box-shadow: 0 14px 34px -12px rgba(15, 23, 42, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+      box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.08), inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
     }
     html.glass-on .ios-glass {
       -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(190%);
@@ -85,20 +86,10 @@
     }
     .ios-btn { transition: transform 0.28s var(--bounce-easing), background-color 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease; user-select: none; }
     .ios-btn:active { transform: scale(0.94); }
-    #dynamic-island {
-      transition: width 0.48s var(--bounce-easing), height 0.48s var(--bounce-easing), border-radius 0.48s var(--bounce-easing), transform 0.42s var(--spring-easing), box-shadow 0.4s ease;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.2);
-    }
-    #dynamic-island.island-expanded {
-      box-shadow: 0 24px 55px rgba(10, 132, 255, 0.4), 0 0 0 1.5px rgba(100, 210, 255, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.3);
-    }
     .ios-modal-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.32s var(--spring-easing); }
     .ios-modal-backdrop.open { opacity: 1; pointer-events: auto; }
     .ios-sheet { transform: translateY(42px) scale(0.95); opacity: 0; transition: transform 0.4s var(--bounce-easing), opacity 0.28s var(--spring-easing); }
     .ios-modal-backdrop.open .ios-sheet { transform: translateY(0) scale(1); opacity: 1; }
-    .dock-item { transition: transform 0.32s var(--bounce-easing), background-color 0.25s ease; }
-    .dock-item:hover { transform: translateY(-5px) scale(1.06); }
-    .dock-item:active { transform: translateY(-2px) scale(0.95); }
     input[type="range"].ios-range { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; background: transparent; outline: none; }
     input[type="range"].ios-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, #0A84FF, #5E5CE6); opacity: 0.85; }
     input[type="range"].ios-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; border: 1px solid rgba(0, 0, 0, 0.12); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
@@ -106,6 +97,7 @@
       .ambient-mesh { display: none; }
       .cyber-grid { display: none; }
       body {
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
         background-image: radial-gradient(700px circle at 15% 0%, rgba(94, 92, 230, 0.16), transparent 60%), radial-gradient(620px circle at 95% 28%, rgba(191, 90, 242, 0.10), transparent 60%);
       }
       html.light-mode body {
@@ -131,7 +123,7 @@
     })();
   </script>
 </head>
-<body class="selection:bg-ios-blue selection:text-white pb-32">
+<body class="selection:bg-ios-blue selection:text-white">
 
   <div class="ambient-mesh">
     <div class="aurora-orb orb-1"></div>
@@ -140,71 +132,53 @@
   </div>
   <div class="cyber-grid"></div>
 
-  <!-- Dynamic Island -->
-  <div class="fixed top-3 left-0 right-0 z-50 flex justify-center pointer-events-none px-4">
-    <div id="dynamic-island" onclick="BuilderApp.toggleIslandDetail()" class="pointer-events-auto cursor-pointer bg-black/90 text-white rounded-full w-[260px] h-[38px] flex items-center justify-between px-3.5 overflow-hidden select-none">
-      <div id="island-compact" class="flex items-center justify-between w-full gap-2 text-xs font-medium">
-        <div class="flex items-center gap-2">
-          <span class="relative flex h-2.5 w-2.5">
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.8)]"></span>
-          </span>
-          <span id="island-status-text" class="truncate tracking-tight text-slate-200">Stash 配置工坊</span>
-        </div>
-        <div class="flex items-center gap-1 text-[11px] font-mono text-cyan-400 bg-cyan-500/15 px-2 py-0.5 rounded-full">
-          <span id="island-count">仅 Stash</span>
+  <!-- On-Demand Notification Toast Capsule -->
+  <div class="toast-island-wrap">
+    <div id="dynamic-island" onclick="BuilderApp.collapseIsland()" role="status" aria-live="polite" title="点击收起提示">
+      <div class="toast-island-left">
+        <div id="island-exp-icon" class="toast-island-icon">✈️</div>
+        <div class="toast-island-text">
+          <div id="island-exp-title" class="toast-island-title">Stash 在线配置工坊</div>
+          <div id="island-exp-sub" class="toast-island-sub">本机处理 · 仅导出 Stash 配置</div>
         </div>
       </div>
-      <div id="island-expanded-content" class="hidden w-full flex-col justify-between py-2.5 px-1 text-left">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div id="island-exp-icon" class="w-9 h-9 rounded-2xl bg-gradient-to-br from-ios-blue to-ios-purple flex items-center justify-center text-lg shadow-md shrink-0">✈️</div>
-            <div class="min-w-0">
-              <div id="island-exp-title" class="text-xs font-semibold text-white leading-tight truncate">Stash 在线配置工坊</div>
-              <div id="island-exp-sub" class="text-[11px] text-slate-400 font-mono truncate max-w-[215px]">本机处理 · 仅导出 Stash 配置</div>
-            </div>
-          </div>
-          <span id="island-exp-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">Stash</span>
-        </div>
-      </div>
+      <span id="island-exp-badge" class="toast-island-badge">Stash</span>
     </div>
   </div>
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 pt-14 pb-3 px-4 sm:px-8 backdrop-blur-xl bg-transparent">
-    <div class="max-w-7xl mx-auto ios-glass rounded-3xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3.5">
-        <a href="./index.html" class="relative group cursor-pointer block">
-          <img src="https://raw.githubusercontent.com/your98k/Icon-Hub/main/icons/Rule-Hub.png" alt="Rule-Hub Logo" class="w-11 h-11 rounded-[14px] object-cover shadow-lg ring-1 ring-white/25 group-hover:scale-105 transition-transform duration-300" />
+  <!-- Top Static Header (方案 4：顶部静态化，随页面滚动) -->
+  <header class="site-header">
+    <div class="site-header-inner ios-glass">
+      <div class="brand-wrap">
+        <a href="./index.html" class="cursor-pointer shrink-0 block">
+          <img src="https://raw.githubusercontent.com/your98k/Icon-Hub/main/icons/Rule-Hub.png" alt="Rule-Hub Logo" class="brand-logo" />
         </a>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-xl font-bold tracking-tight">Rule-Hub · Stash 在线配置工坊</h1>
-            <span class="badge-soft badge-cyan">Stash 专属</span>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Rule-Hub · Stash 配置工坊</h1>
+            <span class="brand-badge">Stash 专属</span>
           </div>
-          <p class="text-xs text-[var(--text-muted)] mt-0.5">
-            纯浏览器本地解析订阅与自定义分流规则 · 仅生成 Stash 配置与覆写
+          <p class="brand-subtitle">
+            本机解析订阅与分流规则 · 仅导出 Stash
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <nav class="builder-pill-nav" aria-label="页面切换">
-          <a href="./index.html" class="builder-pill-link">🧩 覆写画廊</a>
-          <a href="./builder.html" class="builder-pill-link active" aria-current="page">✈️ 配置工坊</a>
+      <div class="header-actions">
+        <nav class="header-desktop-nav" aria-label="页面切换">
+          <a href="./index.html" class="header-nav-link">🧩 覆写画廊</a>
+          <a href="./builder.html" class="header-nav-link active" aria-current="page">✈️ 配置工坊</a>
         </nav>
 
-        <button id="sound-toggle-btn" onclick="BuilderApp.toggleSound()" title="声效反馈" class="ios-btn ios-glass w-10 h-10 rounded-2xl flex items-center justify-center text-sm hover:border-ios-cyan/50">
-          <span id="sound-icon">🔊</span>
+        <button type="button" onclick="BuilderApp.openAppearanceModal()" title="外观与偏好设置" class="ios-btn ios-glass header-icon-btn header-desktop-only">
+          <span>⚙️</span>
         </button>
-        <button onclick="BuilderApp.openAppearanceModal()" title="外观与性能设置" class="ios-btn ios-glass w-10 h-10 rounded-2xl flex items-center justify-center text-sm hover:border-ios-cyan/50">
-          <span>🎛️</span>
-        </button>
-        <button id="theme-toggle-btn" onclick="BuilderApp.toggleTheme()" title="切换深空暗黑 / 冰晶浅色" class="ios-btn ios-glass w-10 h-10 rounded-2xl flex items-center justify-center text-sm hover:border-ios-cyan/50">
+        <button type="button" id="theme-toggle-btn" onclick="BuilderApp.toggleTheme()" title="切换深空暗黑 / 冰晶浅色" class="ios-btn ios-glass header-icon-btn">
           <span id="theme-icon">🌙</span>
         </button>
-        <a href="https://github.com/your98k/Rule-Hub" target="_blank" rel="noopener noreferrer" class="ios-btn ios-glass px-3 h-10 rounded-2xl flex items-center gap-1.5 text-xs font-medium hover:border-purple-400/50">
+        <a href="https://github.com/your98k/Rule-Hub" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" class="ios-btn ios-glass header-github-btn">
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-          <span class="hidden sm:inline">GitHub</span>
+          <span class="header-github-label">GitHub</span>
         </a>
       </div>
     </div>
@@ -213,41 +187,41 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-2">
 
     <!-- Bento Summary Strip -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
-      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.setTab('rules')">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+      <div class="ios-glass builder-bento-card rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.setTab('rules')">
         <div class="min-w-0">
           <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">当前规则方案</p>
-          <div id="bento-scheme-name" class="text-base sm:text-lg font-bold tracking-tight mt-1 truncate">ACL4SSR 全分组</div>
-          <div id="bento-scheme-sub" class="text-xs text-cyan-400 font-mono mt-0.5">-</div>
+          <div id="bento-scheme-name" class="text-sm sm:text-lg font-bold tracking-tight mt-1 truncate">ACL4SSR 全分组</div>
+          <div id="bento-scheme-sub" class="text-xs text-cyan-400 font-mono mt-0.5 truncate">-</div>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-ios-blue/15 border border-ios-blue/30 flex items-center justify-center text-xl shrink-0">🧭</div>
+        <div class="builder-bento-icon w-11 h-11 rounded-2xl bg-ios-blue/15 border border-ios-blue/30 flex items-center justify-center text-xl shrink-0">🧭</div>
       </div>
 
-      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.setTab('sources')">
+      <div class="ios-glass builder-bento-card rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.setTab('sources')">
         <div class="min-w-0">
           <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">订阅与节点</p>
-          <div id="bento-sources-val" class="text-base sm:text-lg font-bold tracking-tight mt-1 text-emerald-400">0 订阅 · 0 节点</div>
-          <div class="text-xs text-[var(--text-muted)] mt-0.5">纯本机保存不上传</div>
+          <div id="bento-sources-val" class="text-sm sm:text-lg font-bold tracking-tight mt-1 text-emerald-400 truncate">0 订阅 · 0 节点</div>
+          <div class="text-xs text-[var(--text-muted)] mt-0.5 truncate">纯本机保存不上传</div>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xl shrink-0">📡</div>
+        <div class="builder-bento-icon w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xl shrink-0">📡</div>
       </div>
 
-      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.openRulesWorkshop()">
+      <div class="ios-glass builder-bento-card rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.openRulesWorkshop()">
         <div class="min-w-0">
           <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">我的定制规则</p>
-          <div id="bento-custom-val" class="text-base sm:text-lg font-bold tracking-tight mt-1 text-amber-400">0 项规则流</div>
-          <div id="bento-catalog-sub" class="text-xs text-[var(--text-muted)] mt-0.5">871 项在线规则库</div>
+          <div id="bento-custom-val" class="text-sm sm:text-lg font-bold tracking-tight mt-1 text-amber-400 truncate">0 项规则流</div>
+          <div id="bento-catalog-sub" class="text-xs text-[var(--text-muted)] mt-0.5 truncate">871 项在线规则库</div>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">✨</div>
+        <div class="builder-bento-icon w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">✨</div>
       </div>
 
-      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.setTab('export')">
+      <div class="ios-glass builder-bento-card rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="BuilderApp.setTab('export')">
         <div class="min-w-0">
-          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">导出目标客户端</p>
-          <div class="text-base sm:text-lg font-bold tracking-tight mt-1 text-purple-300">Stash 专属</div>
-          <div class="text-xs text-[var(--text-muted)] mt-0.5">完整配置 .yaml / 覆写 .stoverride</div>
+          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">导出目标格式</p>
+          <div id="bento-export-mode" class="text-sm sm:text-lg font-bold tracking-tight mt-1 text-purple-300 truncate">完整配置 .yaml</div>
+          <div class="text-xs text-[var(--text-muted)] mt-0.5 truncate">仅导出 Stash 格式</div>
         </div>
-        <div class="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-xl shrink-0">⚡</div>
+        <div class="builder-bento-icon w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-xl shrink-0">⚡</div>
       </div>
     </section>
 
@@ -686,33 +660,59 @@
     </footer>
   </main>
 
-  <!-- Floating Bottom Dock -->
-  <nav aria-label="工坊快捷导航" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[95vw]">
-    <div class="ios-glass rounded-full px-3 sm:px-5 py-2 flex items-center gap-1.5 sm:gap-2.5 shadow-2xl border border-white/20">
-      <a href="./index.html" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full hover:bg-white/10 text-xs font-medium text-[var(--text-main)] no-underline">
-        <span>🧩</span><span class="hidden sm:inline">覆写画廊</span>
+  <!-- Mobile Bottom Tab Bar (方案 4) -->
+  <nav aria-label="移动端主导航" class="mobile-tabbar">
+    <div class="mobile-tabbar-grid">
+      <a href="./index.html" class="mobile-tab-item">
+        <span class="mobile-tab-icon">🧩</span>
+        <span class="mobile-tab-label">画廊</span>
       </a>
-      <button id="dock-sources" onclick="BuilderApp.setTab('sources')" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full hover:bg-white/10 text-xs font-medium">
-        <span>📡</span><span>订阅</span>
+      <button type="button" id="dock-sources" onclick="BuilderApp.setTab('sources')" class="mobile-tab-item">
+        <span class="mobile-tab-icon">📡</span>
+        <span class="mobile-tab-label">订阅</span>
       </button>
-      <button id="dock-rules" onclick="BuilderApp.setTab('rules')" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full bg-ios-blue/25 text-cyan-300 text-xs font-semibold">
-        <span>🧭</span><span>规则</span>
+      <button type="button" id="dock-rules" onclick="BuilderApp.setTab('rules')" class="mobile-tab-item active">
+        <span class="mobile-tab-icon">🧭</span>
+        <span class="mobile-tab-label">规则</span>
       </button>
-      <button id="dock-export" onclick="BuilderApp.setTab('export')" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full hover:bg-white/10 text-xs font-medium">
-        <span>⚡</span><span>导出 Stash</span>
+      <button type="button" id="dock-export" onclick="BuilderApp.setTab('export')" class="mobile-tab-item">
+        <span class="mobile-tab-icon">⚡</span>
+        <span class="mobile-tab-label">导出</span>
+      </button>
+      <button type="button" id="dock-settings" onclick="BuilderApp.openAppearanceModal()" class="mobile-tab-item">
+        <span class="mobile-tab-icon">⚙️</span>
+        <span class="mobile-tab-label">设置</span>
       </button>
     </div>
   </nav>
 
-  <!-- MODAL: Appearance & Performance -->
+  <button type="button" id="back-to-top-btn" onclick="BuilderApp.scrollToTop()" title="返回顶部" aria-label="返回顶部" class="ios-btn back-to-top-btn">↑</button>
+
+  <!-- MODAL: Appearance & Preferences -->
   <div id="appearance-modal" class="ios-modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)BuilderApp.closeModal('appearance-modal')">
     <div class="ios-sheet ios-glass w-full sm:max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-7 max-h-[88vh] overflow-y-auto border border-white/20">
       <div class="flex items-start justify-between gap-3 mb-4">
         <div>
-          <h3 class="text-base sm:text-lg font-bold">外观与性能</h3>
-          <p class="text-[11px] text-[var(--text-muted)] mt-1">与画廊页共享本地外观设置。</p>
+          <h3 class="text-base sm:text-lg font-bold">外观与偏好设置</h3>
+          <p class="text-[11px] text-[var(--text-muted)] mt-1">与画廊页共享本地外观与声效设置。</p>
         </div>
         <button onclick="BuilderApp.closeModal('appearance-modal')" class="ios-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="pref-card">
+        <div class="pref-row">
+          <div>
+            <div class="pref-title">冰晶浅色外观</div>
+            <div class="pref-sub">切换深空暗黑 / 冰晶浅色主题</div>
+          </div>
+          <button type="button" id="pref-theme-switch" onclick="BuilderApp.toggleTheme()" class="ios-switch" role="switch" aria-checked="false" aria-label="冰晶浅色外观"></button>
+        </div>
+        <div class="pref-row">
+          <div>
+            <div class="pref-title">交互声效反馈</div>
+            <div class="pref-sub">Web Audio 拟真按键音反馈</div>
+          </div>
+          <button type="button" id="pref-sound-switch" onclick="BuilderApp.toggleSound()" class="ios-switch on" role="switch" aria-checked="true" aria-label="交互声效反馈"></button>
+        </div>
       </div>
       <div class="grid grid-cols-4 gap-2 mb-5">
         <button onclick="BuilderApp.applyPreset('smooth')" class="ios-btn py-2 rounded-xl text-xs font-semibold bg-white/10">流畅</button>

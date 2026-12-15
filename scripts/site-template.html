@@ -3,7 +3,7 @@
 <head>
   <!-- 首页提示条与推广位来自 scripts/site-notice.html -->
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Rule-Hub · Stash 专属覆写仓库</title>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/your98k/Icon-Hub/main/icons/Rule-Hub.png">
@@ -29,13 +29,13 @@
 
     html.light-mode {
       --bg-primary: #eef2f9;
-      --card-alpha: 0.93;
+      --card-alpha: 0.94;
       --bg-card: rgba(255, 255, 255, var(--card-alpha));
       --bg-card-hover: rgba(255, 255, 255, calc(var(--card-alpha) + 0.04));
-      --border-glass: rgba(15, 23, 42, 0.08);
+      --border-glass: rgba(15, 23, 42, 0.10);
       --border-highlight: rgba(10, 132, 255, 0.35);
       --text-main: #0f172a;
-      --text-muted: #64748b;
+      --text-muted: #475569;
     }
 
     * {
@@ -50,6 +50,7 @@
       overflow-x: hidden;
       transition: background-color 0.5s var(--spring-easing), color 0.4s var(--spring-easing);
       min-height: 100vh;
+      padding-bottom: 48px;
     }
 
     /* Ambient Mesh Aurora */
@@ -138,13 +139,481 @@
     }
     html.light-mode .ios-glass {
       box-shadow: 
-        0 14px 34px -12px rgba(15, 23, 42, 0.08),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+        0 12px 30px -12px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
     }
     /* 只有用户把「毛玻璃模糊」调到 > 0 时才启用 backdrop-filter */
     html.glass-on .ios-glass {
       -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(190%);
       backdrop-filter: blur(var(--glass-blur)) saturate(190%);
+    }
+
+    /* 静态顶栏（随页面滚动，零遮挡） */
+    .site-header {
+      padding: 12px 16px 8px;
+    }
+    @media (min-width: 640px) {
+      .site-header {
+        padding: 18px 32px 12px;
+      }
+    }
+    .site-header-inner {
+      max-width: 80rem;
+      margin: 0 auto;
+      border-radius: 22px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .site-header-inner {
+        border-radius: 24px;
+        padding: 12px 20px;
+        gap: 16px;
+      }
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    @media (min-width: 640px) {
+      .brand-wrap {
+        gap: 14px;
+      }
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: transform 0.3s ease;
+    }
+    @media (min-width: 640px) {
+      .brand-logo {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+      }
+    }
+    .brand-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #e2e8f0 55%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (min-width: 640px) {
+      .brand-title {
+        font-size: 20px;
+      }
+    }
+    html.light-mode .brand-title {
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand-badge {
+      display: none;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(10, 132, 255, 0.14);
+      color: #64D2FF;
+      border: 1px solid rgba(100, 210, 255, 0.25);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (min-width: 768px) {
+      .brand-badge {
+        display: inline-flex;
+      }
+    }
+    html.light-mode .brand-badge {
+      background: rgba(2, 132, 199, 0.10);
+      color: #0369a1;
+      border-color: rgba(2, 132, 199, 0.24);
+    }
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (min-width: 640px) {
+      .brand-subtitle {
+        font-size: 12px;
+      }
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .header-desktop-nav {
+      display: none;
+      align-items: center;
+      padding: 3px;
+      border-radius: 9999px;
+      background: rgba(120, 120, 145, 0.20);
+      border: 1px solid var(--border-glass);
+    }
+    .header-nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: color 0.2s ease, background-color 0.2s ease;
+      white-space: nowrap;
+    }
+    .header-nav-link:hover {
+      color: var(--text-main);
+    }
+    .header-nav-link.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%);
+      box-shadow: 0 4px 14px rgba(10, 132, 255, 0.42);
+    }
+    .header-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .header-desktop-only {
+      display: none;
+    }
+    .header-github-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .header-github-label {
+      display: none;
+    }
+    @media (min-width: 768px) {
+      .header-desktop-nav {
+        display: inline-flex;
+      }
+      .header-desktop-only {
+        display: inline-flex;
+      }
+      .header-icon-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+      }
+      .header-github-btn {
+        width: auto;
+        height: 40px;
+        padding: 0 14px;
+        border-radius: 14px;
+      }
+      .header-github-label {
+        display: inline;
+      }
+    }
+
+    /* 按需弹出的操作反馈胶囊 */
+    .toast-island-wrap {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top, 12px));
+      left: 0;
+      right: 0;
+      z-index: 60;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+    #dynamic-island {
+      width: min(360px, calc(100vw - 24px));
+      min-height: 58px;
+      border-radius: 24px;
+      padding: 10px 14px;
+      background: rgba(10, 12, 20, 0.94);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      transform: translateY(-18px) scale(0.92);
+      pointer-events: none;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.28s var(--spring-easing), transform 0.36s var(--bounce-easing);
+    }
+    #dynamic-island.island-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    html.light-mode #dynamic-island {
+      background: rgba(15, 23, 42, 0.92);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.28);
+    }
+    .toast-island-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .toast-island-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0A84FF, #BF5AF2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .toast-island-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .toast-island-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast-island-sub {
+      font-size: 11px;
+      font-family: "SF Mono", Menlo, monospace;
+      color: #94a3b8;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast-island-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      flex-shrink: 0;
+    }
+
+    /* 合并后的顶部公告条 */
+    .site-notice-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 2px 0 12px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      border-left: 4px solid #fbbf24;
+      color: #e2e8f0;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .site-notice-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .site-notice-icon {
+      font-size: 15px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .site-notice-text {
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+    }
+    .site-notice-text strong {
+      color: #fcd34d;
+      font-weight: 700;
+    }
+    .site-notice-close {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.10);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .site-notice-close:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+    html.light-mode .site-notice-banner {
+      background: rgba(245, 158, 11, 0.11);
+      border-color: rgba(217, 119, 6, 0.34);
+      border-left-color: #d97706;
+      color: #451a03;
+    }
+    html.light-mode .site-notice-text strong {
+      color: #b45309;
+    }
+    html.light-mode .site-notice-close {
+      background: rgba(180, 83, 9, 0.10);
+      border-color: rgba(180, 83, 9, 0.22);
+      color: #78350f;
+    }
+    html.light-mode .site-notice-close:hover {
+      background: rgba(180, 83, 9, 0.18);
+    }
+    html.notice-dismissed #site-notice-banner {
+      display: none;
+    }
+
+    /* 紧凑单行状态条 */
+    .stats-strip {
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      font-size: 12px;
+    }
+    .stats-strip-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .stats-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+      flex-shrink: 0;
+    }
+    .stats-sep {
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+    .stats-muted {
+      color: var(--text-muted);
+    }
+    .stats-strip-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .stats-fav-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(236, 72, 153, 0.14);
+      border: 1px solid rgba(244, 114, 182, 0.28);
+      color: #f9a8d4;
+    }
+    html.light-mode .stats-fav-chip {
+      background: rgba(236, 72, 153, 0.10);
+      border-color: rgba(219, 39, 119, 0.26);
+      color: #be185d;
+    }
+    .stats-workshop-link {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(10, 132, 255, 0.14);
+      border: 1px solid rgba(100, 210, 255, 0.28);
+      color: #67e8f9;
+    }
+    @media (min-width: 768px) {
+      .stats-workshop-link {
+        display: inline-flex;
+      }
+    }
+    html.light-mode .stats-workshop-link {
+      background: rgba(2, 132, 199, 0.10);
+      border-color: rgba(2, 132, 199, 0.26);
+      color: #0369a1;
+    }
+
+    /* 隐藏横滑分类滚动条 */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
 
     /* Plugin Card Interactive Tilt & Spotlight */
@@ -186,26 +655,6 @@
     }
     .ios-btn:active {
       transform: scale(0.92);
-    }
-
-    /* Dynamic Island */
-    #dynamic-island {
-      transition: 
-        width 0.48s var(--bounce-easing),
-        height 0.48s var(--bounce-easing),
-        border-radius 0.48s var(--bounce-easing),
-        transform 0.42s var(--spring-easing),
-        box-shadow 0.4s ease;
-      box-shadow: 
-        0 16px 36px rgba(0, 0, 0, 0.65),
-        0 0 0 1px rgba(255, 255, 255, 0.14),
-        inset 0 1px 1px rgba(255, 255, 255, 0.2);
-    }
-    #dynamic-island.island-expanded {
-      box-shadow: 
-        0 24px 55px rgba(10, 132, 255, 0.4),
-        0 0 0 1.5px rgba(100, 210, 255, 0.45),
-        inset 0 1px 2px rgba(255, 255, 255, 0.3);
     }
 
     /* Sliding Segmented Pill Indicator */
@@ -272,15 +721,213 @@
       opacity: 1;
     }
 
-    /* Floating Bottom Dock Magnification */
-    .dock-item {
-      transition: transform 0.32s var(--bounce-easing), background-color 0.25s ease;
+    /* 移动端贴底 Tab 栏（方案 4） */
+    .mobile-tabbar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: #0e101a;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.35);
     }
-    .dock-item:hover {
-      transform: translateY(-6px) scale(1.1);
+    html.glass-on .mobile-tabbar {
+      background: rgba(14, 16, 26, 0.86);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+      backdrop-filter: blur(var(--glass-blur)) saturate(180%);
     }
-    .dock-item:active {
-      transform: translateY(-2px) scale(0.95);
+    html.light-mode .mobile-tabbar {
+      background: #ffffff;
+      border-top-color: rgba(15, 23, 42, 0.10);
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+    }
+    html.light-mode.glass-on .mobile-tabbar {
+      background: rgba(255, 255, 255, 0.88);
+    }
+    .mobile-tabbar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .mobile-tab-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 46px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .mobile-tab-item:active {
+      transform: scale(0.94);
+    }
+    .mobile-tab-item.active {
+      color: #38bdf8;
+      background: rgba(10, 132, 255, 0.16);
+    }
+    html.light-mode .mobile-tab-item.active {
+      color: #0284c7;
+      background: rgba(2, 132, 199, 0.12);
+    }
+    .mobile-tab-icon {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+    .mobile-tab-label {
+      line-height: 1.1;
+    }
+    .tab-badge {
+      position: absolute;
+      top: 4px;
+      right: calc(50% - 20px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      background: #ec4899;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 16px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(236, 72, 153, 0.45);
+    }
+
+    /* 返回顶部轻按钮 */
+    .back-to-top-btn {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 35;
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-highlight);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(10px) scale(0.9);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .back-to-top-btn.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    html.light-mode .back-to-top-btn {
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+    }
+
+    /* 设置弹窗内偏好开关与工具行 */
+    .pref-card {
+      border-radius: 18px;
+      padding: 4px 14px;
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-glass);
+    }
+    html.light-mode .pref-card {
+      background: rgba(15, 23, 42, 0.04);
+    }
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+    }
+    .pref-row + .pref-row {
+      border-top: 1px solid var(--border-glass);
+    }
+    .pref-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .pref-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .ios-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 26px;
+      border-radius: 9999px;
+      background: rgba(120, 120, 145, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: background-color 0.24s ease;
+      flex-shrink: 0;
+    }
+    html.light-mode .ios-switch {
+      background: rgba(15, 23, 42, 0.18);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .ios-switch.on {
+      background: #30D158;
+      border-color: rgba(48, 209, 88, 0.6);
+    }
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ios-switch.on::after {
+      transform: translateX(18px);
+    }
+    .pref-tools-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-glass);
+    }
+    .pref-tool-btn {
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      text-align: center;
+    }
+    .pref-tool-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    html.light-mode .pref-tool-btn {
+      background: rgba(15, 23, 42, 0.05);
+    }
+    html.light-mode .pref-tool-btn:hover {
+      background: rgba(15, 23, 42, 0.10);
     }
 
     /* Shimmering Badge */
@@ -331,16 +978,91 @@
       border: 1px solid rgba(0, 0, 0, 0.12);
     }
 
+    /* 冰晶浅色模式全局对比度覆盖 */
+    html.light-mode .bg-white\/5 { background-color: rgba(15, 23, 42, 0.05); }
+    html.light-mode .bg-white\/10 { background-color: rgba(15, 23, 42, 0.07); }
+    html.light-mode .hover\:bg-white\/10:hover { background-color: rgba(15, 23, 42, 0.10); }
+    html.light-mode .hover\:bg-white\/15:hover { background-color: rgba(15, 23, 42, 0.13); }
+    html.light-mode .hover\:bg-white\/20:hover { background-color: rgba(15, 23, 42, 0.16); }
+    html.light-mode .bg-black\/25,
+    html.light-mode .dark\:bg-black\/35,
+    html.light-mode .bg-black\/35 {
+      background-color: rgba(15, 23, 42, 0.055);
+    }
+    html.light-mode .bg-black\/30,
+    html.light-mode .bg-black\/45 {
+      background-color: rgba(15, 23, 42, 0.045);
+    }
+    html.light-mode .border-white\/10 { border-color: rgba(15, 23, 42, 0.10); }
+    html.light-mode .border-white\/15 { border-color: rgba(15, 23, 42, 0.14); }
+    html.light-mode .border-white\/20 { border-color: rgba(15, 23, 42, 0.16); }
+    html.light-mode .text-cyan-300,
+    html.light-mode .text-cyan-400,
+    html.light-mode .text-ios-cyan { color: #0369a1; }
+    html.light-mode .text-amber-300,
+    html.light-mode .text-amber-400 { color: #b45309; }
+    html.light-mode .text-emerald-300,
+    html.light-mode .text-emerald-400 { color: #047857; }
+    html.light-mode .text-purple-300 { color: #6d28d9; }
+    html.light-mode .text-pink-400 { color: #db2777; }
+    html.light-mode .hover\:text-white:hover { color: #0f172a; }
+    html.light-mode .bg-amber-400\/15 { background-color: rgba(245, 158, 11, 0.14); }
+    html.light-mode .border-amber-400\/25 { border-color: rgba(217, 119, 6, 0.28); }
+    html.light-mode .bg-cyan-500\/15 { background-color: rgba(2, 132, 199, 0.11); }
+    html.light-mode .border-cyan-400\/25 { border-color: rgba(2, 132, 199, 0.25); }
+    html.light-mode .bg-emerald-500\/15 { background-color: rgba(5, 150, 105, 0.11); }
+    html.light-mode .border-emerald-400\/25 { border-color: rgba(5, 150, 105, 0.25); }
+    html.light-mode .bg-pink-500\/25 { background-color: rgba(236, 72, 153, 0.14); }
+    html.light-mode .border-pink-400\/40 { border-color: rgba(219, 39, 119, 0.35); }
+    html.light-mode .segmented-control {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.10);
+    }
+    html.light-mode #search-input,
+    html.light-mode #converter-input-url {
+      color: #0f172a;
+    }
+    html.light-mode #search-input::placeholder {
+      color: #64748b;
+    }
+    html.light-mode .ios-modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.45);
+    }
+    html.light-mode #inspector-source,
+    html.light-mode #converter-output-url {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      border-color: rgba(15, 23, 42, 0.22);
+    }
+    html.light-mode #converter-output-url {
+      color: #67e8f9;
+    }
+
     /* 移动端/低性能设备进一步减负 */
     @media (max-width: 767px) {
-      /* 大尺寸模糊光斑在手机上很吃 GPU：直接隐藏，用廉价渐变替代 */
-      .ambient-mesh { display: none; }
-      .cyber-grid { display: none; }
       body {
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
         background-image:
           radial-gradient(700px circle at 15% 0%, rgba(94, 92, 230, 0.16), transparent 60%),
           radial-gradient(620px circle at 95% 28%, rgba(191, 90, 242, 0.10), transparent 60%);
       }
+      .mobile-tabbar {
+        display: block;
+      }
+      .back-to-top-btn {
+        right: 16px;
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      }
+      #search-input {
+        font-size: 16px;
+        padding-right: 54px;
+      }
+      #converter-input-url {
+        font-size: 16px;
+      }
+      /* 大尺寸模糊光斑在手机上很吃 GPU：直接隐藏，用廉价渐变替代 */
+      .ambient-mesh { display: none; }
+      .cyber-grid { display: none; }
       html.light-mode body {
         background-image:
           radial-gradient(700px circle at 15% 0%, rgba(10, 132, 255, 0.10), transparent 60%),
@@ -363,6 +1085,9 @@
       try {
         var theme = localStorage.getItem("rulehub_theme_v1");
         if (theme === "light") document.documentElement.classList.add("light-mode");
+        if (localStorage.getItem("rulehub_notice_dismissed_v1") === "1") {
+          document.documentElement.classList.add("notice-dismissed");
+        }
         var raw = localStorage.getItem("rulehub_appearance_v1");
         if (!raw) return;
         var s = JSON.parse(raw) || {};
@@ -390,7 +1115,7 @@
     })();
   </script>
 </head>
-<body class="selection:bg-ios-blue selection:text-white pb-32">
+<body class="selection:bg-ios-blue selection:text-white">
 
   <!-- Background Aurora & Cyber Matrix -->
   <div class="ambient-mesh">
@@ -400,91 +1125,61 @@
   </div>
   <div class="cyber-grid"></div>
 
-  <!-- iOS 18 Dynamic Island (Top Center Interactive Capsule) -->
-  <div class="fixed top-3 left-0 right-0 z-50 flex justify-center pointer-events-none px-4">
-    <div id="dynamic-island" onclick="toggleIslandDetail()" class="pointer-events-auto cursor-pointer bg-black/90 text-white rounded-full w-[250px] h-[38px] flex items-center justify-between px-3.5 overflow-hidden select-none">
-      <!-- Compact State -->
-      <div id="island-compact" class="flex items-center justify-between w-full gap-2 text-xs font-medium">
-        <div class="flex items-center gap-2">
-          <span class="relative flex h-2.5 w-2.5">
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.8)]"></span>
-          </span>
-          <span id="island-status-text" class="truncate tracking-tight text-slate-200">数据已同步</span>
-        </div>
-        <div class="flex items-center gap-1 text-[11px] font-mono text-cyan-400 bg-cyan-500/15 px-2 py-0.5 rounded-full">
-          <span id="island-count">-</span>
+  <!-- On-Demand Notification Toast Capsule -->
+  <div class="toast-island-wrap">
+    <div id="dynamic-island" onclick="collapseIsland()" role="status" aria-live="polite" title="点击收起提示">
+      <div class="toast-island-left">
+        <div id="island-exp-icon" class="toast-island-icon">⚡</div>
+        <div class="toast-island-text">
+          <div id="island-exp-title" class="toast-island-title">已复制插件订阅链接</div>
+          <div id="island-exp-sub" class="toast-island-sub">https://link.stash.ws/install-override/...</div>
         </div>
       </div>
-
-      <!-- Expanded State Content (Injected dynamically on action) -->
-      <div id="island-expanded-content" class="hidden w-full flex-col justify-between py-2.5 px-1 text-left">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <div id="island-exp-icon" class="w-9 h-9 rounded-2xl bg-gradient-to-br from-ios-blue to-ios-purple flex items-center justify-center text-lg shadow-md">
-              ⚡
-            </div>
-            <div>
-              <div id="island-exp-title" class="text-xs font-semibold text-white leading-tight">已复制插件订阅链接</div>
-              <div id="island-exp-sub" class="text-[11px] text-slate-400 font-mono truncate max-w-[210px]">https://link.stash.ws/install-override/...</div>
-            </div>
-          </div>
-          <span id="island-exp-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-            Ready
-          </span>
-        </div>
-      </div>
+      <span id="island-exp-badge" class="toast-island-badge">Ready</span>
     </div>
   </div>
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 pt-14 pb-3 px-4 sm:px-8 backdrop-blur-xl bg-transparent">
-    <div class="max-w-7xl mx-auto ios-glass rounded-3xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+  <!-- Top Static Header (方案 4：顶部静态化，随页面滚动) -->
+  <header class="site-header">
+    <div class="site-header-inner ios-glass">
       <!-- Brand Identity -->
-      <div class="flex items-center gap-3.5">
-        <div class="relative group cursor-pointer" onclick="triggerIslandNotification('Rule-Hub 插件画廊', '数据每次 push 自动重新生成', '🧩', 'Ready')">
-          <img src="https://raw.githubusercontent.com/your98k/Icon-Hub/main/icons/Rule-Hub.png" alt="Rule-Hub Logo" class="w-12 h-12 rounded-[14px] object-cover shadow-lg ring-1 ring-white/25 group-hover:scale-105 transition-transform duration-300" />
+      <div class="brand-wrap">
+        <div class="cursor-pointer shrink-0" onclick="triggerIslandNotification('Rule-Hub 覆写画廊', '数据每次 push 自动重新生成', '🧩', 'Ready')">
+          <img src="https://raw.githubusercontent.com/your98k/Icon-Hub/main/icons/Rule-Hub.png" alt="Rule-Hub Logo" class="brand-logo" />
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-cyan-300 dark:from-white dark:to-cyan-300">
-              Rule-Hub · Stash 覆写仓库
-            </h1>
-            <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-ios-blue/15 text-ios-cyan border border-ios-cyan/25">
-              iOS 18 Fluid UI
-            </span>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Rule-Hub · Stash 覆写仓库</h1>
+            <span class="brand-badge">iOS 18 Fluid UI</span>
           </div>
-          <p class="text-xs text-[var(--text-muted)] mt-0.5">
-            Stash 专属覆写合集 · 一键安装 · 数据自动同步
+          <p class="brand-subtitle">
+            Stash 专属覆写 · 一键安装 · 自动同步
           </p>
         </div>
       </div>
 
-      <!-- Stash-only quick utilities -->
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <nav aria-label="页面切换" class="inline-flex items-center p-0.5 rounded-full bg-white/10 border border-white/15">
-          <a href="./index.html" aria-current="page" class="px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-ios-blue to-ios-indigo text-white shadow-md">🧩 覆写画廊</a>
-          <a href="./builder.html" class="px-3 py-1 rounded-full text-xs font-semibold text-[var(--text-muted)] hover:text-white transition-colors">✈️ 配置工坊</a>
+      <!-- Utilities -->
+      <div class="header-actions">
+        <nav aria-label="页面切换" class="header-desktop-nav">
+          <a href="./index.html" aria-current="page" class="header-nav-link active">🧩 覆写画廊</a>
+          <a href="./builder.html" class="header-nav-link">✈️ 配置工坊</a>
         </nav>
 
-        <!-- Sound Haptics Toggle -->
-        <button id="sound-toggle-btn" onclick="toggleSoundHaptics()" title="iOS 拟真声效与触感反馈" class="ios-btn ios-glass w-10 h-10 rounded-2xl flex items-center justify-center text-sm hover:border-ios-cyan/50">
-          <span id="sound-icon">🔊</span>
+        <button type="button" onclick="openConverterModal()" title="Stash 安装链接生成器" class="ios-btn ios-glass header-icon-btn header-desktop-only">
+          <span>🔗</span>
         </button>
 
-        <!-- Appearance & Performance Settings -->
-        <button id="appearance-btn" onclick="openAppearanceModal()" title="外观与性能设置" class="ios-btn ios-glass w-10 h-10 rounded-2xl flex items-center justify-center text-sm hover:border-ios-cyan/50">
-          <span>🎛️</span>
+        <button type="button" id="appearance-btn" onclick="openAppearanceModal()" title="外观与偏好设置" class="ios-btn ios-glass header-icon-btn header-desktop-only">
+          <span>⚙️</span>
         </button>
 
-        <!-- Theme Mode Toggle (Cyber Dark / Crystal Light) -->
-        <button id="theme-toggle-btn" onclick="toggleThemeMode()" title="切换深空暗黑 / 冰晶浅色" class="ios-btn ios-glass w-10 h-10 rounded-2xl flex items-center justify-center text-sm hover:border-ios-cyan/50">
+        <button type="button" id="theme-toggle-btn" onclick="toggleThemeMode()" title="切换深空暗黑 / 冰晶浅色" class="ios-btn ios-glass header-icon-btn">
           <span id="theme-icon">🌙</span>
         </button>
 
-        <!-- Community Links -->
-        <a href="https://github.com/your98k/Rule-Hub" target="_blank" rel="noopener noreferrer" class="ios-btn ios-glass px-3.5 h-10 rounded-2xl flex items-center gap-1.5 text-xs font-medium hover:border-purple-400/50">
+        <a href="https://github.com/your98k/Rule-Hub" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" class="ios-btn ios-glass header-github-btn">
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-          <span class="hidden sm:inline">GitHub</span>
+          <span class="header-github-label">GitHub</span>
         </a>
       </div>
     </div>
@@ -493,80 +1188,26 @@
   <!-- Main Content Container -->
   <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-2">
 
-    <!-- Collapsible iOS Notification Banner (Disclaimer & Live Telemetry) -->
-    <div id="disclaimer-banner" class="ios-glass rounded-3xl p-4 mb-6 border-l-4 border-l-amber-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-300">
-      <div class="flex items-start sm:items-center gap-3">
-        <div class="w-9 h-9 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300 shrink-0 text-base">
-          ⚠️
-        </div>
-        <div class="text-xs leading-relaxed text-[var(--text-muted)]">
-          <span class="font-semibold text-amber-300">独立维护声明：</span>
-          本站为个人维护的 Stash 专属覆写仓库，规则与覆写来自公开仓库的整合适配，仅供学习与个人使用；禁止在中华人民共和国境内平台公开传播或用于商业用途。
-        </div>
+    <!-- Compact Single-Line Status Strip -->
+    <section class="stats-strip ios-glass" aria-label="仓库概览">
+      <div class="stats-strip-info">
+        <span class="stats-pill-dot" aria-hidden="true"></span>
+        <span><strong id="stat-total-plugins">-</strong> 个覆写</span>
+        <span class="stats-sep">·</span>
+        <span class="stats-muted">更新 <span id="strip-sync-date" class="font-mono">-</span></span>
       </div>
-      <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-        <button onclick="dismissBanner()" class="ios-btn text-xs px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[var(--text-muted)]">
-          收起
+      <div class="stats-strip-actions">
+        <button type="button" onclick="filterByCategory('我的收藏')" class="ios-btn stats-fav-chip">
+          <span>❤️</span>
+          <span>收藏</span>
+          <strong id="stat-fav-count">0</strong>
         </button>
+        <a href="./builder.html" class="ios-btn stats-workshop-link">✈️ 配置工坊 ↗</a>
       </div>
-    </div>
-
-    <!-- Hero Bento Telemetry Strip -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-7">
-      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">收录插件总数</p>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span id="stat-total-plugins" class="text-2xl sm:text-3xl font-extrabold tracking-tight">-</span>
-            <span class="text-xs text-emerald-400 font-medium">● 数据同步</span>
-          </div>
-        </div>
-        <div class="w-11 h-11 rounded-2xl bg-ios-blue/15 border border-ios-blue/30 flex items-center justify-center text-xl">
-          🧩
-        </div>
-      </div>
-
-      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between">
-        <div>
-          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">Stash 覆写</p>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span id="stat-stash-count" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-amber-400">-</span>
-            <span class="text-xs text-[var(--text-muted)] font-mono">个覆写</span>
-          </div>
-        </div>
-        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl">
-          📦
-        </div>
-      </div>
-
-      <div class="ios-glass rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50" onclick="filterByCategory('我的收藏')">
-        <div>
-          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">已收藏 / 组合包</p>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span id="stat-fav-count" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-pink-400">0</span>
-            <span id="stat-bundle-count" class="text-xs text-cyan-400 font-medium">点击卡片查看详情</span>
-          </div>
-        </div>
-        <div class="w-11 h-11 rounded-2xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-xl">
-          ❤️
-        </div>
-      </div>
-
-      <a href="./builder.html" class="ios-glass rounded-3xl p-4 flex items-center justify-between cursor-pointer hover:border-ios-cyan/50">
-        <div>
-          <p class="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">Stash 配置工坊</p>
-          <div class="flex items-baseline gap-1.5 mt-1">
-            <span class="text-sm sm:text-base font-bold text-cyan-300">在线定制分流与导出 ↗</span>
-          </div>
-        </div>
-        <div class="w-11 h-11 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-xl">
-          ✈️
-        </div>
-      </a>
     </section>
 
     <!-- Spotlight Search & iOS Segmented Controls Bar -->
-    <section class="ios-glass rounded-[28px] p-4 sm:p-5 mb-7 sticky top-[84px] z-30">
+    <section id="search-filter-section" class="ios-glass rounded-[28px] p-4 sm:p-5 mb-6">
       <div class="flex flex-col lg:flex-row gap-3.5 items-stretch lg:items-center justify-between">
         
         <!-- iOS Spotlight Search Input -->
@@ -578,8 +1219,8 @@
             id="search-input"
             type="text"
             oninput="handleSearchInput(this.value)"
-            placeholder="搜索插件名称、域名、作者或标签 (按 ⌘K 快速聚焦)..."
-            class="w-full pl-11 pr-24 py-3 rounded-2xl bg-black/25 dark:bg-black/35 light:bg-slate-100 border border-white/10 focus:border-ios-blue focus:outline-none focus:ring-2 focus:ring-ios-blue/30 text-sm transition-all"
+            placeholder="搜索名称、域名、作者或标签..."
+            class="w-full pl-11 pr-24 py-3 rounded-2xl bg-black/25 dark:bg-black/35 border border-white/10 focus:border-ios-blue focus:outline-none focus:ring-2 focus:ring-ios-blue/30 text-sm transition-all"
           />
           <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
             <button id="clear-search-btn" onclick="clearSearch()" class="hidden text-xs px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[var(--text-muted)]">
@@ -611,7 +1252,7 @@
 
         <div class="flex items-center gap-2 text-xs text-[var(--text-muted)] font-medium shrink-0">
           <span class="inline-block w-2 h-2 rounded-full bg-ios-cyan"></span>
-          <span id="plugin-counter-label">全部 · 24 个核心插件模块</span>
+          <span id="plugin-counter-label">全部 · - 个覆写</span>
         </div>
       </div>
     </section>
@@ -624,7 +1265,7 @@
     <!-- Empty State -->
     <div id="empty-state" class="hidden ios-glass rounded-3xl p-12 text-center my-8 max-w-lg mx-auto">
       <div class="text-5xl mb-3">🛸</div>
-      <h3 class="text-lg font-bold">未找到匹配的插件模块</h3>
+      <h3 class="text-lg font-bold">未找到匹配的覆写模块</h3>
       <p class="text-xs text-[var(--text-muted)] mt-1 mb-5">尝试更换关键词或清除筛选标签，也可以重置所有筛选条件。</p>
       <button onclick="resetAllFilters()" class="ios-btn px-5 py-2.5 rounded-full bg-gradient-to-r from-ios-blue to-ios-indigo text-white text-xs font-semibold shadow-lg">
         重置所有筛选条件
@@ -640,43 +1281,68 @@
         <span>·</span>
         <a href="https://github.com/your98k/Rule-Hub" target="_blank" rel="noopener noreferrer" class="hover:text-ios-cyan">your98k/Rule-Hub</a>
       </div>
-      <p class="text-[11px] opacity-75">点击任意卡片空白处可预览插件源码、MITM 域名与规则统计；规则仅供学习与个人使用</p>
+      <p class="text-[11px] opacity-75">点击任意卡片空白处可预览覆写源码、MITM 域名与规则统计；规则仅供学习与个人使用</p>
     </footer>
   </main>
 
-  <!-- iOS VisionOS Floating Bottom Dock -->
-  <nav aria-label="快捷程序坞" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[95vw]">
-    <div class="ios-glass rounded-full px-3 sm:px-5 py-2 flex items-center gap-2 sm:gap-3 shadow-2xl border border-white/20">
-      <button onclick="resetAllFilters()" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-ios-blue/25 text-xs font-medium">
-        <span>🏠</span>
-        <span class="hidden sm:inline">全部模块</span>
+  <!-- Mobile Bottom Tab Bar (方案 4) -->
+  <nav aria-label="移动端主导航" class="mobile-tabbar">
+    <div class="mobile-tabbar-grid">
+      <button type="button" id="tabbar-all" onclick="resetAllFilters()" class="mobile-tab-item active">
+        <span class="mobile-tab-icon">🏠</span>
+        <span class="mobile-tab-label">全部</span>
       </button>
-      <button onclick="filterByCategory('去广告')" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full hover:bg-white/10 text-xs font-medium">
-        <span>🛡️</span>
-        <span class="hidden sm:inline">净化去广</span>
+      <button type="button" id="tabbar-fav" onclick="filterByCategory('我的收藏')" class="mobile-tab-item">
+        <span class="mobile-tab-icon">❤️</span>
+        <span class="mobile-tab-label">收藏</span>
+        <span id="tabbar-fav-badge" class="tab-badge hidden">0</span>
       </button>
-      <button onclick="openConverterModal()" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full hover:bg-white/10 text-xs font-medium">
-        <span>🔗</span>
-        <span class="hidden sm:inline">安装链接</span>
+      <button type="button" id="tabbar-search" onclick="focusSearchFromTab()" class="mobile-tab-item">
+        <span class="mobile-tab-icon">🔍</span>
+        <span class="mobile-tab-label">搜索</span>
       </button>
-      <a href="./builder.html" class="dock-item flex items-center gap-1.5 px-3 py-2 rounded-full hover:bg-ios-blue/25 text-xs font-medium">
-        <span>✈️</span>
-        <span class="hidden sm:inline">配置工坊</span>
+      <a href="./builder.html" class="mobile-tab-item">
+        <span class="mobile-tab-icon">✈️</span>
+        <span class="mobile-tab-label">工坊</span>
       </a>
+      <button type="button" id="tabbar-settings" onclick="openAppearanceModal()" class="mobile-tab-item">
+        <span class="mobile-tab-icon">⚙️</span>
+        <span class="mobile-tab-label">设置</span>
+      </button>
     </div>
   </nav>
 
-  <!-- MODAL 0: Appearance & Performance Settings -->
+  <button type="button" id="back-to-top-btn" onclick="scrollToTop()" title="返回顶部" aria-label="返回顶部" class="ios-btn back-to-top-btn">↑</button>
+
+  <!-- MODAL 0: Appearance & Preferences Settings -->
   <div id="appearance-modal" class="ios-modal-backdrop fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeAppearanceOnBackdrop(event)">
     <div class="ios-sheet ios-glass w-full sm:max-w-lg rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-7 max-h-[88vh] overflow-y-auto border border-white/20">
       <div class="flex items-start justify-between gap-3 mb-4">
         <div>
-          <h3 class="text-base sm:text-lg font-bold">外观与性能</h3>
+          <h3 class="text-base sm:text-lg font-bold">外观与偏好设置</h3>
           <p class="text-[11px] text-[var(--text-muted)] mt-1 leading-relaxed">
             毛玻璃与光斑越强，滚动越耗电。默认「流畅」模式；所有设置只保存在本机。
           </p>
         </div>
         <button onclick="closeAppearanceModal()" class="ios-btn w-8 h-8 shrink-0 rounded-full bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <!-- Quick Preferences -->
+      <div class="pref-card">
+        <div class="pref-row">
+          <div>
+            <div class="pref-title">冰晶浅色外观</div>
+            <div class="pref-sub">切换深空暗黑 / 冰晶浅色主题</div>
+          </div>
+          <button type="button" id="pref-theme-switch" onclick="toggleThemeMode()" class="ios-switch" role="switch" aria-checked="false" aria-label="冰晶浅色外观"></button>
+        </div>
+        <div class="pref-row">
+          <div>
+            <div class="pref-title">交互声效反馈</div>
+            <div class="pref-sub">Web Audio 拟真按键音反馈</div>
+          </div>
+          <button type="button" id="pref-sound-switch" onclick="toggleSoundHaptics()" class="ios-switch on" role="switch" aria-checked="true" aria-label="交互声效反馈"></button>
+        </div>
       </div>
 
       <!-- Presets -->
@@ -734,7 +1400,12 @@
         </label>
       </div>
 
-      <div class="mt-5 pt-4 border-t border-white/10 text-[11px] text-[var(--text-muted)] leading-relaxed">
+      <div class="pref-tools-row">
+        <button type="button" onclick="closeAppearanceModal(); openConverterModal();" class="ios-btn pref-tool-btn">🔗 安装链接生成器</button>
+        <button type="button" onclick="restoreNotice()" class="ios-btn pref-tool-btn">📢 重新显示顶部公告</button>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-white/10 text-[11px] text-[var(--text-muted)] leading-relaxed">
         提示：毛玻璃模糊超过 12px、光斑同时开启流动时，老设备可能出现滚动掉帧。调低或关闭即可恢复流畅。
       </div>
     </div>
@@ -806,8 +1477,10 @@
     let PLUGINS = [];
 
     function deriveCategories() {
-      const tags = new Set(["全部"]);
-      PLUGINS.forEach(p => (p.tags || []).forEach(t => tags.add(t)));
+      const tags = new Set(["全部", "我的收藏"]);
+      PLUGINS.forEach(p => (p.tags || []).forEach(t => {
+        if (t !== "Stash 覆写") tags.add(t);
+      }));
       return [...tags];
     }
 
@@ -882,6 +1555,8 @@
     };
 
     try {
+      const savedSound = localStorage.getItem("rulehub_sound_v1");
+      if (savedSound === "0") state.soundEnabled = false;
       const savedFavs = localStorage.getItem("rulehub_favs");
       if (savedFavs) {
         state.favorites = new Set(JSON.parse(savedFavs));
@@ -937,60 +1612,38 @@
     }
 
     // =========================================================================
-    // 4. DYNAMIC ISLAND CONTROLLER
+    // 4. ON-DEMAND TOAST CAPSULE CONTROLLER
     // =========================================================================
     function triggerIslandNotification(title, subtitle, icon = "⚡", badge = "Synced") {
       playTapticSound("success");
       const island = document.getElementById("dynamic-island");
-      const compact = document.getElementById("island-compact");
-      const expanded = document.getElementById("island-expanded-content");
+      if (!island) return;
 
-      document.getElementById("island-exp-title").textContent = title;
-      document.getElementById("island-exp-sub").textContent = subtitle;
-      document.getElementById("island-exp-icon").textContent = icon;
-      document.getElementById("island-exp-badge").textContent = badge;
+      const titleEl = document.getElementById("island-exp-title");
+      const subEl = document.getElementById("island-exp-sub");
+      const iconEl = document.getElementById("island-exp-icon");
+      const badgeEl = document.getElementById("island-exp-badge");
 
-      island.style.width = "370px";
-      island.style.height = "66px";
-      island.style.borderRadius = "28px";
-      island.classList.add("island-expanded");
+      if (titleEl) titleEl.textContent = title;
+      if (subEl) subEl.textContent = subtitle;
+      if (iconEl) iconEl.textContent = icon;
+      if (badgeEl) badgeEl.textContent = badge;
 
-      compact.classList.add("hidden");
-      expanded.classList.remove("hidden");
-      expanded.classList.add("flex");
+      island.classList.add("island-visible");
 
       if (state.islandTimer) clearTimeout(state.islandTimer);
       state.islandTimer = setTimeout(() => {
         collapseIsland();
-      }, 3100);
+      }, 2600);
     }
 
     function collapseIsland() {
       const island = document.getElementById("dynamic-island");
-      const compact = document.getElementById("island-compact");
-      const expanded = document.getElementById("island-expanded-content");
-
-      island.style.width = "250px";
-      island.style.height = "38px";
-      island.style.borderRadius = "9999px";
-      island.classList.remove("island-expanded");
-
-      expanded.classList.add("hidden");
-      expanded.classList.remove("flex");
-      compact.classList.remove("hidden");
-    }
-
-    function toggleIslandDetail() {
-      const island = document.getElementById("dynamic-island");
-      if (island.classList.contains("island-expanded")) {
-        collapseIsland();
-      } else {
-        triggerIslandNotification(
-          "Rule-Hub · Stash 专属覆写",
-          `共收录 ${PLUGINS.length} 个覆写 · 点击卡片预览与安装`,
-          "🛰️",
-          "Ready"
-        );
+      if (!island) return;
+      island.classList.remove("island-visible");
+      if (state.islandTimer) {
+        clearTimeout(state.islandTimer);
+        state.islandTimer = null;
       }
     }
 
@@ -1052,6 +1705,19 @@
       }).join("");
     }
 
+    function updateMobileTabbarState() {
+      const allBtn = document.getElementById("tabbar-all");
+      const favBtn = document.getElementById("tabbar-fav");
+      const favBadge = document.getElementById("tabbar-fav-badge");
+      if (allBtn) allBtn.classList.toggle("active", state.activeCategory === "全部");
+      if (favBtn) favBtn.classList.toggle("active", state.activeCategory === "我的收藏");
+      if (favBadge) {
+        const count = state.favorites.size;
+        favBadge.textContent = String(count);
+        favBadge.classList.toggle("hidden", count === 0);
+      }
+    }
+
     function renderPluginGrid() {
       const filtered = getFilteredPlugins();
       const grid = document.getElementById("plugin-grid");
@@ -1059,10 +1725,11 @@
       const counter = document.getElementById("plugin-counter-label");
 
       counter.textContent = `${state.activeCategory} · 显示 ${filtered.length} / ${PLUGINS.length} 个覆写`;
-      document.getElementById("stat-fav-count").textContent = state.favorites.size;
-      document.getElementById("stat-total-plugins").textContent = PLUGINS.length;
-      document.getElementById("stat-stash-count").textContent = PLUGINS.length;
-      document.getElementById("island-count").textContent = PLUGINS.length + " 个覆写";
+      const statFav = document.getElementById("stat-fav-count");
+      const statTotal = document.getElementById("stat-total-plugins");
+      if (statFav) statFav.textContent = state.favorites.size;
+      if (statTotal) statTotal.textContent = PLUGINS.length;
+      updateMobileTabbarState();
 
       if (filtered.length === 0) {
         grid.innerHTML = "";
@@ -1073,6 +1740,7 @@
 
       grid.innerHTML = filtered.map(plugin => {
         const isFav = state.favorites.has(plugin.id);
+        const displayTags = (plugin.tags || []).filter(t => t !== "Stash 覆写");
 
         return `
           <article
@@ -1088,7 +1756,7 @@
                 <div class="flex items-center gap-3.5 min-w-0 flex-1">
                   <div class="w-[52px] h-[52px] ios-squircle bg-gradient-to-br ${plugin.gradient} flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform duration-300 overflow-hidden">
                     ${plugin.imageUrl
-                      ? `<img src="${plugin.imageUrl}" alt="" decoding="async" class="w-full h-full object-cover" data-fallback="${plugin.iconUrl || ''}" onerror="handleIconError(this)" />`
+                      ? `<img src="${plugin.imageUrl}" alt="" loading="lazy" decoding="async" width="52" height="52" class="w-full h-full object-cover" data-fallback="${plugin.iconUrl || ''}" onerror="handleIconError(this)" />`
                       : plugin.icon}
                   </div>
                   <div class="min-w-0 flex-1">
@@ -1138,7 +1806,7 @@
               <!-- Tags & Timestamp Row -->
               <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-white/10 min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
-                  ${plugin.tags.map(tag => `
+                  ${displayTags.map(tag => `
                     <span
                       onclick="event.stopPropagation(); filterByCategory('${tag}')"
                       class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-400/15 text-amber-300 border border-amber-400/25 hover:bg-amber-400/25 transition-colors"
@@ -1160,14 +1828,14 @@
                 class="ios-btn py-2 px-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold flex items-center justify-center gap-1.5"
               >
                 <span>📋</span>
-                <span>CopyURL</span>
+                <span>复制链接</span>
               </button>
               <button
                 onclick="installToStash('${plugin.id}')"
                 class="ios-btn py-2 px-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-ios-blue hover:brightness-110 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-cyan-500/25"
               >
                 <span>⚡</span>
-                <span>Stash</span>
+                <span>导入 Stash</span>
               </button>
             </div>
           </article>
@@ -1339,9 +2007,41 @@
       triggerIslandNotification("视图已重置", "展示全部 Stash 覆写", "🏠", "All");
     }
 
+    function focusSearchFromTab() {
+      playTapticSound("tap");
+      const section = document.getElementById("search-filter-section");
+      const input = document.getElementById("search-input");
+      if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => {
+        if (input) input.focus({ preventScroll: true });
+      }, 220);
+    }
+
+    function scrollToTop() {
+      playTapticSound("tap");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function syncPreferenceSwitches() {
+      const themeSwitch = document.getElementById("pref-theme-switch");
+      const soundSwitch = document.getElementById("pref-sound-switch");
+      const themeIcon = document.getElementById("theme-icon");
+      if (themeIcon) themeIcon.textContent = state.darkMode ? "🌙" : "☀️";
+      if (themeSwitch) {
+        const isLight = !state.darkMode;
+        themeSwitch.classList.toggle("on", isLight);
+        themeSwitch.setAttribute("aria-checked", String(isLight));
+      }
+      if (soundSwitch) {
+        soundSwitch.classList.toggle("on", state.soundEnabled);
+        soundSwitch.setAttribute("aria-checked", String(state.soundEnabled));
+      }
+    }
+
     function toggleSoundHaptics() {
       state.soundEnabled = !state.soundEnabled;
-      document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔊" : "🔇";
+      try { localStorage.setItem("rulehub_sound_v1", state.soundEnabled ? "1" : "0"); } catch (e) {}
+      syncPreferenceSwitches();
       if (state.soundEnabled) playTapticSound("success");
       triggerIslandNotification(
         state.soundEnabled ? "iOS 空间声效已开启" : "已切换为静音模式",
@@ -1357,15 +2057,14 @@
       const htmlEl = document.documentElement;
       if (state.darkMode) {
         htmlEl.classList.remove("light-mode");
-        document.getElementById("theme-icon").textContent = "🌙";
       } else {
         htmlEl.classList.add("light-mode");
-        document.getElementById("theme-icon").textContent = "☀️";
       }
+      syncPreferenceSwitches();
       try { localStorage.setItem("rulehub_theme_v1", state.darkMode ? "dark" : "light"); } catch (e) {}
       triggerIslandNotification(
         state.darkMode ? "已切换至深空暗黑模式" : "已切换至冰晶浅色模式",
-        "VisionOS 自适应毛玻璃光影已更新",
+        "VisionOS 自适应光影已更新",
         state.darkMode ? "🌙" : "☀️",
         state.darkMode ? "Dark" : "Light"
       );
@@ -1464,6 +2163,7 @@
     function openAppearanceModal() {
       playTapticSound("tap");
       syncAppearanceControls();
+      syncPreferenceSwitches();
       document.getElementById("appearance-modal").classList.add("open");
     }
 
@@ -1475,9 +2175,19 @@
       if (e.target.id === "appearance-modal") closeAppearanceModal();
     }
 
-    function dismissBanner() {
+    function dismissNotice() {
       playTapticSound("tap");
-      document.getElementById("disclaimer-banner").classList.add("hidden");
+      document.documentElement.classList.add("notice-dismissed");
+      try { localStorage.setItem("rulehub_notice_dismissed_v1", "1"); } catch (e) {}
+    }
+
+    function restoreNotice() {
+      playTapticSound("switch");
+      document.documentElement.classList.remove("notice-dismissed");
+      try { localStorage.removeItem("rulehub_notice_dismissed_v1"); } catch (e) {}
+      closeAppearanceModal();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      triggerIslandNotification("已恢复顶部公告", "Stash 3.7+ 提示与声明已重新显示", "📢", "Shown");
     }
 
     // =========================================================================
@@ -1522,7 +2232,7 @@ function openInspector(pluginId, event) {
         <div class="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
           <div class="flex items-center gap-3.5">
             <div class="w-14 h-14 ios-squircle bg-gradient-to-br ${p.gradient} flex items-center justify-center text-3xl shrink-0 overflow-hidden">
-              ${p.imageUrl ? `<img src="${p.imageUrl}" alt="" decoding="async" class="w-full h-full object-cover" data-fallback="${p.iconUrl || ''}" onerror="handleIconError(this)" />` : p.icon}
+              ${p.imageUrl ? `<img src="${p.imageUrl}" alt="" decoding="async" width="56" height="56" class="w-full h-full object-cover" data-fallback="${p.iconUrl || ''}" onerror="handleIconError(this)" />` : p.icon}
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
@@ -1659,11 +2369,20 @@ function openInspector(pluginId, event) {
       }
     });
 
+    window.addEventListener("scroll", () => {
+      const btn = document.getElementById("back-to-top-btn");
+      if (btn) btn.classList.toggle("visible", window.scrollY > 420);
+    }, { passive: true });
+
     window.addEventListener("DOMContentLoaded", () => {
       state.darkMode = !document.documentElement.classList.contains("light-mode");
-      const themeIconEl = document.getElementById("theme-icon");
-      if (themeIconEl) themeIconEl.textContent = state.darkMode ? "🌙" : "☀️";
-      const boot = () => {
+      syncPreferenceSwitches();
+      const boot = (generatedAt) => {
+        const footerTime = document.getElementById("footer-sync-time");
+        const stripDate = document.getElementById("strip-sync-date");
+        const ts = generatedAt || "-";
+        if (footerTime) footerTime.textContent = ts;
+        if (stripDate) stripDate.textContent = ts !== "-" ? ts.slice(0, 10) : "-";
         applyAppearance(null, false);
         syncAppearanceControls();
         renderCategoryPills();
@@ -1677,16 +2396,16 @@ function openInspector(pluginId, event) {
         .then(data => {
           if (!data || !Array.isArray(data.plugins)) throw new Error("bad data");
           PLUGINS = data.plugins.map(normalizePlugin);
-          document.getElementById("footer-sync-time").textContent = data.generated_at || "-";
-          boot();
+          boot(data.generated_at);
         })
         .catch(() => {
           const embedded = window.__PLUGINS_DATA__;
+          let ts = "-";
           if (embedded && Array.isArray(embedded.plugins) && embedded.plugins.length) {
             PLUGINS = embedded.plugins.map(normalizePlugin);
-            document.getElementById("footer-sync-time").textContent = embedded.generated_at || "-";
+            ts = embedded.generated_at || "-";
           }
-          boot();
+          boot(ts);
         });
     });
   </script>
