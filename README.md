@@ -20,7 +20,7 @@
 
 | 覆写 | 版本要求 | 说明 | Raw | CDN |
 | :--- | :--- | :--- | :---: | :---: |
-| 菜鸟去广告 | Stash 3.7+ | Stash 原生 `mock` + `response-jq` 净化首页搜索/瀑布流、寄件券、我的页与发现页，3 项原生开关，零外部脚本 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/CaiNiao.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/CaiNiao.stoverride) |
+| 菜鸟去广告 | Stash 3.7+ | 纯声明式拦截 QUIC/直连 IP/AMDC 与优量汇/穿山甲广告 SDK，配合 `mock` + `response-jq` 净化开屏、首页瀑布流、搜索热词、寄件券、我的页与发现页，5 项原生参数，零外部脚本 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/CaiNiao.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/CaiNiao.stoverride) |
 | HTTPDNS 防绕行 | Stash 3.7+ | 纯网络层零 MitM；3 项原生参数分级拦截通用关键词、公有云 HTTPDNS、App 私有调度域及公共 HTTPDNS IP（全带 `no-resolve`），防止绕过 Stash DNS 分流 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/HTTPDNSGuard.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/HTTPDNSGuard.stoverride) |
 | Porntube VIP 解锁 | Stash 3.7+ | Yu9191 上游 2026-11-14 四脚本版移植；视频页内嵌播放器按钮（网页播放/lenna/SenPlayer/Infuse/VLC/自定义），5 项原生参数，跳转默认关闭 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Porntube.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Porntube.stoverride) |
 | YouTube 去广告增强版 | Stash 3.7+ | 12 项参数（10 开关 + 字幕/歌词翻译 + 首页补强），内嵌脚本 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/YouTube-ADBlock-Enhanced.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/YouTube-ADBlock-Enhanced.stoverride) |
@@ -70,7 +70,7 @@
 - **usAge Pro**：需信任 MitM CA；启用后彻底结束 App 再重新打开。脚本由云端拉取、每 24 小时自动更新，无需手动改本地文件；与其他同名脚本（`usage-pro`）不要重复启用。
 - **Reven**：需信任 MitM CA；Adapty 需卸载重装 App 才生效。解锁后报错或闪退的 App（如 Filebar），把它的 UA 关键词填进「跳过指定 App」，多个用英文逗号分隔，填 `-` 表示全解锁；lifetime 没解成功时把「注入策略」换成 `lifetime_sub` 再试。不要与 Loon 版插件同时启用。
 - **Telegram**：「代理指向的策略」须填写当前配置中已存在的策略组或节点名。
-- **菜鸟**：Stash 原生实现（1 条 AMDC `AND` 规则 + 3 条 `mock` + 4 条 `response-jq` 响应改写），支持 3 项开关，无远程脚本，只需信任 MitM CA。首页若仍有广告位残留，多为 App 走 QUIC 或没有彻底退出 App 重进。
+- **菜鸟**：纯声明式 Stash 原生实现（QUIC/无域名直连 IP/AMDC 回落规则 + 优量汇/穿山甲等第三方广告 SDK 拦截 + `url-rewrite`/`header-rewrite`/`mock`/`response-jq`），5 项原生参数，零外部脚本，需信任 MitM CA。首次启用或更新后如开屏仍有缓存，在菜鸟「我的 → 设置 → 清除缓存」后彻底退出冷启动即可；已整包保留设置页菜单（`pitId 1329` / `materialId 39017`）。开启「屏蔽首页底部瀑布流广告」后，菜鸟 iOS 8.11+ 客户端原生会将空瀑布流渲染为「加载竟然失败了」占位卡（不影响查包裹），若介意此提示可在覆写参数中关闭该开关。
 - **番茄小说**：纯域名拦截，无需 MitM，不改 DNS/IPv6。**该 App 有 SSL Pinning**：一旦覆写里出现 `mitm`（哪怕只列域名、没有任何改写动作），App 就会报「网络出错，请点击重试」。所以路径级秒拒与响应体清理都上不了，只保留域名层。开屏、章末这类走自己接口的广告去不掉；广告 SDK、埋点、素材、引流入口已全部拦死。
 - **去上网**：开屏广告由 App 自有接口 `qudaapi.8quan.com` 下发，响应为 AES-CBC 密文（密钥运行时绑定，静态拿不到）。覆写不对抗加密，而是把 400–600 字节的那个响应替换成空 `data` 的合法 JSON，App 解密时无内容可显示，直接跳过开屏。**范围别调宽**：`<600` 会连 190 字节的初始化响应一起替换，可能导致 App 起不来。脚本会把最后一次命中的长度写进 `qd_skip_log`；若 App 更新后开屏复活，先读这个值再按实际长度调整。
 - **Trakt**：需信任 MitM CA 并开启 MitM，否则脚本不触发。12 项参数与上游 Loon 插件一一对应；「篡改应用授权」默认关闭，仅在第三方 App 报连接数超限时开启。「翻译引擎」选 DeepLX 可免翻墙但较慢。不要与 Loon 版 Trakt 插件同时启用——同名请求会被两边各改写一次。

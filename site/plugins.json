@@ -1,8 +1,48 @@
 {
-  "generated_at": "2026-12-10 15:04",
+  "generated_at": "2026-12-15 02:23",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
+    {
+      "id": "cainiao-stash",
+      "name": "菜鸟",
+      "desc": "菜鸟开屏、首页瀑布流、搜索热词、寄件券、我的页与发现页去广告，含 QUIC/直连 IP/AMDC 与广告 SDK 拦截，需 MitM。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/cainiaoguoguo.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/cainiaoguoguo.png",
+      "date": "2026-12-15",
+      "version": "2.2.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 32,
+      "mitmHosts": [
+        "netflow-mtop.cainiao.com",
+        "nbcps-mtop.cainiao.com",
+        "cn-acs.m.cainiao.com",
+        "e2e-mtop.cainiao.com",
+        "longquan-mtop.cainiao.com",
+        "amdc.m.taobao.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/CaiNiao.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/CaiNiao.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/CaiNiao.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/CaiNiao.stoverride"
+      },
+      "imageUrl": "./assets/icons/b060d02209-cainiaoguoguo.png"
+    },
     {
       "id": "bankvpnguard-stash",
       "name": "银行金融 防 VPN 检测",
@@ -1050,45 +1090,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BodianMusic.stoverride"
       },
       "imageUrl": "./assets/icons/fcd51105ff-bodianyinyue.png"
-    },
-    {
-      "id": "cainiao-stash",
-      "name": "菜鸟",
-      "desc": "菜鸟首页瀑布流、搜索热词、寄件券、我的页营销与发现页纯声明式去广告，支持分模块开关，需 MitM。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/cainiaoguoguo.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/cainiaoguoguo.png",
-      "date": "2026-12-04",
-      "version": "2.0.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 1,
-      "mitmHosts": [
-        "netflow-mtop.cainiao.com",
-        "nbcps-mtop.cainiao.com",
-        "cn-acs.m.cainiao.com",
-        "e2e-mtop.cainiao.com",
-        "longquan-mtop.cainiao.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/CaiNiao.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/CaiNiao.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/CaiNiao.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/CaiNiao.stoverride"
-      },
-      "imageUrl": "./assets/icons/b060d02209-cainiaoguoguo.png"
     },
     {
       "id": "caixin-stash",

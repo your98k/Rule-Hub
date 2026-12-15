@@ -1,19 +1,24 @@
 name: '菜鸟'
-desc: '菜鸟首页瀑布流、搜索热词、寄件券、我的页营销与发现页纯声明式去广告，支持分模块开关，需 MitM。'
+desc: '菜鸟开屏、首页瀑布流、搜索热词、寄件券、我的页与发现页去广告，含 QUIC/直连 IP/AMDC 与广告 SDK 拦截，需 MitM。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id951610982'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/cainiaoguoguo.png'
 category: '去广告'
-date: '2026-12-04'
-version: '2.0.0'
+date: '2026-12-15'
+version: '2.2.0'
 
 arguments-version: 1
 arguments:
+  clean_home_feeds:
+    type: switch
+    title: '屏蔽首页底部瀑布流广告'
+    description: '清空包裹列表下方商品与推广瀑布流。注：菜鸟 8.11+ 客户端原生会将空瀑布流渲染为「加载竟然失败了」占位卡（不影响查包裹），若介意此提示可关闭本开关。'
+    default: true
   clean_home_search:
     type: switch
     title: '净化首页搜索词与运营模块'
-    description: '清空首页搜索框底纹词与运营活动列表；若需查看首页活动入口请关闭。'
+    description: '清空首页搜索框底纹推广词与运营活动列表（兼容 2025 新旧首页）；若需查看首页活动入口请关闭。'
     default: true
   clean_mine_discovery:
     type: switch
@@ -23,33 +28,97 @@ arguments:
   clean_splash_ads:
     type: switch
     title: '拦截通用推广资源与开屏投放'
-    description: '非指定开屏活动（materialId 39017）均清空响应数据；若首页提示加载异常可关闭。'
+    description: '非设置页资源（pitId 1329 / materialId 39017）的通用推广与开屏投放均清空响应数据；若提示加载异常可关闭。'
     default: true
+  ad_sdk_policy:
+    type: select
+    title: '第三方广告 SDK 与上报拦截策略'
+    description: '菜鸟内嵌优量汇/穿山甲开屏及信息流广告域与曝光上报的处理方式；默认静默丢弃减少重试，若影响激励任务可改直连。'
+    default: 'REJECT-DROP'
+    options:
+      - value: 'REJECT-DROP'
+        label: '静默丢弃（推荐）'
+      - value: 'REJECT'
+        label: '立即拒绝'
+      - value: 'DIRECT'
+        label: '直连放行'
 
 rules:
-  - 'AND,((URL-REGEX,^http://.+/amdc/mobileDispatch),(USER-AGENT,Cainiao4iPhone*)),REJECT,no-track'
+  # 强制菜鸟 MTOP 回落标准域名 TCP/HTTPS：先拦截 QUIC/UDP 443，再拦截无域名/无 SNI 的直连 IP（阿里 TNet/SPDY）通道；正常域名连接带域名，不受影响且可直接进入 MitM
+  - 'AND,((DOMAIN-SUFFIX,cainiao.com),(PROTOCOL,QUIC)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,cainiao.com),(NETWORK,UDP),(DST-PORT,443)),REJECT,no-track'
+  - 'AND,((PROTOCOL,QUIC),(DST-PORT,443),(NOT,((DOMAIN-REGEX,.)))),REJECT,no-track'
+  - 'AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((DOMAIN-REGEX,.)))),REJECT,no-track'
+  # 拦截菜鸟 MTOP 共享 Anycast VIP 的无域名直连 IP TCP 80/443（迫使 NetworkSDK 回落带 SNI 的域名 HTTPS）
+  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR6,2408:4001:f00::1019/128,no-resolve),(IP-CIDR6,2408:4001:f10::2ec/128,no-resolve),(IP-CIDR6,2408:4001:f00::10c0/128,no-resolve),(IP-CIDR6,2408:4001:f00::1172/128,no-resolve),(IP-CIDR6,2408:4001:f10::352/128,no-resolve),(IP-CIDR6,2408:4001:f10::36d/128,no-resolve)))),REJECT,no-track'
+  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,203.119.204.170/32,no-resolve),(IP-CIDR,203.119.238.19/32,no-resolve),(IP-CIDR,203.119.252.75/32,no-resolve),(IP-CIDR,203.119.252.113/32,no-resolve),(IP-CIDR,203.119.204.63/32,no-resolve),(IP-CIDR,203.119.212.57/32,no-resolve),(IP-CIDR,203.119.213.150/32,no-resolve),(IP-CIDR,59.82.132.251/32,no-resolve),(IP-CIDR,47.246.72.18/32,no-resolve),(IP-CIDR,47.246.136.200/32,no-resolve),(IP-CIDR,47.246.137.120/32,no-resolve),(IP-CIDR,47.246.174.48/32,no-resolve),(IP-CIDR,47.246.181.17/32,no-resolve),(IP-CIDR,47.246.181.20/32,no-resolve)))),REJECT,no-track'
+  # 拦截菜鸟 AMDC 调度（HTTP/HTTPS 配合 force-http-engine/mitm 按 UA 精准匹配，且禁止无域名直连 IPv6 AMDC 绕过）
+  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR6,2401:b180:7003::49/128,no-resolve),(IP-CIDR6,2401:b180:7003::13e/128,no-resolve),(IP-CIDR6,2401:b180:7003::14f/128,no-resolve),(IP-CIDR6,2401:b180:91f0::124/128,no-resolve),(IP-CIDR6,2401:b180:91f0::1e2/128,no-resolve),(IP-CIDR6,2401:b180:91f0::29b/128,no-resolve),(IP-CIDR6,2408:4001:f00::1f7/128,no-resolve),(IP-CIDR6,2408:4001:f10::77/128,no-resolve),(IP-CIDR6,2408:4003:1f40::11b/128,no-resolve),(IP-CIDR6,2408:4003:1f40::126/128,no-resolve),(IP-CIDR6,2408:4003:1f40::1b2/128,no-resolve)))),REJECT,no-track'
+  - 'AND,((URL-REGEX,^https?://.+/amdc/mobileDispatch),(USER-AGENT,Cainiao4iPhone*)),REJECT,no-track'
+  # 菜鸟内嵌腾讯优量汇（GDT）开屏广告域
+  - 'DOMAIN-SUFFIX,gdt.qq.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN-SUFFIX,e.qq.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN-SUFFIX,gdtimg.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN-SUFFIX,ugdtimg.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,us.l.qq.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,tdid.m.qq.com,${args.ad_sdk_policy},no-track'
+  # 菜鸟内嵌穿山甲与聚合竞价广告 SDK 域
+  - 'DOMAIN-KEYWORD,pangolin-sdk-toutiao,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN-KEYWORD,pglstatp-toutiao,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN-KEYWORD,pangolin-dsp-toutiao,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,ad.zijieapi.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN-SUFFIX,ctobsnssdk.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN-SUFFIX,adkwai.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN-SUFFIX,1rtb.net,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN-SUFFIX,ubixioe.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN-SUFFIX,iytcdn.com,${args.ad_sdk_policy},no-track'
+  # 菜鸟广告曝光/点击上报与监控日志
+  - 'DOMAIN,netflow-reply-mtop.cainiao.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,nbnetflow-reply-log.cn-wulanchabu.log.aliyuncs.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,admonitor-feedback.cn-hangzhou.log.aliyuncs.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,adtrack.qianwen.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,tr.byteurl.cn,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,atoken.m.taobao.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,adashx.ut.cainiao.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,h-adashx.ut.cainiao.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,report-user-online-event.cn-wulanchabu.log.aliyuncs.com,${args.ad_sdk_policy},no-track'
 
 http:
+  force-http-engine:
+    - 'amdc.m.taobao.com:80'
+    - '119.29.29.98:80'
   mitm:
     - 'netflow-mtop.cainiao.com'
     - 'nbcps-mtop.cainiao.com'
     - 'cn-acs.m.cainiao.com'
     - 'e2e-mtop.cainiao.com'
     - 'longquan-mtop.cainiao.com'
+    - 'amdc.m.taobao.com'
+
+  url-rewrite:
+    # 精准拦截菜鸟内嵌优量汇 SDK 的 DNSPod HTTPDNS（id=6192），不影响其他应用
+    - '^http://119\.29\.29\.98/d\?(?:.*&)?id=6192(?:&|$) - reject'
+
+  header-rewrite:
+    # 删除 alt-svc 响应头，防止 MTOP 在 HTTPS 握手后再次升级为 HTTP/3（QUIC）
+    - '^https://(?:netflow-mtop|nbcps-mtop|cn-acs\.m|e2e-mtop|longquan-mtop)\.cainiao\.com/ response-del alt-svc'
 
   mock:
-    - match: '^https://nbcps-mtop\.cainiao\.com/gw/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn'
-      status-code: 404
-      base64: ''
-    - match: '^https://netflow-mtop\.cainiao\.com/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.index'
-      status-code: 404
-      base64: ''
     - match: '^https://cn-acs\.m\.cainiao\.com/gw/mtop\.cainiao\.(?:adkeyword\.get\.cn|guoguo\.nbnetflow\.ads\.m?show)'
-      status-code: 404
-      base64: ''
+      status-code: 200
+      headers:
+        Content-Type: 'application/json;charset=UTF-8'
+        x-retcode: 'SUCCESS'
+      text: '{"data":{"result":[]},"ret":["SUCCESS::调用成功"]}'
 
   body-rewrite:
-    - '^https://(?:cn-acs\.m|e2e-mtop)\.cainiao\.com/gw/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(?:\?|$) response-jq if (${args.clean_home_search} and type == "object" and (.data | type) == "object" and (.data.data | type) == "object" and (.data.data.data | type) == "object") then .data.data.data |= (del(.operationList) | if (.mainSearch | type) == "object" and (.mainSearch.bizData | type) == "object" then .mainSearch.bizData |= del(.searchContents) else . end) else . end'
-    - '^https://e2e-mtop\.cainiao\.com/gw/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch\.cn(?:\?|$) response-jq if (${args.clean_mine_discovery} and type == "object" and (.data | type) == "object" and (.data.data | type) == "object") then .data.data |= del(.banner, .activity, .vip) else . end'
+    # 首页底部瀑布流组件（nbcps）：开启开关时改写为官方隐藏标识，关闭时原样放行
+    - '^https://nbcps-mtop\.cainiao\.com/gw/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn response-jq if (${args.clean_home_feeds} and type == "object") then .data = {"component":{"properties":{"visible":"false"},"type":"nbcps"}} else . end'
+    # 首页：兼容旧版对象结构（operationList / mainSearch）及 2025 新版数组结构（search_2025 搜索推广词）
+    - '^https://(?:cn-acs\.m|e2e-mtop)\.cainiao\.com/gw/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(?:/\d+\.\d+)?(?:\?|$) response-jq if (${args.clean_home_search} and type == "object" and (.data | type) == "object") then if (.data.data | type) == "object" and (.data.data.data | type) == "object" then .data.data.data |= (del(.operationList) | if (.mainSearch | type) == "object" and (.mainSearch.bizData | type) == "object" then .mainSearch.bizData |= del(.searchContents) else . end) elif (.data.data | type) == "array" then .data.data |= map(if (type == "object" and (.config | type) == "object" and .config.type == "search_2025" and (.data | type) == "object" and (.data.search | type) == "object" and (.data.search.data | type) == "object" and (.data.search.data.data | type) == "object") then .data.search.data.data.items = [] else . end) else . end else . end'
+    # 我的页：移除横幅、活动、VIP 区块
+    - '^https://e2e-mtop\.cainiao\.com/gw/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch\.cn(?:/\d+\.\d+)?(?:\?|$) response-jq if (${args.clean_mine_discovery} and type == "object" and (.data | type) == "object" and (.data.data | type) == "object") then .data.data |= del(.banner, .activity, .vip) else . end'
+    # 发现页：清空固定资源位 780001
     - '^https://longquan-mtop\.cainiao\.com/gw/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn response-jq if (${args.clean_mine_discovery} and type == "object" and (.data | type) == "object" and (.data.result | type) == "object" and (.data.result.placeContentMap | type) == "object" and (.data.result.placeContentMap["780001"] | type) == "object") then .data.result.placeContentMap["780001"] |= del(.contentList) else . end'
-    - '^https://netflow-mtop\.cainiao\.com/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads response-jq if (${args.clean_splash_ads} and type == "object" and ((.data?.result?[0]?.materialId? // "") != "39017")) then .data = {} else . end'
+    # 通用推广、开屏投放与首页瀑布流（按响应内 .api 分流，避免负向前瞻正则；整包保留设置页 pitId 1329 / materialId 39017）
+    - '^https://netflow-mtop\.cainiao\.com/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads response-jq if (type == "object") then if ((.api? // "") | tostring | startswith("mtop.cainiao.guoguo.nbnetflow.ads.index")) then (if ${args.clean_home_feeds} then .data = {"result":[]} else . end) elif (${args.clean_splash_ads} and ((.data?.result?[0]?.materialId? // "") | tostring) != "39017" and ((.data?.result?[0]?.pitId? // "") | tostring) != "1329") then .data = {} else . end else . end'
