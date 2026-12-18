@@ -4,15 +4,15 @@ openUrl: 'https://boxjs.com/#/app/iRingo.WeatherKit'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/AppleWeather.png'
 author: 'your98k'
 category: '功能增强'
-date: '2026-11-16'
-version: '1.0.0（上游 3.3.2）'
+date: '2026-12-18'
+version: '1.0.1（上游 3.3.2）'
 arguments-version: 1
 arguments:
   DataSets:
     type: input
     title: 数据集
-    description: 需要解析处理的数据集，逗号分隔；未列出的数据槽原样透传。
-    default: 'airQuality, currentWeather, forecastDaily, forecastHourly, forecastNextHour, weatherAlerts'
+    description: 需要解析处理的数据集，英文逗号分隔且不要加空格；未列出的数据槽原样透传。
+    default: 'airQuality,currentWeather,forecastDaily,forecastHourly,forecastNextHour,weatherAlerts'
     max-length: 512
   Weather_Provider:
     type: select
@@ -137,25 +137,32 @@ http:
       match: '^https?://weatherkit\.apple\.com/api/v1/availability/'
       type: response
       require-body: true
-      argument: '{"DataSets":${args.DataSets|json},"Weather.Provider":${args.Weather_Provider|json},"WeatherAlerts.Provider":${args.WeatherAlerts_Provider|json},"NextHour.Provider":${args.NextHour_Provider|json},"AirQuality.Current.Pollutants.Provider":${args.AirQuality_Pollutants_Provider|json},"AirQuality.Calculate.Algorithm":${args.AirQuality_Algorithm|json},"API.ColorfulClouds.Token":${args.API_ColorfulClouds_Token|json},"API.QWeather.Host":${args.API_QWeather_Host|json},"API.QWeather.Token":${args.API_QWeather_Token|json},"API.WAQI.Token":${args.API_WAQI_Token|json},"Storage":${args.Storage|json},"LogLevel":${args.LogLevel|json}}'
+      timeout: 10
+      max-size: 65536
+      argument: 'Storage=${args.Storage}&LogLevel=${args.LogLevel}&DataSets=${args.DataSets}&Weather.Provider=${args.Weather_Provider}&WeatherAlerts.Provider=${args.WeatherAlerts_Provider}&NextHour.Provider=${args.NextHour_Provider}&AirQuality.Current.Pollutants.Provider=${args.AirQuality_Pollutants_Provider}&AirQuality.Calculate.Algorithm=${args.AirQuality_Algorithm}&API.ColorfulClouds.Token=${args.API_ColorfulClouds_Token}&API.QWeather.Host=${args.API_QWeather_Host}&API.QWeather.Token=${args.API_QWeather_Token}&API.WAQI.Token=${args.API_WAQI_Token}'
     - name: iringo-weatherkit-request
       match: '^https?://weatherkit\.apple\.com/api/v1/airQualityScale/'
       type: request
-      argument: '{"DataSets":${args.DataSets|json},"Weather.Provider":${args.Weather_Provider|json},"WeatherAlerts.Provider":${args.WeatherAlerts_Provider|json},"NextHour.Provider":${args.NextHour_Provider|json},"AirQuality.Current.Pollutants.Provider":${args.AirQuality_Pollutants_Provider|json},"AirQuality.Calculate.Algorithm":${args.AirQuality_Algorithm|json},"API.ColorfulClouds.Token":${args.API_ColorfulClouds_Token|json},"API.QWeather.Host":${args.API_QWeather_Host|json},"API.QWeather.Token":${args.API_QWeather_Token|json},"API.WAQI.Token":${args.API_WAQI_Token|json},"Storage":${args.Storage|json},"LogLevel":${args.LogLevel|json}}'
+      timeout: 15
+      argument: 'Storage=${args.Storage}&LogLevel=${args.LogLevel}&DataSets=${args.DataSets}&Weather.Provider=${args.Weather_Provider}&WeatherAlerts.Provider=${args.WeatherAlerts_Provider}&NextHour.Provider=${args.NextHour_Provider}&AirQuality.Current.Pollutants.Provider=${args.AirQuality_Pollutants_Provider}&AirQuality.Calculate.Algorithm=${args.AirQuality_Algorithm}&API.ColorfulClouds.Token=${args.API_ColorfulClouds_Token}&API.QWeather.Host=${args.API_QWeather_Host}&API.QWeather.Token=${args.API_QWeather_Token}&API.WAQI.Token=${args.API_WAQI_Token}'
     - name: iringo-weatherkit-request
       match: '^https?://weatherkit\.apple\.com/api/v1/weatherAlerts\?[^#]*&ids=[^&#]*-[0-9]{9}(?:&|$)'
       type: request
-      argument: '{"DataSets":${args.DataSets|json},"Weather.Provider":${args.Weather_Provider|json},"WeatherAlerts.Provider":${args.WeatherAlerts_Provider|json},"NextHour.Provider":${args.NextHour_Provider|json},"AirQuality.Current.Pollutants.Provider":${args.AirQuality_Pollutants_Provider|json},"AirQuality.Calculate.Algorithm":${args.AirQuality_Algorithm|json},"API.ColorfulClouds.Token":${args.API_ColorfulClouds_Token|json},"API.QWeather.Host":${args.API_QWeather_Host|json},"API.QWeather.Token":${args.API_QWeather_Token|json},"API.WAQI.Token":${args.API_WAQI_Token|json},"Storage":${args.Storage|json},"LogLevel":${args.LogLevel|json}}'
+      timeout: 15
+      argument: 'Storage=${args.Storage}&LogLevel=${args.LogLevel}&DataSets=${args.DataSets}&Weather.Provider=${args.Weather_Provider}&WeatherAlerts.Provider=${args.WeatherAlerts_Provider}&NextHour.Provider=${args.NextHour_Provider}&AirQuality.Current.Pollutants.Provider=${args.AirQuality_Pollutants_Provider}&AirQuality.Calculate.Algorithm=${args.AirQuality_Algorithm}&API.ColorfulClouds.Token=${args.API_ColorfulClouds_Token}&API.QWeather.Host=${args.API_QWeather_Host}&API.QWeather.Token=${args.API_QWeather_Token}&API.WAQI.Token=${args.API_WAQI_Token}'
     - name: iringo-weatherkit-request
       match: '^https?://weatherkit\.apple\.com/api/v1/weatherAlerts\?[^#]*&ids=-?[0-9]+(?:\.[0-9]+)?,-?[0-9]+(?:\.[0-9]+)?(?:&|$)'
       type: request
-      argument: '{"DataSets":${args.DataSets|json},"Weather.Provider":${args.Weather_Provider|json},"WeatherAlerts.Provider":${args.WeatherAlerts_Provider|json},"NextHour.Provider":${args.NextHour_Provider|json},"AirQuality.Current.Pollutants.Provider":${args.AirQuality_Pollutants_Provider|json},"AirQuality.Calculate.Algorithm":${args.AirQuality_Algorithm|json},"API.ColorfulClouds.Token":${args.API_ColorfulClouds_Token|json},"API.QWeather.Host":${args.API_QWeather_Host|json},"API.QWeather.Token":${args.API_QWeather_Token|json},"API.WAQI.Token":${args.API_WAQI_Token|json},"Storage":${args.Storage|json},"LogLevel":${args.LogLevel|json}}'
+      timeout: 15
+      argument: 'Storage=${args.Storage}&LogLevel=${args.LogLevel}&DataSets=${args.DataSets}&Weather.Provider=${args.Weather_Provider}&WeatherAlerts.Provider=${args.WeatherAlerts_Provider}&NextHour.Provider=${args.NextHour_Provider}&AirQuality.Current.Pollutants.Provider=${args.AirQuality_Pollutants_Provider}&AirQuality.Calculate.Algorithm=${args.AirQuality_Algorithm}&API.ColorfulClouds.Token=${args.API_ColorfulClouds_Token}&API.QWeather.Host=${args.API_QWeather_Host}&API.QWeather.Token=${args.API_QWeather_Token}&API.WAQI.Token=${args.API_WAQI_Token}'
     - name: iringo-weatherkit-response
       match: '^https?://weatherkit\.apple\.com/api/v2/weather/'
       type: response
       require-body: true
       binary-mode: true
-      argument: '{"DataSets":${args.DataSets|json},"Weather.Provider":${args.Weather_Provider|json},"WeatherAlerts.Provider":${args.WeatherAlerts_Provider|json},"NextHour.Provider":${args.NextHour_Provider|json},"AirQuality.Current.Pollutants.Provider":${args.AirQuality_Pollutants_Provider|json},"AirQuality.Calculate.Algorithm":${args.AirQuality_Algorithm|json},"API.ColorfulClouds.Token":${args.API_ColorfulClouds_Token|json},"API.QWeather.Host":${args.API_QWeather_Host|json},"API.QWeather.Token":${args.API_QWeather_Token|json},"API.WAQI.Token":${args.API_WAQI_Token|json},"Storage":${args.Storage|json},"LogLevel":${args.LogLevel|json}}'
+      timeout: 30
+      max-size: 1048576
+      argument: 'Storage=${args.Storage}&LogLevel=${args.LogLevel}&DataSets=${args.DataSets}&Weather.Provider=${args.Weather_Provider}&WeatherAlerts.Provider=${args.WeatherAlerts_Provider}&NextHour.Provider=${args.NextHour_Provider}&AirQuality.Current.Pollutants.Provider=${args.AirQuality_Pollutants_Provider}&AirQuality.Calculate.Algorithm=${args.AirQuality_Algorithm}&API.ColorfulClouds.Token=${args.API_ColorfulClouds_Token}&API.QWeather.Host=${args.API_QWeather_Host}&API.QWeather.Token=${args.API_QWeather_Token}&API.WAQI.Token=${args.API_WAQI_Token}'
 
 script-providers:
   iringo-weatherkit-response:
