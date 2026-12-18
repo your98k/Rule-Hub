@@ -1,77 +1,126 @@
 name: '彩云天气Pro'
-desc: '彩云天气广告域名拦截、营销入口屏蔽与 SVIP 权益解锁（适配 7.20.2 以下版本），支持策略开关，需 MitM。'
+desc: '彩云天气及 Pro 版纯声明式去广告、弹窗与卡片流净化及底栏精简（7.20.2+ 因证书固定不支持解锁 SVIP），需 MitM。'
 author: 'your98k'
 icon: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/ColorfulCloudsWeatherPro.png'
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id1067198688'
-category: '去广告, 解锁会员'
-date: '2026-12-06'
-version: '2.0.1'
+category: '去广告'
+date: '2026-12-18'
+version: '2.1.0'
 
 arguments-version: 1
 arguments:
   domain_policy:
     type: select
-    title: '广告域建连前拦截策略'
-    description: '对彩云天气广告与数据采集域名的建连前处理方式；默认静默丢弃避免频繁重试。'
+    title: '广告与追踪域拦截策略'
+    description: '对彩云天气自有埋点及第三方广告联盟纯追踪域名的建连前处理方式；默认静默丢弃避免频繁重试。'
     default: 'REJECT-DROP'
     options:
       - value: 'REJECT-DROP'
         label: '静默丢弃（推荐）'
       - value: 'REJECT'
         label: '立即拒绝'
+  clean_ad_cards:
+    type: switch
+    title: '净化卡片流广告与搜索推广'
+    description: '移除首页图片页与地图页卡片排序中的 AD/C01 广告卡并自动重排 order，同时清除搜索推荐推广；关闭后恢复原生卡片。'
+    default: true
+  clean_activity_promo:
+    type: switch
+    title: '净化底栏助手与推广活动卡'
+    description: '关闭底栏天气助手/AI 推广项并剔除会员推广活动卡，保留降水预报与首页快捷入口等正常业务卡片；关闭后恢复原生展示。'
+    default: true
 
 rules:
+  # 禁用彩云核心域的 QUIC / HTTP/3，强制回落 TCP/HTTPS 以确保进入 HTTP 引擎接受 MitM 改写
+  - 'AND,((DOMAIN-SUFFIX,cyapi.cn),(PROTOCOL,QUIC)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,cyapi.cn),(NETWORK,UDP),(DST-PORT,443)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,caiyunapp.com),(PROTOCOL,QUIC)),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,caiyunapp.com),(NETWORK,UDP),(DST-PORT,443)),REJECT,no-track'
+  # 彩云自有采集/统计域与纯追踪广告联盟域（建连前拦截，避免触发重试风暴）
   - 'DOMAIN,abyss.cyapi.cn,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ad.cyapi.cn,${args.domain_policy},pre-matching'
   - 'DOMAIN,gather.colorfulclouds.net,${args.domain_policy},pre-matching'
+  - 'DOMAIN-SUFFIX,ctrace.yuanqizhiguang.cn,${args.domain_policy},pre-matching'
+  - 'DOMAIN-SUFFIX,sigmob.cn,${args.domain_policy},pre-matching'
+  - 'DOMAIN-SUFFIX,fancyapi.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN-SUFFIX,fancydsp.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN-SUFFIX,adview.cn,${args.domain_policy},pre-matching'
+  - 'DOMAIN-SUFFIX,vipliangmei.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,yumao.puata.info,${args.domain_policy},pre-matching'
 
 http:
   mitm:
+    # 7.20.2+ 对 biz.cyapi.cn 启用 TLS 证书固定与 RSA 签名，显式排除避免破坏账号/会员/登录联网
+    - '-biz.cyapi.cn'
+    - 'wrapper.cyapi.cn'
+    - 'starplucker.cyapi.cn'
+    - 'ad.cyapi.cn'
     - 'api.caiyunapp.com'
-    - '*.cyapi.cn'
+    - 'cdn-w.caiyunapp.com'
+    - 'adx.yuanqizhiguang.cn'
+    - 'api.yuanqizhiguang.cn'
+    - 'ssp.yg84.com'
+
+  header-rewrite:
+    # 移除 alt-svc 响应头，防止 HTTPS 握手后再次升级为 HTTP/3（QUIC）
+    - '^https://(?:wrapper|starplucker|ad)\.cyapi\.cn/ response-del alt-svc'
+    - '^https://(?:api|cdn-w)\.caiyunapp\.com/ response-del alt-svc'
 
   mock:
-    - match: '^https://biz\.cyapi\.cn/(?:p/v1/(?:entries|trial_card/info)|v2/product)'
+    # 彩云自有广告决策（开屏/信息流/插屏全 type_id 返回合法空 ads，避免重试或骨架占位）与埋点/行为上报
+    - match: '^https://ad\.cyapi\.cn/v\d+/req'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
-      text: '{}'
-    - match: '^https://starplucker\.cyapi\.cn/v3/(?:config/cypage/\w+/conditions|notification/message_center|operation/homefeatures)'
+      text: '{"status":"ok","timeout":0,"interval":999999,"video_interval":999999,"is_post_ad":false,"interstitial_once":0,"close_after_click":false,"ads":[],"ads_count":0}'
+    - match: '^https://ad\.cyapi\.cn/'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"status":"ok","ads":[]}'
+    # 第三方聚合广告 SDK（元启之光）与 SSP 实时竞价（主/备域）
+    - match: '^https://adx\.yuanqizhiguang\.cn/sdk/ad/setting'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"msg":"SUCCESS","data":[]}'
+    - match: '^https://adx\.yuanqizhiguang\.cn/sdk/ad/init'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"msg":"SUCCESS","data":{"infos":[],"caches":[]}}'
+    - match: '^https://adx\.yuanqizhiguang\.cn/sdk/ad/get'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"msg":"SUCCESS","data":{"tasks":[],"tasksTimeouts":[]}}'
+    - match: '^https://adx\.yuanqizhiguang\.cn/sdk/ad/appList'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"msg":"SUCCESS","data":{"al":{}}}'
+    - match: '^https://(?:api\.yuanqizhiguang\.cn|ssp\.yg84\.com)/ssp/'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"message":"ok","data":[]}'
+    # 首页/地图页/个人页弹窗条件（返回空数组，消除 ad_on_close 关闭弹窗后再次触发广告）
+    - match: '^https://starplucker\.cyapi\.cn/v\d+/config/cypage/[^/]+/conditions'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"popups":[],"actions":[],"results":[]}'
+    # 消息中心提醒、首页顶部运营入口、发现页横幅与营销活动（保留 operation/features 工具箱）
+    - match: '^https://starplucker\.cyapi\.cn/v\d+/(?:notification/message_center|operation/(?:homefeatures|banners)|campaigns)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{}'
 
-  script:
-    - name: 'ColorfulCloudsWeatherPro'
-      match: '^https://wrapper\.cyapi\.cn/v1/(?:nafp/origin_images|satellite)\?'
-      type: 'request'
-      timeout: 10
-      engine: 'auto'
-    - name: 'ColorfulCloudsWeatherPro'
-      match: '^https://api\.caiyunapp\.com/v1/activity\?'
-      type: 'response'
-      require-body: true
-      max-size: 5242880
-      timeout: 10
-      engine: 'auto'
-    - name: 'ColorfulCloudsWeatherPro'
-      match: '^https://biz\.cyapi\.cn/(?:api/v1/user_detail|p/v1/vip_info|v2/user)'
-      type: 'response'
-      require-body: true
-      max-size: 5242880
-      timeout: 10
-      engine: 'auto'
-    - name: 'ColorfulCloudsWeatherPro'
-      match: '^https://wrapper\.cyapi\.cn/v1/activity\?'
-      type: 'response'
-      require-body: true
-      max-size: 5242880
-      timeout: 10
-      engine: 'auto'
-
-script-providers:
-  ColorfulCloudsWeatherPro:
-    url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/ColorfulCloudsWeatherPro.js'
-    interval: 86400
+  body-rewrite:
+    # 信息流广告卡片（AD20-AD32 / C01）剔除并连续重排 order，同时清除搜索推荐推广
+    - '^https://starplucker\.cyapi\.cn/v\d+/config(?:\?.*)?$ response-jq if (${args.clean_ad_cards} and type == "object") then del(.search_suggestions) | (if (.pic_page_card_orders | type) == "array" then .pic_page_card_orders |= ([.[] | select((type != "object") or (((.name? // "") | tostring | test("^(?:AD[0-9]+|C01)"; "i")) | not))] | to_entries | map(.key as $i | .value | if (type == "object" and has("order")) then .order = ($i + 1) else . end)) else . end) | (if (.map_page_card_orders | type) == "array" then .map_page_card_orders |= ([.[] | select((type != "object") or (((.name? // "") | tostring | test("^(?:AD[0-9]+|C01)"; "i")) | not))] | to_entries | map(.key as $i | .value | if (type == "object" and has("order")) then .order = ($i + 1) else . end)) else . end) else . end'
+    # 底栏控制项（type_id=A03：隐藏天气助手/彩云AI/主页图标）
+    - '^https://(?:wrapper\.cyapi\.cn|(?:api|cdn-w)\.caiyunapp\.com)/v\d+/activity\?(?:.*&)?type_id=A03(?:&|$) response-jq if (${args.clean_activity_promo} and type == "object") then (if has("interval") then .interval = 2592000 else . end) | (if (.activities | type) == "array" then .activities |= map(if (type == "object" and has("feature") and .feature != null) then .feature = false else . end) else . end) else . end'
+    # 其他活动推广卡（剔除 guide_svip/invite_svip/identity_tag 等推广项，清空非业务活动 items，保留 rainfall_fcst、A02 与 A03）
+    - '^https://(?:wrapper\.cyapi\.cn|(?:api|cdn-w)\.caiyunapp\.com)/v\d+/activity\? response-jq ["guide_svip","invite_svip","identity_tag","ads","ad","banner","promotion"] as $drop | if (${args.clean_activity_promo} and type == "object" and (.activities | type) == "array") then .activities |= map(select((type != "object") or has("feature") or (((.name? // "") | tostring | ascii_downcase) as $n | ($drop | index($n)) == null)) | if (type == "object" and (has("feature") | not) and ((.name? // "") != "rainfall_fcst") and (.items | type) == "array") then .items = [] else . end) else . end'
