@@ -34,6 +34,7 @@
 | 番茄小说去广告 | 通用 | 50 条域名拦截（广告 SDK / 埋点上报 / 素材下发 / 抖音引流），全部 `no-track`；**不做 MitM 与改写**——该 App 有证书校验，一开 MitM 就断网 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DragonRead.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/DragonRead.stoverride) |
 | Trakt 增强 | Stash 3.7+ | DemoJameson Loon 插件移植：页面与海报中文化、历史剧集按剧合并、详情页 Forward/Infuse/Rex 跳转；12 项原生参数，13 条脚本路由，脚本每日同步上游 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Trakt.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Trakt.stoverride) |
 | 腾讯视频净化 | iOS/tvOS 3.2.5+ | 开屏/暂停/底部推荐广告过滤；脚本每日自动同步上游 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/TxvideoAD.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/TxvideoAD.stoverride) |
+| 优酷视频 去广告 | Stash 3.7+ | 全场景去广告与界面净化（纯 Stash 原生声明式 + 原创 `YoukuPure.js`），内置 47 项原生参数与 App 内开关面板，含 Orange 云控接管、AMDC/直连 IP/QUIC 防绕过，需 MitM | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/YoukuVideo.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/YoukuVideo.stoverride) |
 | Telegram 链接跳转 | Stash 3.7+ | t.me 等链接 307 跳转至所选 Telegram 客户端，3 项原生参数 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Telegram.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Telegram.stoverride) |
 | 京东去广告 + 比价 | Stash 3.7+ | 原生 `mock` + `response-jq` 去广告与慢慢买历史价格，6 项原生参数 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/JingDong.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/JingDong.stoverride) |
 | 虎扑去广告 | iOS/tvOS 2.8+ | Stash 原生 jq，不依赖远程脚本；勿与其他虎扑规则叠加 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/HuPu.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/HuPu.stoverride) |
@@ -66,6 +67,7 @@
 - **Pinterest**：纯 `body-rewrite`，需信任 MitM CA，无参数。只剔除 `is_promoted` 显式为 `true`/`"true"` 的条目；字段缺失或为 `null` 时保留，避免 Pinterest 改字段后整条瀑布流被清空。若广告又出现，先在 Stash 连接记录里确认接口路径是否已从 `/v3/feeds/home/` 变更。
 - **iRingo Location**：把「基于网络的地区检测」结果固定为所选国家/地区代码，`AUTO` 表示保留 Apple 原始返回。需信任 MitM CA。覆写自带一条 `DOMAIN,gspe1-ssl.ls.apple.com,DIRECT` 规则。**脚本只在响应 `Content-Type` 属于 XML/plist 族时改写 `/pep/gcc`**（`text/plain` 不触发），这是上游实现的分支条件；定位没变化时先在连接记录里确认该请求的响应类型与域名。脚本已固定在 v4.3.2，不会跟随上游（上游已移除定位功能）。
 - **腾讯视频**：首次使用需卸载重装 App，并冷启动 2–3 次；脚本每 24 小时自动拉取，无需手动更新。
+- **优酷视频**：v3.0.0 为纯 Stash 原生原创重构版，需要信任 MitM CA；首次启用后请彻底退出并冷启动优酷 App 至少 2 次，让 Orange 云控接管与本地配置生效。内置 47 项 Stash 原生参数，同时可在优酷 App「我的 → 资产 · 服务 → Youku」打开内嵌开关面板与 Stash 表单双向同步（以最后修改一端为准；修改后请重启优酷 App 确保全部生效）。若不想在 App 内显示该入口，可在 Stash 参数表单关闭「显示 App 内「Youku」开关面板入口」。
 - **京东**：保持「获取慢慢买 Cookie」参数开启，在慢慢买 App「我的」页刷新一次即可获取 Cookie。
 - **usAge Pro**：需信任 MitM CA；启用后彻底结束 App 再重新打开。脚本由云端拉取、每 24 小时自动更新，无需手动改本地文件；与其他同名脚本（`usage-pro`）不要重复启用。
 - **Reven**：需信任 MitM CA；Adapty 需卸载重装 App 才生效。解锁后报错或闪退的 App（如 Filebar），把它的 UA 关键词填进「跳过指定 App」，多个用英文逗号分隔，填 `-` 表示全解锁；lifetime 没解成功时把「注入策略」换成 `lifetime_sub` 再试。不要与 Loon 版插件同时启用。
