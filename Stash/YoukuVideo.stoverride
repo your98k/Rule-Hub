@@ -1,5 +1,5 @@
 name: '优酷视频 去广告'
-desc: '优酷全场景去广告与界面净化，内置 47 项原生开关及 App 内配置面板，含云控接管与防绕过，需 MitM（首次启用请冷启动两次）。'
+desc: '优酷全场景去广告与界面净化，内置 47 项原生开关及 App 内面板，含云控接管与防绕过，需 MitM，卸载重装后冷启动至少 2 次生效。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id336141475'
