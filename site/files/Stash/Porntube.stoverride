@@ -1,11 +1,11 @@
 name: 'Porntube VIP 解锁（Stash 参数版）'
 desc: 'Porntube VIP 解锁与去广告，四脚本版。'
 author: 'your98k'
-homepage: 'https://github.com/Yu9191/Rewrite'
+homepage: 'https://github.com/your98k/Rule-Hub'
 icon: 'https://raw.githubusercontent.com/fishdown/Icon/master/app/porntube.png'
 category: '影音'
-date: '2026-11-14'
-version: '2.0.0'
+date: '2026-12-21'
+version: '3.0.0'
 
 arguments-version: 1
 arguments:
@@ -48,7 +48,7 @@ arguments:
   scheme:
     type: input
     title: 自定义 scheme
-    description: 仅作为网页『自定义』输入框的初始值；none 或留空表示不预填。真正生效的 Scheme 在网页里填写并点保存。含 = 的会被参数解析截断。
+    description: 仅作为网页『自定义』输入框的初始值；none 或留空表示不预填。真正生效的 Scheme 在网页里填写并点保存。
     default: 'none'
     max-length: 512
   encode:
@@ -73,6 +73,8 @@ arguments:
         label: 'yes'
       - value: 'no'
         label: 'no'
+
+
 
 http:
   mitm:
@@ -135,37 +137,444 @@ http:
       require-body: true
       max-size: 1048576
       timeout: 10
+      argument: '{"logLevel":${args.logLevel|json}}'
     - name: 'porntube-api'
       match: '^https?://v2\.(?:cdn199\.com|kekecdn\.net|luchu\.org|madou\.ws|papapa\.biz|tianmtv\.com|xiaoshuo\.info|xiaoshuo\.la)/js'
       type: response
       require-body: true
-      binary-mode: true
       max-size: 5242880
       timeout: 10
-      argument: 'logLevel=${args.logLevel}&player=${args.player}&scheme=${args.scheme}&encode=${args.encode}&jump=${args.jump}'
+      argument: '{"logLevel":${args.logLevel|json},"player":${args.player|json},"scheme":${args.scheme|json},"encode":${args.encode|json},"jump":${args.jump|json}}'
     - name: 'porntube-page-request'
       match: '^https?://(?:porntube\.(?:cool|fit|site|store)|91porn\.(?:coach|top|band|name|plus|porn|red|sex)|91pornny\.com|91\.wtf|91forum\.com|91dabiaojie\.com|91zpc\.(?:app|pro|org|co|com)|chineseselfie\.(?:com|net|org)|xchina\.(?:day|cloud|plus|tube|cool|red)|xasian\.org|theporny\.com|madoumedia\.org|1024(?:videos|movies)\.com|bdsmzoo\.com|pornshop\.one|pilipili\.cool|dsdav\.net|x91\.club|x91porn\.com|chinesebdsm\.\w+)/(?:video/[^/?]+|videos\?|videos$|$|\?)'
       type: request
       timeout: 5
+      argument: '{"logLevel":${args.logLevel|json}}'
     - name: 'porntube-frontend'
       match: '^https?://(?:porntube\.(?:cool|fit|site|store)|91porn\.(?:coach|top|band|name|plus|porn|red|sex)|91pornny\.com|91\.wtf|91forum\.com|91dabiaojie\.com|91zpc\.(?:app|pro|org|co|com)|chineseselfie\.(?:com|net|org)|xchina\.(?:day|cloud|plus|tube|cool|red)|xasian\.org|theporny\.com|madoumedia\.org|1024(?:videos|movies)\.com|bdsmzoo\.com|pornshop\.one|pilipili\.cool|dsdav\.net|x91\.club|x91porn\.com|chinesebdsm\.\w+)/(?:video/[^/?]+|videos\?|videos$|$|\?|porntube-scheme\?)'
       type: response
       require-body: true
-      binary-mode: true
       max-size: 10485760
       timeout: 10
-      argument: 'scheme=${args.scheme}'
+      argument: '{"logLevel":${args.logLevel|json},"player":${args.player|json},"scheme":${args.scheme|json},"encode":${args.encode|json},"jump":${args.jump|json}}'
 
 script-providers:
   porntube-request:
-    url: 'https://raw.githubusercontent.com/Yu9191/Rewrite/refs/heads/main/porntube/dist/porntube-request.js'
-    interval: 31536000
+    payload: |
+      (function () {
+        var headers = $request.headers || {};
+        var outHeaders = null;
+        var authKey = null;
+        for (var k in headers) if (/^authorization$/i.test(k)) authKey = k;
+        if (authKey) {
+          var hv = String(headers[authKey] || '');
+          if (/^Bearer\s*(undefined|null)?\s*$/i.test(hv) || !hv.replace(/\s/g, '')) {
+            outHeaders = {};
+            for (var k2 in headers) if (k2 !== authKey) outHeaders[k2] = headers[k2];
+          }
+        }
+        var body = typeof $request.body === 'string' ? $request.body : '';
+        var newBody = null;
+        if (body) {
+          try {
+            var o = JSON.parse(body);
+            if (o && typeof o === 'object') {
+              var ch = false;
+              if (!o.app) { o.app = String(headers.Host || headers.host || (($request.url || '').match(/^https?:\/\/([^\/]+)/) || [])[1] || ''); ch = true; }
+              if (!o.version) { o.version = '260901'; ch = true; }
+              if (o.isStandalone === undefined) { o.isStandalone = false; ch = true; }
+              if (!o.theLink) { o.theLink = 'novaluenull'; ch = true; }
+              if (ch) newBody = JSON.stringify(o);
+            }
+          } catch (e) {}
+        }
+        var ret = {};
+        if (newBody !== null) ret.body = newBody;
+        if (outHeaders !== null) ret.headers = outHeaders;
+        $done(ret);
+      })();
   porntube-api:
-    url: 'https://raw.githubusercontent.com/Yu9191/Rewrite/refs/heads/main/porntube/dist/porntube.js'
-    interval: 31536000
+    payload: |
+      /* CryptoJS-compatible AES-256-CBC(OpenSSL Salted) + MD5 - self contained */
+      var PT = (function () {
+        var MD5_K = [], MD5_S = [];
+        (function () {
+          for (var i = 0; i < 64; i++) MD5_K[i] = (Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000)) | 0;
+          var sh = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+          for (var r = 0; r < 4; r++) for (var j = 0; j < 16; j++) MD5_S[r * 16 + j] = sh[r * 4 + (j % 4)];
+        })();
+        function md5(bytes) {
+          var i;
+          var l = bytes.length;
+          var msg = [];
+          for (i = 0; i < (((l + 8) >> 6) + 1) * 16; i++) msg[i] = 0;
+          for (i = 0; i < l; i++) msg[i >> 2] |= bytes[i] << ((i % 4) * 8);
+          msg[l >> 2] |= 0x80 << ((l % 4) * 8);
+          msg[msg.length - 2] = (l * 8) >>> 0;
+          msg[msg.length - 1] = Math.floor((l * 8) / 0x100000000) >>> 0;
+          var a = 0x67452301, b = 0xefcdab89, c = 0x98badcfe, d = 0x10325476;
+          for (var n = 0; n < msg.length; n += 16) {
+            var M = msg.slice(n, n + 16);
+            var A = a, B = b, C = c, D = d;
+            for (i = 0; i < 64; i++) {
+              var F, g;
+              if (i < 16) { F = (B & C) | (~B & D); g = i; }
+              else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
+              else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+              else { F = C ^ (B | ~D); g = (7 * i) % 16; }
+              var tmp = D; D = C; C = B;
+              var sum = (A + F + MD5_K[i] + M[g]) | 0;
+              var sh = MD5_S[i];
+              B = (B + ((sum << sh) | (sum >>> (32 - sh)))) | 0;
+              A = tmp;
+            }
+            a = (a + A) | 0; b = (b + B) | 0; c = (c + C) | 0; d = (d + D) | 0;
+          }
+          var out = new Uint8Array(16);
+          var w = [a, b, c, d];
+          for (i = 0; i < 4; i++) { out[i * 4] = w[i] & 255; out[i * 4 + 1] = (w[i] >>> 8) & 255; out[i * 4 + 2] = (w[i] >>> 16) & 255; out[i * 4 + 3] = (w[i] >>> 24) & 255; }
+          return out;
+        }
+        function utf8Bytes(str) {
+          var out = [];
+          for (var i = 0; i < str.length; i++) {
+            var c = str.charCodeAt(i);
+            if (c < 0x80) out.push(c);
+            else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 63)); }
+            else if (c < 0xd800 || c >= 0xe000) { out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+            else { i++; c = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff)); out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+          }
+          return new Uint8Array(out);
+        }
+        function utf8Str(bytes) {
+          var s = "", i = 0;
+          while (i < bytes.length) {
+            var c = bytes[i++];
+            if (c < 0x80) s += String.fromCharCode(c);
+            else if (c < 0xe0) s += String.fromCharCode(((c & 31) << 6) | (bytes[i++] & 63));
+            else if (c < 0xf0) s += String.fromCharCode(((c & 15) << 12) | ((bytes[i++] & 63) << 6) | (bytes[i++] & 63));
+            else { var cp = (((c & 7) << 18) | ((bytes[i++] & 63) << 12) | ((bytes[i++] & 63) << 6) | (bytes[i++] & 63)) - 0x10000; s += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff)); }
+          }
+          return s;
+        }
+        function b64ToBytes(b64) {
+          var bin = atob(String(b64).replace(/\s/g, ""));
+          var out = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+          return out;
+        }
+        function bytesToB64(bytes) {
+          var s = "";
+          for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+          return btoa(s);
+        }
+        /* --- GF(256) + SBOX --- */
+        function gmul(a, b) {
+          var p = 0;
+          for (var i = 0; i < 8; i++) {
+            if (b & 1) p ^= a;
+            var hi = a & 0x80; a = (a << 1) & 0xff; if (hi) a ^= 0x1b;
+            b >>= 1;
+          }
+          return p;
+        }
+        function gpow(a, n) { var r = 1; while (n > 0) { if (n & 1) r = gmul(r, a); a = gmul(a, a); n >>= 1; } return r; }
+        var SBOX = new Array(256), INV = new Array(256);
+        (function () {
+          for (var a = 0; a < 256; a++) {
+            var inv = a === 0 ? 0 : gpow(a, 254);
+            var s = inv ^ ((inv << 1) | (inv >> 7)) ^ ((inv << 2) | (inv >> 6)) ^ ((inv << 3) | (inv >> 5)) ^ ((inv << 4) | (inv >> 4)) ^ 0x63;
+            SBOX[a] = s & 0xff; INV[SBOX[a]] = a;
+          }
+        })();
+        /* --- AES-256 key schedule --- */
+        function expandKey(key) {
+          var Nk = 8, Nr = 14, w = new Array(4 * (Nr + 1));
+          for (var i = 0; i < Nk; i++) w[i] = [key[4 * i], key[4 * i + 1], key[4 * i + 2], key[4 * i + 3]];
+          for (i = Nk; i < 4 * (Nr + 1); i++) {
+            var t = w[i - 1].slice(0);
+            if (i % Nk === 0) {
+              t = [SBOX[t[1]] ^ (i / Nk), SBOX[t[2]], SBOX[t[3]], SBOX[t[0]]];
+              // note: Rcon goes on first byte
+              var rc = 1; for (var k = 0; k < (i / Nk) - 1; k++) rc = gmul(rc, 2);
+              t[0] = t[0] ^ 0; // SBOX[t[1]] already includes ; adjust below
+              t = [SBOX[(w[i - 1][1])] ^ rc, SBOX[w[i - 1][2]], SBOX[w[i - 1][3]], SBOX[w[i - 1][0]]];
+            } else if (i % Nk === 4) {
+              t = [SBOX[t[0]], SBOX[t[1]], SBOX[t[2]], SBOX[t[3]]];
+            }
+            w[i] = [w[i - Nk][0] ^ t[0], w[i - Nk][1] ^ t[1], w[i - Nk][2] ^ t[2], w[i - Nk][3] ^ t[3]];
+          }
+          return w;
+        }
+        function addRK(st, w, r) { for (var c = 0; c < 4; c++) for (var rr = 0; rr < 4; rr++) st[c * 4 + rr] ^= w[r * 4 + c][rr]; }
+        function subBytes(st, inv) { for (var i = 0; i < 16; i++) st[i] = inv ? INV[st[i]] : SBOX[st[i]]; }
+        function shiftRows(st, inv) {
+          for (var r = 1; r < 4; r++) {
+            var row = [st[r], st[4 + r], st[8 + r], st[12 + r]];
+            for (var c = 0; c < 4; c++) {
+              var src = inv ? (c - r + 4) % 4 : (c + r) % 4;
+              st[c * 4 + r] = row[src];
+            }
+          }
+        }
+        function mixCols(st, inv) {
+          var M = inv ? [[14, 11, 13, 9], [9, 14, 11, 13], [13, 9, 14, 11], [11, 13, 9, 14]] : [[2, 3, 1, 1], [1, 2, 3, 1], [1, 1, 2, 3], [3, 1, 1, 2]];
+          for (var c = 0; c < 4; c++) {
+            var col = [st[c * 4], st[c * 4 + 1], st[c * 4 + 2], st[c * 4 + 3]];
+            for (var r = 0; r < 4; r++) {
+              var v = 0;
+              for (var k = 0; k < 4; k++) v ^= gmul(col[k], M[r][k]);
+              st[c * 4 + r] = v;
+            }
+          }
+        }
+        function encryptBlock(block, w) {
+          var st = block.slice(0);
+          addRK(st, w, 0);
+          for (var r = 1; r <= 14; r++) {
+            subBytes(st, false); shiftRows(st, false);
+            if (r < 14) mixCols(st, false);
+            addRK(st, w, r);
+          }
+          return st;
+        }
+        function decryptBlock(block, w) {
+          var st = block.slice(0);
+          addRK(st, w, 14);
+          for (var r = 13; r >= 0; r--) {
+            shiftRows(st, true); subBytes(st, true); addRK(st, w, r);
+            if (r > 0) mixCols(st, true);
+          }
+          return st;
+        }
+        function evpKey(passBytes, salt) {
+          // need 48 bytes: key(32) + iv(16), iterative MD5
+          var d = new Uint8Array(0), prev = new Uint8Array(0);
+          while (d.length < 48) {
+            var buf = new Uint8Array(prev.length + passBytes.length + salt.length);
+            buf.set(prev, 0); buf.set(passBytes, prev.length); buf.set(salt, prev.length + passBytes.length);
+            prev = md5(buf);
+            var nd = new Uint8Array(d.length + prev.length); nd.set(d, 0); nd.set(prev, d.length); d = nd;
+          }
+          return { key: d.slice(0, 32), iv: d.slice(32, 48) };
+        }
+        function cbcEncrypt(key, iv, ptBytes) {
+          var pad = 16 - (ptBytes.length % 16);
+          var data = new Uint8Array(ptBytes.length + pad);
+          data.set(ptBytes, 0);
+          for (var i = 0; i < pad; i++) data[ptBytes.length + i] = pad;
+          var w = expandKey(key);
+          var out = new Uint8Array(data.length);
+          var prev = iv;
+          for (var off = 0; off < data.length; off += 16) {
+            var blk = new Uint8Array(16);
+            for (var j = 0; j < 16; j++) blk[j] = data[off + j] ^ prev[j];
+            var enc = encryptBlock(blk, w);
+            out.set(enc, off);
+            prev = enc;
+          }
+          return out;
+        }
+        function cbcDecrypt(key, iv, ctBytes) {
+          var w = expandKey(key);
+          var out = new Uint8Array(ctBytes.length);
+          var prev = iv;
+          for (var off = 0; off < ctBytes.length; off += 16) {
+            var blk = ctBytes.slice(off, off + 16);
+            var dec = decryptBlock(blk, w);
+            for (var j = 0; j < 16; j++) out[off + j] = dec[j] ^ prev[j];
+            prev = blk;
+          }
+          var pad = out[out.length - 1];
+          if (pad < 1 || pad > 16) pad = 0;
+          return out.slice(0, out.length - pad);
+        }
+        function randomSalt() {
+          var salt = new Uint8Array(8);
+          if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(salt);
+          else for (var i = 0; i < 8; i++) salt[i] = Math.floor(Math.random() * 256);
+          return salt;
+        }
+        function decrypt(ctB64, pass) {
+          var raw = b64ToBytes(ctB64);
+          if (raw[0] !== 0x53 || raw[1] !== 0x61 || raw[2] !== 0x6c || raw[3] !== 0x74) throw new Error("not salted");
+          var salt = raw.slice(8, 16), ct = raw.slice(16);
+          var k = evpKey(utf8Bytes(pass), salt);
+          return utf8Str(cbcDecrypt(k.key, k.iv, ct));
+        }
+        function encrypt(text, pass) {
+          var salt = randomSalt();
+          var k = evpKey(utf8Bytes(pass), salt);
+          var ct = cbcEncrypt(k.key, k.iv, utf8Bytes(text));
+          var out = new Uint8Array(16 + ct.length);
+          out.set([0x53, 0x61, 0x6c, 0x74, 0x65, 0x64, 0x5f, 0x5f], 0);
+          out.set(salt, 8); out.set(ct, 16);
+          return bytesToB64(out);
+        }
+        return { md5: md5, decrypt: decrypt, encrypt: encrypt, utf8Bytes: utf8Bytes, utf8Str: utf8Str };
+      })();
+
+      (function () {
+        var t0 = Date.now();
+        var cfg = {};
+        try { cfg = JSON.parse($argument || '{}'); } catch (e) { cfg = {}; }
+        var LEVELS = { off: 0, error: 1, warn: 2, info: 3, debug: 4, all: 5 };
+        var lvl = LEVELS[String(cfg.logLevel || 'info').toLowerCase()];
+        if (lvl === undefined) lvl = 3;
+        function emit(min, text) { if (lvl >= LEVELS[min]) console.log(text); }
+        function finish(body) {
+          emit('info', '🚩 执行结束!');
+          emit('info', '🕛 ' + ((Date.now() - t0) / 1000).toFixed(3) + ' 秒');
+          $done(body || {});
+        }
+        function textOf(b) {
+          if (b === null || b === undefined) return '';
+          if (typeof b === 'string') return b;
+          try {
+            if (typeof Uint8Array !== 'undefined' && b instanceof Uint8Array) return PT.utf8Str(b);
+            if (typeof ArrayBuffer !== 'undefined' && b instanceof ArrayBuffer) return PT.utf8Str(new Uint8Array(b));
+            if (b.buffer && typeof b.byteLength === 'number') return PT.utf8Str(new Uint8Array(b.buffer, b.byteOffset || 0, b.byteLength));
+          } catch (e) {}
+          return String(b);
+        }
+        var raw = textOf($response && $response.body);
+        if (!raw) { finish(); return; }
+        var outer;
+        try { outer = JSON.parse(raw); } catch (e) { finish(); return; }
+        if (!outer || typeof outer.r !== 'string') { finish(); return; }
+        var data;
+        try { data = JSON.parse(PT.decrypt(outer.r, 'xxx')); } catch (e2) { emit('error', '解密失败: ' + e2); finish(); return; }
+
+        var api = '';
+        try {
+          var qb = textOf($request && $request.body);
+          if (qb) { var qo = JSON.parse(qb); if (qo && typeof qo.url === 'string') api = qo.url; }
+        } catch (e3) {}
+
+        var isAds = /^\/getAdsList(\?|$)/.test(api);
+        var isPromos = /^\/getHolidayPromos(\?|$)/.test(api);
+        var isDetail = /^\/sevenVideos\/[^\/?]+/.test(api);
+        var isList = /^\/(?:sevenVideos\?|searchSevenVideos\b|sevenVideoFavs\b)/.test(api);
+        if (!api) {
+          if (Object.prototype.toString.call(data) === '[object Array]') {
+            for (var i = 0; i < data.length; i++) { if (data[i] && data[i].vId) { isList = true; break; } }
+          } else if (data && typeof data === 'object') {
+            if (data.site) isPromos = true;
+            else if (data.list && data.list.length && data.list[0] && data.list[0].location !== undefined) isAds = true;
+            else if (data.m3u8s !== undefined || data.m3u8Type !== undefined || data.m3u8 !== undefined) isDetail = true;
+          }
+        }
+        function head(t) { emit('info', '▼ Response ' + (t || api || '') + ':'); }
+        function line(t) { emit('info', '  ℹ️ ' + t); }
+        var changed = false;
+
+        if (isAds) {
+          if (data && Object.prototype.toString.call(data.list) === '[object Array]') {
+            if (data.list.length > 0) { data.list = []; changed = true; }
+          }
+          head('/getAdsList'); line('ads cleared');
+        } else if (isPromos) {
+          var s = data && data.site;
+          if (s && typeof s === 'object') {
+            if (s.freeViewsNum !== 999999999) { s.freeViewsNum = 999999999; changed = true; }
+            if (s.freeTrialCount !== 999999) { s.freeTrialCount = 999999; changed = true; }
+            if (s.freeTrialCount_posts !== 999999) { s.freeTrialCount_posts = 999999; changed = true; }
+            if (s.views_vip !== 999999999) { s.views_vip = 999999999; changed = true; }
+          }
+          if (data && Object.prototype.toString.call(data.list) === '[object Array]' && data.list.length > 0) { data.list = []; changed = true; }
+          if (changed) { head('/getHolidayPromos'); line('站点配置已解锁'); }
+        } else if (isDetail && data && typeof data === 'object' && Object.prototype.toString.call(data) !== '[object Array]') {
+          var vid = data.id || data.vId || '';
+          if (data.videoType === 'cvideo') { data.videoType = 'tvideo'; changed = true; }
+          if (typeof data.views === 'number' && data.views > 100000) { data.views = 1; changed = true; }
+          if (data.vip === true) { data.vip = false; changed = true; }
+          if (data.downloadable !== true) { data.downloadable = true; changed = true; }
+          if (Object.prototype.toString.call(data.m3u8s) !== '[object Array]') { data.m3u8s = data.m3u8 ? [data.m3u8] : []; changed = true; }
+          else if (data.m3u8s.length === 0 && data.m3u8) { data.m3u8s = [data.m3u8]; changed = true; }
+          var m3u8 = (data.m3u8s && data.m3u8s[0]) || data.m3u8 || '';
+          head('/sevenVideos/' + vid);
+          line('视频已解锁: id=' + vid + ', type=' + data.videoType + ', m3u8=' + m3u8);
+        } else if (isList) {
+          if (Object.prototype.toString.call(data) === '[object Array]') {
+            for (var j = 0; j < data.length; j++) {
+              var v = data[j];
+              if (!v || typeof v !== 'object' || !v.vId) continue;
+              if (v.vip === true) { v.vip = false; changed = true; }
+              if (typeof v.views === 'number' && v.views > 100000) { v.views = 1; changed = true; }
+            }
+          }
+          if (changed) { head(api); line('列表已解锁'); }
+        }
+        if (changed) {
+          head(api || '清单');
+          line('改写完成');
+          try {
+            var out = {};
+            for (var k in outer) if (Object.prototype.hasOwnProperty.call(outer, k)) out[k] = outer[k];
+            out.r = PT.encrypt(JSON.stringify(data), 'xxx');
+            finish({ body: JSON.stringify(out) });
+          } catch (e4) { emit('error', '重新加密失败: ' + e4); finish(); }
+          return;
+        }
+        finish();
+      })();
   porntube-page-request:
-    url: 'https://raw.githubusercontent.com/Yu9191/Rewrite/refs/heads/main/porntube/dist/porntube-page-request.js'
-    interval: 31536000
+    payload: |
+      (function () {
+        var src = $request.headers || {};
+        var out = {};
+        for (var k in src) {
+          if (Object.prototype.hasOwnProperty.call(src, k) && !/^(if-none-match|if-modified-since|if-unmodified-since)$/i.test(k)) out[k] = src[k];
+        }
+        out['Cache-Control'] = 'no-cache';
+        out['Pragma'] = 'no-cache';
+        $done({ headers: out });
+      })();
   porntube-frontend:
-    url: 'https://raw.githubusercontent.com/Yu9191/Rewrite/refs/heads/main/porntube/dist/porntube-frontend.js'
-    interval: 31536000
+    payload: |
+      (function () {
+        var t0 = Date.now();
+        var cfg = {};
+        try { cfg = JSON.parse($argument || '{}'); } catch (e) { cfg = {}; }
+        var LEVELS = { off: 0, error: 1, warn: 2, info: 3, debug: 4, all: 5 };
+        var lvl = LEVELS[String(cfg.logLevel || 'info').toLowerCase()];
+        if (lvl === undefined) lvl = 3;
+        function emit(min, text) { if (lvl >= LEVELS[min]) console.log(text); }
+        var reqUrl = ($request && $request.url) || '';
+        if (/\/porntube-scheme(?:\?|$)/.test(reqUrl)) {
+          var q = {};
+          var qi = reqUrl.indexOf('?');
+          if (qi >= 0) {
+            var parts = reqUrl.slice(qi + 1).split('&');
+            for (var i = 0; i < parts.length; i++) {
+              var kv = parts[i].split('=');
+              var k = decodeURIComponent(kv[0] || '');
+              var v = kv.slice(1).join('=');
+              try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) {}
+              q[k] = v;
+            }
+          }
+          var cur = '';
+          try { cur = $persistentStore.read('porntube_scheme') || ''; } catch (e2) {}
+          var nv = (q.scheme || '').trim();
+          if (nv) { try { $persistentStore.write(nv, 'porntube_scheme'); } catch (e3) {} cur = nv; }
+          emit('info', '💾 自定义 Scheme 已更新');
+          $done({ body: JSON.stringify({ ok: true, scheme: cur }) });
+          return;
+        }
+        var body = $response && $response.body;
+        if (typeof body !== 'string' || body.length < 100 || !/<html/i.test(body)) { $done({}); return; }
+        var saved = '';
+        try { saved = $persistentStore.read('porntube_scheme') || ''; } catch (e4) {}
+        var argScheme = (cfg.scheme && cfg.scheme !== 'none') ? String(cfg.scheme).trim() : '';
+        if (argScheme === 'none') argScheme = '';
+        var injCfg = { player: cfg.player || 'lenna', encode: cfg.encode || 'default', jump: cfg.jump || 'no', scheme: saved || argScheme };
+        var pageSrc = "(function () {\n  if (window.__PT_INJECTED__) return;\n  window.__PT_INJECTED__ = true;\n  var CFG = __PT_CFG__;\n  var SCHEME = CFG.scheme || '';\n  try { if (!SCHEME) SCHEME = localStorage.getItem('pt_scheme') || ''; } catch (e) {}\n  var LIST_TYPES = { hot: 1, recent: 1, vip: 1, taiwan: 1, high: 1, japan: 1, myfavs: 1, myvisits: 1 };\n  var PLAYERS = {\n    'lenna': { label: 'lenna', tpl: 'lenna://x-callback-url/play?url={url}' },\n    'SenPlayer': { label: 'SenPlayer', tpl: 'senplayer://x-callback-url/play?url={url}' },\n    'SenPlayer-dl': { label: 'SenPlayer-dl', tpl: 'senplayer://x-callback-url/download?url={url}' },\n    'Infuse': { label: 'Infuse', tpl: 'infuse://x-callback-url/play?url={url}' },\n    'Fileball': { label: 'Fileball', tpl: 'fileball://x-callback-url/play?url={url}' },\n    'VidHub': { label: 'VidHub', tpl: 'vidhub://x-callback-url/play?url={url}' },\n    'IINA': { label: 'IINA', tpl: 'iina://weblink?url={url}' },\n    'Alook': { label: 'Alook', tpl: 'alook://open?url={url}' },\n    'VLC': { label: 'VLC', tpl: 'vlc-x-callback://x-callback-url/stream?url={url}' },\n    'KMPlayer': { label: 'KMPlayer', tpl: 'kmplayer://x-callback-url/play?url={url}' },\n    'NPlayer': { label: 'NPlayer', tpl: '' },\n    'Safari': { label: 'Safari', tpl: '' }\n  };\n  var QUICK = ['lenna', 'SenPlayer', 'Infuse', 'VLC'];\n  if (CFG.player && PLAYERS[CFG.player] && QUICK.indexOf(CFG.player) < 0) QUICK.unshift(CFG.player);\n\n  function toast(msg) {\n    var t = document.getElementById('pt-toast');\n    if (!t) {\n      t = document.createElement('div');\n      t.id = 'pt-toast';\n      t.setAttribute('style', 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:8px 14px;border-radius:10px;font:13px -apple-system,sans-serif;z-index:2147483002;pointer-events:none;transition:opacity .2s;');\n      document.body.appendChild(t);\n    }\n    t.textContent = msg;\n    t.style.opacity = '1';\n    if (t.__timer) clearTimeout(t.__timer);\n    t.__timer = setTimeout(function () { t.style.opacity = '0'; }, 1800);\n  }\n  function currentId() {\n    var m = /^\\/video\\/([A-Za-z0-9_-]+)\\/?$/.exec(location.pathname || '');\n    if (!m) return '';\n    return LIST_TYPES[m[1]] ? '' : m[1];\n  }\n  function findIn(o, depth) {\n    if (!o || depth > 6) return '';\n    if (typeof o === 'string') return '';\n    if (Object.prototype.toString.call(o) === '[object Array]') {\n      for (var i = 0; i < o.length; i++) { var a = findIn(o[i], depth + 1); if (a) return a; }\n      return '';\n    }\n    if (typeof o === 'object') {\n      if (typeof o.contentUrl === 'string' && /^https?:\\/\\//.test(o.contentUrl)) return o.contentUrl;\n      for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) { var b = findIn(o[k], depth + 1); if (b) return b; }\n    }\n    return '';\n  }\n  function findM3u8() {\n    var els = document.querySelectorAll('script[type=\"application/ld+json\"]');\n    for (var i = 0; i < els.length; i++) {\n      try { var u = findIn(JSON.parse(els[i].textContent || ''), 0); if (u) return u; } catch (e) {}\n    }\n    var v = document.querySelector('#player1') || document.querySelector('video');\n    if (v) {\n      var s = v.currentSrc || v.src || '';\n      if (/^https?:\\/\\//i.test(s) && /\\.m3u8(\\?|$)/i.test(s)) return s;\n      var inner = v.querySelector && v.querySelector('video');\n      if (inner && inner.src && /\\.m3u8(\\?|$)/i.test(inner.src)) return inner.src;\n    }\n    try {\n      var vjs = window.videojs;\n      if (vjs && vjs.getPlayer) {\n        var pl = vjs.getPlayer('player1');\n        if (pl) {\n          var cs = '';\n          try { cs = (pl.currentSrc && pl.currentSrc()) || ''; } catch (e2) {}\n          if (/^https?:\\/\\//i.test(cs) && /\\.m3u8(\\?|$)/i.test(cs)) return cs;\n          try { var src = pl.src && pl.src(); if (typeof src === 'string' && /^https?:\\/\\//i.test(src)) return src; if (src && src.src) return src.src; } catch (e3) {}\n        }\n      }\n    } catch (e4) {}\n    try {\n      var es = performance.getEntriesByType('resource') || [];\n      for (var j = es.length - 1; j >= 0; j--) {\n        var n = es[j].name || '';\n        if (/^https?:\\/\\//i.test(n) && /\\.m3u8(\\?|$)/i.test(n)) return n;\n      }\n    } catch (e5) {}\n    return '';\n  }\n  function enc(u) { return CFG.encode === 'no' ? u : encodeURIComponent(u); }\n  function buildUrl(name, m3u8) {\n    if (!m3u8) return '';\n    if (name === 'Safari') return m3u8;\n    if (name === 'NPlayer') return m3u8.replace(/^(https?):\\/\\//i, function (m, sc) { return 'nplayer-' + sc + '://'; });\n    var p = PLAYERS[name];\n    if (!p || !p.tpl) return '';\n    return p.tpl.replace('{url}', enc(m3u8));\n  }\n  function buildCustom(tpl, m3u8) {\n    if (!tpl || !m3u8) return '';\n    var e = enc(m3u8);\n    if (tpl.indexOf('{url}') >= 0) return tpl.split('{url}').join(e);\n    if (CFG.encode === 'no') return tpl + m3u8;\n    return tpl + encodeURIComponent(m3u8);\n  }\n  function openUrl(u) {\n    if (!u) { toast('视频地址获取中，请稍候重试'); return; }\n    try { location.href = u; } catch (e) { toast('无法打开：' + u); }\n  }\n  function webPlay() {\n    var v = document.querySelector('#player1 video') || document.getElementById('player1') || document.querySelector('video');\n    if (v && v.tagName !== 'VIDEO') v = v.querySelector('video');\n    if (!v) { toast('未找到网页播放器'); return; }\n    try { v.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}\n    try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e2) {}\n  }\n  function copyText(txt) {\n    try {\n      var ta = document.createElement('textarea');\n      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';\n      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);\n      toast('已复制');\n    } catch (e) { toast('复制失败'); }\n  }\n  var state = { id: '', m3u8: '', editOpen: false, jumped: '' };\n  function saveScheme() {\n    var inp = document.getElementById('pt-scheme-input');\n    var val = (inp && inp.value || '').trim();\n    if (!val) { toast('留空不覆盖'); return; }\n    SCHEME = val;\n    try { localStorage.setItem('pt_scheme', val); } catch (e) {}\n    try {\n      fetch('/porntube-scheme?scheme=' + encodeURIComponent(val), { credentials: 'omit' })\n        .then(function (r) { return r.text(); })\n        .then(function () { toast('已保存'); })\n        .catch(function () { toast('已保存到本地'); });\n    } catch (e2) { toast('已保存到本地'); }\n  }\n  function act(kind) {\n    if (kind === 'web') { webPlay(); return; }\n    if (kind === 'edit') { state.editOpen = !state.editOpen; render(); return; }\n    if (kind === 'save') { saveScheme(); return; }\n    if (kind === 'copy') { copyText(state.m3u8 || ''); return; }\n    if (kind === 'custom-open') {\n      var inp = document.getElementById('pt-scheme-input');\n      var v = ((inp && inp.value) || SCHEME || '').trim();\n      if (!v) { toast('请先填写自定义 Scheme'); return; }\n      openUrl(buildCustom(v, state.m3u8)); return;\n    }\n    if (kind === 'custom') {\n      if (SCHEME) { openUrl(buildCustom(SCHEME, state.m3u8)); }\n      else { state.editOpen = !state.editOpen; render(); }\n      return;\n    }\n    openUrl(buildUrl(kind, state.m3u8));\n  }\n  function btn(label, kind, extra) {\n    return '<button type=\"button\" data-act=\"' + kind + '\"' + (extra || '') + ' style=\"margin:0 4px 4px 0;padding:7px 11px;border:0;border-radius:8px;background:#2c2c31;color:#fff;font:13px -apple-system,sans-serif;line-height:1.2;\">' + label + '</button>';\n  }\n  function render() {\n    var bar = document.getElementById('pt-bar');\n    var edit = document.getElementById('pt-edit');\n    if (!bar) return;\n    var html = btn('网页播放', 'web') + btn('复制', 'copy');\n    for (var i = 0; i < QUICK.length; i++) html += btn(PLAYERS[QUICK[i]].label, QUICK[i]);\n    html += btn('自定义', 'custom') + btn('设置', 'edit');\n    bar.innerHTML = html;\n    if (edit) {\n      edit.style.display = state.editOpen ? 'flex' : 'none';\n      var inp = document.getElementById('pt-scheme-input');\n      if (inp && document.activeElement !== inp) inp.value = SCHEME || '';\n    }\n  }\n  function ensurePanel() {\n    if (document.getElementById('pt-panel')) return;\n    var p = document.createElement('div');\n    p.id = 'pt-panel';\n    p.setAttribute('style', 'position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:2147483001;display:flex;justify-content:center;pointer-events:none;');\n    p.innerHTML = '<div style=\"pointer-events:auto;max-width:94vw;background:rgba(18,18,20,.92);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:7px 8px;box-shadow:0 6px 24px rgba(0,0,0,.4);\">'\n      + '<div id=\"pt-bar\" style=\"display:flex;flex-wrap:wrap;align-items:center;\"></div>'\n      + '<div id=\"pt-edit\" style=\"display:none;align-items:center;gap:6px;margin-top:4px;\">'\n      + '<input id=\"pt-scheme-input\" type=\"text\" inputmode=\"url\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"如 infuse://x-callback-url/play?url={url}\" style=\"flex:1;min-width:0;width:56vw;padding:7px 8px;border:0;border-radius:8px;background:#1c1c1f;color:#fff;font:12px -apple-system,sans-serif;\">'\n      + '<button type=\"button\" data-act=\"save\" style=\"padding:7px 10px;border:0;border-radius:8px;background:#3a6ff7;color:#fff;font:13px -apple-system,sans-serif;\">保存</button>'\n      + '<button type=\"button\" data-act=\"custom-open\" style=\"padding:7px 10px;border:0;border-radius:8px;background:#2c2c31;color:#fff;font:13px -apple-system,sans-serif;\">打开</button>'\n      + '</div></div>';\n    document.body.appendChild(p);\n    p.addEventListener('click', function (ev) {\n      var el = ev.target;\n      while (el && el !== p && !(el.getAttribute && el.getAttribute('data-act'))) el = el.parentNode;\n      if (el && el !== p && el.getAttribute) { ev.preventDefault(); act(el.getAttribute('data-act')); }\n    });\n  }\n  function tick() {\n    var id = currentId();\n    var panel = document.getElementById('pt-panel');\n    if (!id) { if (panel) panel.style.display = 'none'; state.id = ''; state.m3u8 = ''; return; }\n    ensurePanel();\n    panel = document.getElementById('pt-panel');\n    panel.style.display = 'flex';\n    if (state.id !== id) { state.id = id; state.m3u8 = ''; state.jumped = ''; }\n    if (!state.m3u8) state.m3u8 = findM3u8();\n    if (!panel.getAttribute('data-ready')) { render(); panel.setAttribute('data-ready', '1'); }\n    var list = document.getElementById('pt-list-ct');\n    if (list) list.textContent = state.m3u8 ? '已发现视频地址' : '等待视频地址…';\n    if (CFG.jump === 'yes' && state.m3u8 && state.jumped !== id) {\n      try {\n        if (sessionStorage.getItem('pt_jump_' + id) === '1') { state.jumped = id; return; }\n        sessionStorage.setItem('pt_jump_' + id, '1');\n      } catch (e) {}\n      state.jumped = id;\n      var chosen = CFG.player || 'lenna';\n      if (chosen === 'custom' || !PLAYERS[chosen]) { if (SCHEME) openUrl(buildCustom(SCHEME, state.m3u8)); }\n      else openUrl(buildUrl(chosen, state.m3u8));\n    }\n  }\n  try { window.__PT__ = { cfg: CFG, state: state, buildUrl: buildUrl, buildCustom: buildCustom, openUrl: openUrl }; } catch (e0) {}\n  setInterval(tick, 600);\n  tick();\n})();\n";
+        var page = pageSrc.replace('__PT_CFG__', JSON.stringify(injCfg).replace(/</g, '\\u003c'));
+        var tag = '<script id="pt-injected">\n' + page + '\n<' + '/script>';
+        var idx = body.lastIndexOf('</body>');
+        if (idx >= 0) body = body.slice(0, idx) + tag + body.slice(idx);
+        else body = body + tag;
+        emit('info', '注入播放器按钮: scheme=' + (saved || '(未设置)') + ', player=' + injCfg.player);
+        $done({ body: body });
+      })();
