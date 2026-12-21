@@ -35,7 +35,7 @@ Stash →「覆写」→「＋」→「从 URL 下载」，粘贴下表的 Raw �
 | 腾讯视频净化 | iOS/tvOS 3.2.5+ | 开屏/暂停/推荐广告过滤 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/TxvideoAD.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/TxvideoAD.stoverride) |
 | 优酷视频 去广告 | Stash 3.7+ | 全场景去广告与界面净化，47 项参数（需重装 App 并冷启 2 次） | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/YoukuVideo.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/YoukuVideo.stoverride) |
 | Telegram 链接跳转 | Stash 3.7+ | t.me 链接跳转指定客户端 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Telegram.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Telegram.stoverride) |
-| 京东去广告 + 比价 | Stash 3.7+ | 去广告 + 慢慢买历史价格 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/JingDong.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/JingDong.stoverride) |
+| 京东去广告 + 比价 | Stash 3.7+ | 京东/京东外卖全场景去广告 + App 内面板 + 慢慢买比价，15 项参数 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/JingDong.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/JingDong.stoverride) |
 | 虎扑去广告 | iOS/tvOS 2.8+ | 原生 jq 去广告，勿叠加同类规则 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/HuPu.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/HuPu.stoverride) |
 | 百度地图去广告 | Stash 3.7+ | 开屏/营销/周边净化（需签名 IPA） | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BaiduMap.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/BaiduMap.stoverride) |
 | 高德地图去广告 | Stash 3.7+ | 净化开屏/首页/打车等，6 项参数，含 QUIC/直连 IP 防绕过 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Amap.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Amap.stoverride) |
@@ -63,7 +63,7 @@ Stash →「覆写」→「＋」→「从 URL 下载」，粘贴下表的 Raw �
 - **银行金融 防 VPN 检测**：需在 Stash 开「仅使用 Tunnel 代理」，建设银行无效。
 - **百度地图**：需去 SSL Pinning 的签名 IPA，App Store 原版无效。
 - **DNS 防泄漏**：先在参数里填「DNS 出口」（配置里存在的节点或策略组名），详见 [新手教程](docs/DNSLeakGuard-新手教程.md) / [设置与验证](docs/DNSLeakGuard.md)。
-- **京东**：保持「获取慢慢买 Cookie」开启，到慢慢买 App「我的」页刷新一次。
+- **京东**：已整合京东与京东外卖全场景净化（勿再叠加 `JingdongWaimai.stoverride`）；可在「我的 → 设置 → 去广告设置」开关，底栏「东东」在「设置 → 通用 → APP底部AI入口」关闭；首次若留缓存请开覆写重装冷启一次；比价保持「获取慢慢买 Cookie」开启，到慢慢买 App「我的」页刷新一次。
 - **腾讯视频**：首次使用需卸载重装 App，并冷启动 2–3 次。
 - **优酷视频**：首次启用需卸载重装 App，进首页等 3–5 秒后冷启动至少 2 次。
 - **iRingo Location**：固定用 v4.3.2（新版已删定位改写，原版空跑）。
