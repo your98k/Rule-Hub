@@ -159,13 +159,13 @@ http:
 script-providers:
   porntube-request:
     url: 'https://raw.githubusercontent.com/Yu9191/Rewrite/refs/heads/main/porntube/dist/porntube-request.js'
-    interval: 86400
+    interval: 31536000
   porntube-api:
     url: 'https://raw.githubusercontent.com/Yu9191/Rewrite/refs/heads/main/porntube/dist/porntube.js'
-    interval: 86400
+    interval: 31536000
   porntube-page-request:
     url: 'https://raw.githubusercontent.com/Yu9191/Rewrite/refs/heads/main/porntube/dist/porntube-page-request.js'
-    interval: 86400
+    interval: 31536000
   porntube-frontend:
     url: 'https://raw.githubusercontent.com/Yu9191/Rewrite/refs/heads/main/porntube/dist/porntube-frontend.js'
-    interval: 86400
+    interval: 31536000
