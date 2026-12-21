@@ -1,4 +1,13 @@
 
+/*
+ * 腾讯视频净化 · Stash 脚本（your98k/Rule-Hub，v2.2.0）
+ * 处理范围：
+ *   i.video.qq.com          tRPC 帧：请求侧改名屏蔽广告接口；响应侧清理信息流/个人中心/频道栏，并把开屏排期改成空排期
+ *   (t)pbaccess.video.qq.com 同上，另支持按 URL 路径直出的裸 PB 响应
+ *   iacc.qq.com             JCE 信封（贴片/暂停/青少年弹窗/开屏/QAD 配置）与信封里套着的 tRPC 开屏帧
+ *   config.ab.qq.com        GetTabRemoteConfig 关 QUIC/NAC/HTTPDNS 与 QAD 开屏超时；GetTabToggle 打开「禁止开屏」总开关
+ *   rdelivery.qq.com        tab_gray 置 false，让远程开关回落到上面的明文通道
+ */
 (() => {
   /* 参数：drop_more 隐藏个人中心「更多功能」（默认 1） */
   function readOpts(raw) {
@@ -20,8 +29,8 @@
   const AD_MODULE_IDS = ["outerPaster"];
   const FEED_MODULE_TAGS = ["waterfall_feeds_module_mergeid"];
   const MARKERS = ["AdFeedInfo", "AdResponseInfo", "InnerAd", "LoadingConfig", "PreloadResourceInfo", "_ad", "teenager_popup_ctrl"].concat(DROP_MODULES);
+  // GetSplashPreload 不在这里：请求被改名后服务端报错，App 会继续用磁盘里的旧排期；改由响应侧写入空排期覆盖本地缓存
   const BLOCK_FUNCS = [
-    "/trpc.business_splash.ad_ssp_splash.splashService/GetSplashPreload",
     "/trpc.business_splash.ad_ssp_splash.splashService/GetSplashRealtimePoll",
     "/trpc.business_inside_video.ad_ssp_time_point.push_ad_point/GetPushAd",
     "/trpc.business_inside_video.ad_ssp_time_point.push_ad_point/GetPushAdPoint",
@@ -36,6 +45,12 @@
     "/trpc.video_pay_ffgn.vipcenter.VCUpgradeDialogService/getUpgradeDialogData",
     "/trpc.activity.memberExperience.ActivityTcp/getHomeGrowPopupUrl",
     "/trpc.reward_ad_ssp.reward_judgment.pendant/GetRewardPendant",
+    "/trpc.reward_ad_ssp.reward_ad_ssp_service.adService/GetFollowHeartRewardAdInfo",
+    "/trpc.reward_ad_ssp.reward_judgment.reward_free_mode/GetRewardEntranceInfo",
+    "/trpc.promotion.adapter.adapter/GetFloatActivity",
+    "/trpc.growth_raptor.generic_task.GenericTask/BatchQueryBizAdInfos",
+    "/trpc.growth_raptor.generic_task.GenericTask/BatchPullDynamicVideoAdInfos",
+    "/trpc.growth_raptor.generic_task.GenericTask/BatchPullBizAdInfosForWeb",
     "/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetPersonalCenterAdData"
   ];
   const JCE_TEEN_CONFIG = 89738;
@@ -345,7 +360,14 @@
     }
     return level;
   }
-  function adBlock(b, k) { return k.some(x => x.f === 4 && x.w === 2 && anyName(b, x.vs, x.e) === "AdFeedInfo"); }
+  // 一个块里只要 3/4 号字段装着广告类 Any，就把这个块算作广告块
+  function adBlock(b, k) {
+    for (const x of k) {
+      if ((x.f !== 3 && x.f !== 4) || x.w !== 2) continue;
+      if (AD_ANY.indexOf(anyName(b, x.vs, x.e)) >= 0) return true;
+    }
+    return false;
+  }
   function adAtPath(b, kids) { return blocksAt(b, kids).some(k => adBlock(b, k)); }
   function adOnlyAtPath(b, kids) {
     const l = blocksAt(b, kids);
@@ -367,12 +389,23 @@
     if (f1 && f2 && f2.e - f2.vs > 3 && f2.e - f2.vs < 64) {
       const t = ascii(b, f2.vs, f2.e), id = ascii(b, f1.vs, f1.e);
       if (t && id && DROP_MODULES.indexOf(t) >= 0 && /\.\d+\.\d+$/.test(id)) return true;
-      if (t && id !== null && /^[a-z0-9_]+$/.test(t) && /(^ad_|_ad_|_ad$)/.test(t) && (id === "" || /\.\d+\.\d+$/.test(id))) return true;
+      if (t && id !== null && adModuleName(t) && adModuleId(id)) return true;
+      if (id && /^(?:ad_block_\d+|mod_adfeed)$/.test(id) && has("AdFeedInfo", x.vs, x.e)) return true;
     }
+    if (x.f === 1 && adBlock(b, kids)) return true;
     if ((!f1 || f1.e === f1.vs || AD_MODULE_IDS.indexOf(ascii(b, f1.vs, f1.e)) >= 0) && has("AdFeedInfo", x.vs, x.e) && adAtPath(b, kids)) return true;
     const f6 = kids.find(k => k.f === 6 && k.w === 2);
     if (f6 && FEED_MODULE_TAGS.indexOf(ascii(b, f6.vs, f6.e)) >= 0 && has("AdFeedInfo", x.vs, x.e) && adOnlyAtPath(b, kids)) return true;
     return false;
+  }
+  // 模块名：ad_xxx / xxx_ad_xxx / xxx_ad / mod_adxxx / xxxadfeed
+  function adModuleName(t) {
+    if (!/^[a-z0-9_]+$/.test(t)) return false;
+    return t.startsWith("ad_") || t.endsWith("_ad") || t.indexOf("_ad_") >= 0 || t.startsWith("mod_ad") || t.endsWith("adfeed");
+  }
+  // 模块 ID：空、带 .数字.数字 尾巴、或者本身就是 ad_block_ / mod_ad 开头
+  function adModuleId(id) {
+    return id === "" || /\.\d+\.\d+$/.test(id) || id.startsWith("ad_block_") || id.startsWith("mod_ad");
   }
   function clean(b, s, e, depth) {
     if (depth > 48 || !has(null, s, e)) return null;
@@ -514,6 +547,9 @@
     const fr = trpcFrame(u8);
     if (!fr) return null;
 
+    const sp = scrubSplashFrame(u8);
+    if (sp) return gz ? gzip(sp) : sp;
+
     /* 频道列表响应先走专用通道：命中强推专题就整体重写，没命中再走常规清理。
        这类响应通常较大，先用长度与 EditChannelListActivity 标记筛一遍，避免白跑一趟。 */
     if (u8.length > 4500 && holdsBytes(u8, fr.he, u8.length, CHAN_BTN) && holdsBytes(u8, 16, fr.he, CHAN_ACT)) {
@@ -539,6 +575,101 @@
     const nb = utf8(func.slice(func.lastIndexOf("/") + 1)), out = u8.slice();
     for (let p = fr.hs; (p = find(out, nb, p, fr.he)) >= 0; p += nb.length) out[p] = out[p] === 0x58 ? 0x59 : 0x58;
     return gz ? gzip(out) : out;
+  }
+
+  /* ── 开屏：响应侧改写 ─────────────────────────────────────────────
+     种类 1 = 预载排期（GetSplashPreload）：保留每一天的日期，但当天不挂任何素材和订单，
+              顺手删掉缓存订单号（2.4），App 拿到后用这份空排期覆盖本地磁盘缓存；
+     种类 2 = 实时选单（GetSplashRealtimePoll）：删掉主/备订单（2.5、2.6、2.7），保留追踪字段；
+     种类 3 = 随心看激励挂件：整个 2 号字段清空（在所有 tRPC 帧与 pbaccess 裸 PB 中统一识别）。
+     判断顺序：URL 路径 → 帧头里的方法名 → 正文特征串；都对不上就原样放行。 */
+  function hasStr(b, s, e, str) { return e > s && find(b, utf8(str), s, e) >= 0; }
+  function splashKind(b, hs, he, bs, be, path) {
+    const tail = path ? path.slice(path.lastIndexOf("/") + 1) : "";
+    if (tail === "GetSplashPreload" || hasStr(b, hs, he, "GetSplashPreload")) return 1;
+    if (tail === "GetSplashRealtimePoll" || hasStr(b, hs, he, "GetSplashRealtimePoll")) return 2;
+    if (be - bs > 200 && hasStr(b, bs, Math.min(be, bs + 6000), "ad_report_params") &&
+        (hasStr(b, bs, be, "0-1440") || hasStr(b, bs, be, "#aid:"))) return 1;
+    if (hasStr(b, bs, Math.min(be, bs + 1200), "lv_material_group=") &&
+        (hasStr(b, bs, be, "AdOpenAppAction") || hasStr(b, bs, be, "pgdt.gtimg.cn") || hasStr(b, bs, be, "adsmind."))) return 2;
+    if (hasStr(b, bs, be, "follow-heart/center.html") || hasStr(b, bs, be, "pendant_animation_frequency_exposure")) return 3;
+    return 0;
+  }
+  // 北京时间的 YYYY-MM-DD，offset 为相对今天的天数
+  function cnDate(offset) {
+    return new Date(Date.now() + 8 * 3600000 + offset * 86400000).toISOString().slice(0, 10);
+  }
+  // 生成 6 号字段：原排期里出现过的日期 + 昨天到往后 5 天，每天只剩一个日期字段
+  function blankSchedule(b, l2) {
+    const dates = [], mark = {};
+    const keep = (d) => { if (d && !mark[d]) { mark[d] = 1; dates.push(d); } };
+    const sched = l2.find(x => x.f === 6 && x.w === 2);
+    const days = sched ? parse(b, sched.vs, sched.e) : null;
+    for (const d of days || []) {
+      if (d.f !== 1 || d.w !== 2) continue;
+      const df = parse(b, d.vs, d.e), dt = df && df.find(z => z.f === 1 && z.w === 2);
+      if (dt && dt.e - dt.vs <= 32) keep(ascii(b, dt.vs, dt.e));
+    }
+    for (let i = -1; i <= 5; i++) keep(cnDate(i));
+    return lenField(6, concat(dates.map(d => lenField(1, lenField(1, utf8(d))))));
+  }
+  // 改写 bs..be 这段正文（顶层 2 号字段是真正的回包），返回新正文；不需要改时返回 null
+  function scrubSplashBody(b, bs, be, kind) {
+    const top = parse(b, bs, be);
+    const box = top && top.find(x => x.f === 2 && x.w === 2);
+    if (!box) return null;
+    const l2 = kind === 3 ? null : parse(b, box.vs, box.e);
+    let inner;
+    if (!l2) {
+      inner = new Uint8Array(0);
+    } else if (kind === 1) {
+      const rest = l2.filter(x => x.f !== 4 && x.f !== 6).map(x => b.subarray(x.s, x.e));
+      inner = concat(rest.concat([blankSchedule(b, l2)]));
+    } else {
+      if (!l2.some(x => x.f >= 5 && x.f <= 7 && x.e > x.vs)) return null;
+      inner = concat(l2.filter(x => x.f < 5 || x.f > 7).map(x => b.subarray(x.s, x.e)));
+    }
+    const edits = new Map();
+    edits.set(box, lenField(2, inner));
+    return rebuild(b, bs, be, top, edits);
+  }
+  // 0x09 0x30 帧（i.video / pbaccess 直出，或 iacc 信封里套着的）
+  function scrubSplashFrame(u8) {
+    const fr = trpcFrame(u8);
+    if (!fr || u8.length < 60 || fr.he >= u8.length) return null;
+    const kind = splashKind(u8, fr.hs, fr.he, fr.he, u8.length, "");
+    if (!kind) return null;
+    const body = scrubSplashBody(u8, fr.he, u8.length, kind);
+    if (!body) return null;
+    const out = concat([u8.subarray(0, fr.he), body]);
+    put32(out, 4, out.length);
+    return out;
+  }
+  // pbaccess 按路径直出的裸 PB：可能带一层外壳（顶层 2 号字段），也可能直接就是回包本体
+  function scrubSplashRaw(u8, path) {
+    const kind = splashKind(u8, 0, 0, 0, u8.length, path);
+    if (!kind) return null;
+    const top = parse(u8, 0, u8.length);
+    if (!top) return kind === 1 ? null : new Uint8Array(0);
+    const shelled = top.length <= 4 && top.some(x => x.f === 2 && x.w === 2) && !top.some(x => x.f === 6 && x.w === 2);
+    if (shelled) return scrubSplashBody(u8, 0, u8.length, kind);
+    const wrap = lenField(2, u8);
+    const r = scrubSplashBody(wrap, 0, wrap.length, kind);
+    if (!r) return null;
+    const rt = parse(r, 0, r.length), box = rt && rt.find(x => x.f === 2 && x.w === 2);
+    return box ? r.subarray(box.vs, box.e) : new Uint8Array(0);
+  }
+  function onPbAccess(raw, path) {
+    let u8 = raw, gz = false;
+    if (u8[0] === 0x1f && u8[1] === 0x8b) { u8 = gunzip(u8); gz = true; }
+    if (trpcFrame(u8)) return onTrpcResponse(raw);
+    let r = scrubSplashRaw(u8, path);
+    if (!r && BLOCK_FUNCS.indexOf(path) >= 0) r = new Uint8Array(0);
+    if (!r && u8.length >= 64) {
+      indexMarkers(u8, 0, u8.length);
+      r = transform(u8, 0, u8.length);
+    }
+    return r ? (gz ? gzip(r) : r) : null;
   }
 
   function jHead(b, p) {
@@ -708,68 +839,154 @@
     }
     return edits.size ? jRebuild(b, s, e, fs, edits) : null;
   }
-  function jStr4Enc(tag, bytes) {
+  function jStrEnc(tag, bytes) {
+    if (bytes.length < 256) return concat([new Uint8Array(jHeadEnc(tag, 6).concat([bytes.length])), bytes]);
     const len = new Uint8Array(4);
     put32(len, 0, bytes.length);
     return concat([new Uint8Array(jHeadEnc(tag, 7)), len, bytes]);
   }
-  function fixAdSdkConfig(b, s, e) {
-    if (find(b, utf8("splashConfig"), s, e) < 0 && find(b, utf8("pendantAdConfig"), s, e) < 0) return null;
-    const fs = jFields(b, s, e), cfg = fs.find(x => x.tag === 1 && x.t === 7 && x.e >= x.vs + 4);
-    if (!cfg) return null;
-    const raw = text(b, cfg.vs + 4, cfg.e);
-    if (!raw) return null;
-    let o;
-    try { o = JSON.parse(raw); } catch (x) { return null; }
-    if (!o || typeof o !== "object" || Array.isArray(o)) return null;
-    let changed = false;
-    const sc = o.splashConfig;
-    if (sc && typeof sc === "object" && !Array.isArray(sc)) {
-      const patch = {
-        splashAdClose: true,
-        disableLocalOrderSelection: true,
-        enableHotLaunchSplashAd: false,
-        isLandscapeHotStartSplashOpen: false,
-        enableNoCacheOnlineSelect: false,
-        enableParallelSelectLocalCPM: false,
-        isRealtimeBestOrderEnable: false,
-        isSupportOnlineSelectCPD: false,
-        isSupportMergeLongTermSplashAd: false,
-        enableLocalSelectionOptimize: false,
-        isRealTimeLocalOptimizing: false,
-        enableSplashUseDiffvMindServer: false,
-        isQuicNetworkFrame: false,
-        splashQuicStrategy: 0
-      };
-      for (const k of Object.keys(patch)) {
-        if (sc[k] !== patch[k]) { sc[k] = patch[k]; changed = true; }
+  function jStrUtf8(b, f) {
+    if (f.t === 6) return text(b, f.vs + 1, f.e);
+    if (f.t === 7) return text(b, f.vs + 4, f.e);
+    return null;
+  }
+  // QAD SDK 配置补丁表（JCE cmd=129513）：preloadTimeout/Interval 保留 15，避免阻断响应侧写入空排期来覆盖磁盘旧缓存
+  const SDK_CONFIG_PATCHES = {
+    splashConfig: {
+      splashAdClose: true,
+      disableLocalOrderSelection: true,
+      coldLaunchAdTotalTimeoutIntervalMS: 0,
+      hotLaunchAdTotalTimeoutIntervalMS: 0,
+      splashRealtimePollTimeout: 0,
+      hotSplashRealtimePollTimeout: 0,
+      splashPreloadTimeout: 15,
+      splashPreloadDelay: 0,
+      splashPreloadInterval: 15,
+      splashShakeFactorX: "999",
+      splashShakeFactorY: "999",
+      splashShakeFactorZ: "999",
+      splashCpmMaxRetrytimes: 0,
+      splashRealtimePollMaxRetryTimes: 0,
+      splashPreloadRetryTimes: 0,
+      enableLocalSelectionOptimize: false,
+      isLocalOptimizing: false,
+      isRealTimeLocalOptimizing: false,
+      videoDownloadStrategy: 0,
+      enableColdLaunchContinueSelectSpa: false,
+      enableHotLaunchContinueSelectSpa: false,
+      enableHotLaunchSplashAd: false,
+      isLandscapeHotStartSplashOpen: false,
+      enableParallelSelectLocalCPM: false,
+      isRealtimeBestOrderEnable: false,
+      enableNoCacheOnlineSelect: false,
+      isSupportOnlineSelectCPD: false,
+      isSupportMergeLongTermSplashAd: false,
+      mergeLongTermSplashAdMaxSize: 0,
+      enableSplashUseDiffvMindServer: false,
+      isQuicNetworkFrame: false,
+      splashQuicStrategy: 0
+    },
+    richMediaConfig: {
+      splashRichAdTimeoutInterval: 0
+    },
+    pendantAdConfig: {
+      openStatus: false,
+      showTimesPerDay: 0,
+      openPage: []
+    },
+    feedAdConfig: {
+      enableFilterCachedFeedsAd: true,
+      enableImmersiveAdFloatButton: false
+    },
+    focusAdConfig: {
+      focusShakeFactorX: 999,
+      focusShakeFactorY: 999,
+      focusShakeFactorZ: 999
+    },
+    insideVideoAdConfig: {
+      enableVideoCache: false,
+      maxVideoCacheCount: 0,
+      maxRewardAdCacheCount: 0,
+      insideShakeFactorX: "999",
+      insideShakeFactorY: "999",
+      insideShakeFactorZ: "999"
+    },
+    wvpConfig: {
+      enableLandingPagePreload: false
+    },
+    templateConfig: {
+      enableSplashTemplate: false
+    }
+  };
+  function mergeObj(target, patch) {
+    let dirty = false;
+    for (const k of Object.keys(patch)) {
+      const want = patch[k];
+      if (Array.isArray(want)) {
+        if (!(Array.isArray(target[k]) && target[k].length === 0)) {
+          target[k] = [];
+          dirty = true;
+        }
+      } else if (target[k] !== want) {
+        target[k] = want;
+        dirty = true;
       }
     }
-    const pa = o.pendantAdConfig;
-    if (pa && typeof pa === "object" && !Array.isArray(pa)) {
-      if (pa.openStatus !== false) { pa.openStatus = false; changed = true; }
-      if (pa.showTimesPerDay !== 0) { pa.showTimesPerDay = 0; changed = true; }
+    return dirty;
+  }
+  function fixAdSdkConfig(b, s, e) {
+    const fs = jFields(b, s, e);
+    const cfg = fs.find(x => x.tag === 1 && (x.t === 6 || x.t === 7));
+    if (!cfg) return null;
+    const raw = jStrUtf8(b, cfg);
+    if (!raw) return null;
+    let doc;
+    try { doc = JSON.parse(raw); } catch (x) { return null; }
+    if (!doc || typeof doc !== "object" || Array.isArray(doc)) return null;
+    let dirty = false;
+    for (const sec of Object.keys(SDK_CONFIG_PATCHES)) {
+      const sub = doc[sec];
+      if (sub && typeof sub === "object" && !Array.isArray(sub)) {
+        if (mergeObj(sub, SDK_CONFIG_PATCHES[sec])) dirty = true;
+      }
     }
-    const wvp = o.wvpConfig;
-    if (wvp && typeof wvp === "object" && !Array.isArray(wvp)) {
-      if (wvp.enableLandingPagePreload !== false) { wvp.enableLandingPagePreload = false; changed = true; }
-    }
-    if (!changed) return null;
+    if (!dirty) return null;
     const edits = new Map();
-    edits.set(cfg, jStr4Enc(1, utf8(JSON.stringify(o))));
+    edits.set(cfg, jStrEnc(1, utf8(JSON.stringify(doc))));
     return jRebuild(b, s, e, fs, edits);
+  }
+  const JCE_HANDLERS = {
+    [JCE_TEEN_CONFIG]: fixTeenConfig,
+    [JCE_PLAY_TIPS]: fixPlayTips,
+    [JCE_PAUSE_AD]: fixPauseAd,
+    [JCE_SPLASH]: fixSplash,
+    [JCE_AD_CONFIG]: fixAdSdkConfig
+  };
+  for (const rc of JCE_ROLL_ADS) JCE_HANDLERS[rc] = fixRollAds;
+  function packIacc(raw, gzPos, innerBytes) {
+    const head = raw.slice(0, gzPos);
+    put32(head, gzPos - 4, innerBytes.length);
+    const out = concat([head, gzip(innerBytes), new Uint8Array([0x03])]);
+    put32(out, 1, out.length);
+    return out;
   }
   function onJce(raw) {
     const b = raw, n = b.length;
     if (n < 100 || b[0] !== 0x13 || u32(b, 1) !== n || b[n - 1] !== 0x03) return null;
-    const cmd = (b[8] << 16) | (b[9] << 8) | b[10];
-    const fix = cmd === JCE_TEEN_CONFIG ? fixTeenConfig : cmd === JCE_PLAY_TIPS ? fixPlayTips : JCE_ROLL_ADS.indexOf(cmd) >= 0 ? fixRollAds : cmd === JCE_PAUSE_AD ? fixPauseAd : cmd === JCE_SPLASH ? fixSplash : cmd === JCE_AD_CONFIG ? fixAdSdkConfig : null;
-    if (!fix) return null;
     const gz = find(b, new Uint8Array([0x1f, 0x8b, 0x08]), 60, Math.min(n, 140));
     if (gz < 4) return null;
     const inner = gunzip(b.subarray(gz, n - 1));
     const m = inner.length;
-    if (u32(b, gz - 4) !== m || m < 18 || inner[0] !== 0x26 || u32(inner, 1) !== m || inner[m - 1] !== 0x28) return null;
+    if (u32(b, gz - 4) !== m || m < 18) return null;
+    // 分支一：新版 QAdSDK 220269+ 在 iacc 0x13..0x03 信封里隧道承载的 tRPC 开屏帧（如 cmd=0x01626c）
+    if (trpcFrame(inner)) {
+      const next = scrubSplashFrame(inner);
+      return next ? packIacc(b, gz, next) : null;
+    }
+    // 分支二：经典 0x26..0x28 JCE 信封
+    const cmd = (b[8] << 16) | (b[9] << 8) | b[10];
+    const fix = JCE_HANDLERS[cmd];
+    if (!fix || inner[0] !== 0x26 || u32(inner, 1) !== m || inner[m - 1] !== 0x28) return null;
     const top = jFields(inner, 16, m - 1), body = top.find(x => x.tag === 1 && x.t === 13);
     if (!body) return null;
     jHead(inner, body.vs);
@@ -779,11 +996,7 @@
     if (!nb) return null;
     const ni = concat([inner.subarray(0, body.s), jSimpleList(1, nb), inner.subarray(body.e, m)]);
     put32(ni, 1, ni.length);
-    const head = b.slice(0, gz);
-    put32(head, gz - 4, ni.length);
-    const out = concat([head, gzip(ni), new Uint8Array([0x03])]);
-    put32(out, 1, out.length);
-    return out;
+    return packIacc(b, gz, ni);
   }
 
   function patchNoQuic(js) {
@@ -805,8 +1018,52 @@
     o.enableHdns = false;
     return JSON.stringify(o);
   }
-  const AB_PATCH = { ios_nx_netframework_compatible: patchNoQuic, ios_nx_netframework_compatible_bbtf: patchNoQuic, network_resolve_config: patchNoPreResolve };
-  const AB_NEEDLES = [utf8("ios_nx_netframework_compatible"), utf8("network_resolve_config")];
+  const AB_JSON_PATCHES = {
+    ios_nx_netframework_compatible: patchNoQuic,
+    ios_nx_netframework_compatible_bbtf: patchNoQuic,
+    network_resolve_config: patchNoPreResolve
+  };
+  // GetTabRemoteConfig 明文键值覆写：关掉开屏超时、Mosaic 互动引擎、QUIC 裸 IP 缓存与摇一摇灵敏度
+  const AB_LITERAL_VALS = {
+    iqad_splash_cold_launch_total_timeout_interval_ms: "0",
+    iqad_splash_hot_launch_total_timeout_interval_ms: "0",
+    iqad_splash_real_time_pull_cold_hold_time: "0",
+    iqad_splash_real_time_pull_hot_hold_time: "0",
+    iqad_splash_local_logic_cold_reserve_time: "0",
+    iqad_splash_local_logic_hot_reserve_time: "0",
+    iqad_splash_enable_mosaic_engine: "0",
+    iqad_splash_dynamic_native_render_template_id_list: '{"cold":[],"hot":[]}',
+    iqad_splash_out_launch_from_match_rules: "[]",
+    iqad_splash_pip_hot_splash_config: '{"forbid_pip_hot_splash":1,"min_background_time":99999999}',
+    iqad_splash_best_order_download: "0",
+    iqad_splash_longterm_order_max_size_normal: "0",
+    iqad_splash_longterm_order_max_size_lower: "0",
+    iqad_common_try_to_use_quic: "0",
+    iqad_splash_enable_save_quic_cert: "0",
+    iqad_splash_quic_default_ip: "",
+    iqad_splash_quic_connect_timeout: "0",
+    iqad_splash_quic_total_timeout: "0",
+    iqad_splash_quic_idle_timeout: "0",
+    iqad_common_can_use_quic_with_302_redirect_domains: "[]",
+    iqad_common_can_use_quic_without_302_redirect_domains: "[]",
+    qad_feed_focus_shake_factor_config: '{"shakeFactorX":999,"shakeFactorY":999,"shakeFactorZ":999}',
+    iqad_feed_immersive_pendant_show_times_per_day: "0",
+    iqad_feed_immersive_pendant_open_page: "[]"
+  };
+  function replaceAbValue(u8, entry, ef, valField, vf, jField, nextStr) {
+    const nextBytes = utf8(nextStr);
+    let nextVal;
+    if (jField && vf) {
+      const vm = new Map();
+      vm.set(jField, lenField(1, nextBytes));
+      nextVal = rebuild(u8, valField.vs, valField.e, vf, vm);
+    } else {
+      nextVal = concat([lenField(1, nextBytes), u8.subarray(valField.vs, valField.e)]);
+    }
+    const em = new Map();
+    em.set(valField, lenField(2, nextVal));
+    return lenField(3, rebuild(u8, entry.vs, entry.e, ef, em));
+  }
   function onAbConfig(raw) {
     let u8 = raw, gz = false;
     if (u8[0] === 0x1f && u8[1] === 0x8b) { u8 = gunzip(u8); gz = true; }
@@ -814,33 +1071,103 @@
     if (!top) return null;
     const edits = new Map();
     for (const x of top) {
-      if (x.f !== 3 || x.w !== 2 || !AB_NEEDLES.some(kb => find(u8, kb, x.vs, x.e) >= 0)) continue;
+      if (x.f !== 3 || x.w !== 2) continue;
       const ef = parse(u8, x.vs, x.e);
-      const k = ef && ef.find(z => z.f === 1 && z.w === 2), v = ef && ef.find(z => z.f === 2 && z.w === 2);
+      const k = ef && ef.find(z => z.f === 1 && z.w === 2);
+      const v = ef && ef.find(z => z.f === 2 && z.w === 2);
       const key = k && v ? ascii(u8, k.vs, k.e) : null;
-      if (!key || !Object.prototype.hasOwnProperty.call(AB_PATCH, key)) continue;
-      const vf = parse(u8, v.vs, v.e), j = vf && vf.find(z => z.f === 1 && z.w === 2);
-      if (!j) continue;
-      const js = text(u8, j.vs, j.e), nj = js ? AB_PATCH[key](js) : null;
-      if (!nj) continue;
-      const vm = new Map();
-      vm.set(j, lenField(1, utf8(nj)));
-      const nv = rebuild(u8, v.vs, v.e, vf, vm);
-      const em = new Map();
-      em.set(v, lenField(2, nv));
-      edits.set(x, lenField(3, rebuild(u8, x.vs, x.e, ef, em)));
+      if (!key) continue;
+      const patchFn = Object.prototype.hasOwnProperty.call(AB_JSON_PATCHES, key) ? AB_JSON_PATCHES[key] : null;
+      const hasLiteral = !patchFn && Object.prototype.hasOwnProperty.call(AB_LITERAL_VALS, key);
+      if (!patchFn && !hasLiteral) continue;
+      const vf = parse(u8, v.vs, v.e);
+      const j = vf && vf.find(z => z.f === 1 && z.w === 2);
+      if (patchFn) {
+        if (!j) continue;
+        const js = text(u8, j.vs, j.e);
+        const nextJs = js ? patchFn(js) : null;
+        if (nextJs) edits.set(x, replaceAbValue(u8, x, ef, v, vf, j, nextJs));
+      } else {
+        const want = AB_LITERAL_VALS[key];
+        const cur = j ? text(u8, j.vs, j.e) : null;
+        if (cur !== want) edits.set(x, replaceAbValue(u8, x, ef, v, vf, j, want));
+      }
     }
     const out = rebuild(u8, 0, u8.length, top, edits);
     if (!out) return null;
     return gz ? gzip(out) : out;
   }
 
+  // GetTabToggle 布尔枚举开关（2=开启，1=关闭）
+  function varintField(f, v) { return concat([ev(f * 8), ev(v)]); }
+  const AB_TOGGLE_STATES = {
+    iqad_splash_forbid_splash: 2,
+    iqad_common_enable_clean_ad_cache: 2,
+    iqad_splash_use_pb_request: 1,
+    iqad_splash_pb_request_force_quic: 1,
+    iqad_splash_pb_quic_use_cached_ip: 1,
+    iqad_splash_use_pb_quic_default_ip: 1,
+    iqad_splash_enable_quic_preconnect: 1,
+    iqad_common_delay_cgi_quic_register_after_splash: 1,
+    iqad_splash_enable_use_mosaic_custom_player: 1,
+    iqad_splash_enable_preload_splash_container_view: 1,
+    iqad_splash_enable_pre_set_splash_window_level: 1,
+    iqad_splash_hot_splash_show_when_enter_foreground: 1,
+    iqad_reward_enable_show_pendant_in_immersive_list: 1,
+    iqad_feed_detail_page_enable_kmm_ad: 1,
+    iqad_feed_detail_page_enable_kmm_pad_ad: 1
+  };
+  function makeToggleRecord(keyBytes, state) {
+    const inner = concat([lenField(1, keyBytes), varintField(2, state), varintField(4, 48)]);
+    return lenField(3, concat([lenField(1, keyBytes), lenField(2, inner)]));
+  }
+  function onAbToggle(raw) {
+    let u8 = raw, gz = false;
+    if (u8[0] === 0x1f && u8[1] === 0x8b) { u8 = gunzip(u8); gz = true; }
+    if (!hasStr(u8, 0, u8.length, "iqad_")) return null;
+    const top = parse(u8, 0, u8.length);
+    if (!top || !top.some(x => x.f === 1 && x.w === 0 && x.v === 100)) return null;
+    const edits = new Map();
+    let hasForbid = false;
+    for (const x of top) {
+      if (x.f !== 3 || x.w !== 2) continue;
+      const ef = parse(u8, x.vs, x.e);
+      const k = ef && ef.find(z => z.f === 1 && z.w === 2);
+      const v = ef && ef.find(z => z.f === 2 && z.w === 2);
+      const key = k && v ? ascii(u8, k.vs, k.e) : null;
+      if (!key || !Object.prototype.hasOwnProperty.call(AB_TOGGLE_STATES, key)) continue;
+      if (key === "iqad_splash_forbid_splash") hasForbid = true;
+      const state = AB_TOGGLE_STATES[key];
+      const vf = parse(u8, v.vs, v.e);
+      const curState = vf && vf.find(z => z.f === 2 && z.w === 0);
+      const extra = vf && vf.find(z => z.f === 3 && z.w === 2);
+      if (curState && curState.v === state && !extra) continue;
+      edits.set(x, makeToggleRecord(u8.subarray(k.vs, k.e), state));
+    }
+    let out = rebuild(u8, 0, u8.length, top, edits);
+    if (!hasForbid) {
+      out = concat([out || u8, makeToggleRecord(utf8("iqad_splash_forbid_splash"), 2)]);
+    }
+    return out ? (gz ? gzip(out) : out) : null;
+  }
+
+  function headerVal(headers, name) {
+    if (!headers || typeof headers !== "object") return "";
+    const target = name.toLowerCase();
+    for (const k of Object.keys(headers)) {
+      if (k.toLowerCase() === target) return String(headers[k] || "");
+    }
+    return "";
+  }
   function main() {
-    const url = $request.url || "", host = (url.split("/")[2] || "").split(":")[0];
+    const url = ($request && $request.url) || "";
+    const host = (url.split("/")[2] || "").split(":")[0];
+    const path = url.replace(/^https?:\/\/[^/?#]+/, "").split(/[?#]/)[0] || "/";
+    const isPbHost = host === "pbaccess.video.qq.com" || host === "tpbaccess.video.qq.com";
     const isResp = typeof $response !== "undefined" && $response !== null;
     try {
       if (!isResp) {
-        const b = host === "i.video.qq.com" ? toU8($request.body) : null;
+        const b = (host === "i.video.qq.com" || isPbHost) ? toU8($request.body) : null;
         const r = b && b.length ? onTrpcRequest(b) : null;
         $done(r ? { body: r } : {});
         return;
@@ -855,8 +1182,15 @@
       let r = null;
       if (b && b.length) {
         if (host === "i.video.qq.com") r = onTrpcResponse(b);
+        else if (isPbHost) r = onPbAccess(b, path);
         else if (host === "iacc.qq.com") r = onJce(b);
-        else if (host === "config.ab.qq.com" && url.split("?")[0].endsWith("/tab/GetTabRemoteConfig")) r = onAbConfig(b);
+        else if (host === "config.ab.qq.com") {
+          const ua = headerVal($request && $request.headers, "user-agent");
+          if (!ua || /live4iphone|qqlive/i.test(ua)) {
+            if (path.endsWith("/tab/GetTabRemoteConfig")) r = onAbConfig(b);
+            else if (path.endsWith("/tab/GetTabToggle")) r = onAbToggle(b);
+          }
+        }
       }
       $done(r ? { body: r } : {});
     } catch (e) {
