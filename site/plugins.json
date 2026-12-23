@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23 05:07",
+  "generated_at": "2026-12-23 08:43",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
@@ -81,6 +81,91 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/CaiNiao.stoverride"
       },
       "imageUrl": "./assets/icons/b060d02209-cainiaoguoguo.png"
+    },
+    {
+      "id": "dragonread-stash",
+      "name": "番茄小说去广告",
+      "desc": "番茄小说纯域名去广告与直连提速：覆盖全机房后缀广告、穿山甲、贴片广告视频与 HTTPDNS，零 MitM 防断网。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/fanqiexiaoshuo.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/fanqiexiaoshuo.png",
+      "date": "2026-12-23",
+      "version": "2.0.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 92,
+      "mitmHosts": [],
+      "needsMitm": false,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DragonRead.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/DragonRead.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/DragonRead.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DragonRead.stoverride"
+      },
+      "imageUrl": "./assets/icons/a64e7b92be-fanqiexiaoshuo.png"
+    },
+    {
+      "id": "rednote-stash",
+      "name": "小红书",
+      "desc": "小红书 9.60+ 开屏与竞价拦截、信息流/同城/关注/搜索去广告、防绕过与去水印增强，需 MitM（更新后请杀后台重开）。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xiaohongshu.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xiaohongshu.png",
+      "date": "2026-12-23",
+      "version": "2.1.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 8,
+      "mitmHosts": [
+        "ci.xiaohongshu.com",
+        "edith.xiaohongshu.com",
+        "rec.xiaohongshu.com",
+        "www.xiaohongshu.com",
+        "so.xiaohongshu.com",
+        "search.xiaohongshu.com",
+        "gslb.xiaohongshu.com",
+        "mediacloud.xiaohongshu.com",
+        "referee.xiaohongshu.com",
+        "ci.rnote.com",
+        "edith.rnote.com",
+        "rec.rnote.com",
+        "www.rnote.com",
+        "so.rnote.com",
+        "search.rnote.com",
+        "gslb.rnote.com",
+        "mediacloud.rnote.com",
+        "referee.rnote.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/RedNote.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/RedNote.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/RedNote.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/RedNote.stoverride"
+      },
+      "imageUrl": "./assets/icons/e372024b56-xiaohongshu.png"
     },
     {
       "id": "jingdong-stash",
@@ -493,54 +578,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/BankVPNGuard.stoverride"
       },
       "imageUrl": "./assets/icons/a9f1e6bd69-BankVPNGuard.png"
-    },
-    {
-      "id": "rednote-stash",
-      "name": "小红书",
-      "desc": "小红书广告与 GSLB/QUIC 防绕过、去水印保存解锁、搜索热词净化与首页发布时间显示，支持开关，需 MitM。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xiaohongshu.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xiaohongshu.png",
-      "date": "2026-12-10",
-      "version": "",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 12,
-      "mitmHosts": [
-        "ci.xiaohongshu.com",
-        "edith.xiaohongshu.com",
-        "rec.xiaohongshu.com",
-        "www.xiaohongshu.com",
-        "so.xiaohongshu.com",
-        "gslb.xiaohongshu.com",
-        "mediacloud.xiaohongshu.com",
-        "ci.rnote.com",
-        "edith.rnote.com",
-        "rec.rnote.com",
-        "www.rnote.com",
-        "so.rnote.com",
-        "gslb.rnote.com",
-        "mediacloud.rnote.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/RedNote.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/RedNote.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/RedNote.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/RedNote.stoverride"
-      },
-      "imageUrl": "./assets/icons/e372024b56-xiaohongshu.png"
     },
     {
       "id": "quarkbrowser-stash",
@@ -4645,39 +4682,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/CMS_Adblock.stoverride"
       },
       "imageUrl": "./assets/icons/5e538dbf20-CMSPlayer.png"
-    },
-    {
-      "id": "dragonread-stash",
-      "name": "番茄小说去广告",
-      "desc": "番茄小说去广告与阅读页净化。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/fanqiexiaoshuo.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/fanqiexiaoshuo.png",
-      "date": "2026-11-16",
-      "version": "2026-11-15",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/TomCatXue/MyCookieCenter",
-      "rulesCount": 50,
-      "mitmHosts": [],
-      "needsMitm": false,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DragonRead.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/DragonRead.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/DragonRead.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/DragonRead.stoverride"
-      },
-      "imageUrl": "./assets/icons/a64e7b92be-fanqiexiaoshuo.png"
     },
     {
       "id": "filmix-stash",
