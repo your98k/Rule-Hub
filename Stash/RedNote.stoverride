@@ -1,10 +1,13 @@
 name: '小红书'
-desc: '小红书广告与 GSLB/QUIC 防绕过、去水印保存解锁、搜索热词净化与首页发布时间显示，支持开关，需 MitM。'
+desc: '小红书 9.60+ 开屏与竞价拦截、信息流/同城/关注/搜索去广告、防绕过与去水印增强，需 MitM（更新后请杀后台重开）。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id741292507'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/xiaohongshu.png'
 category: '去广告'
+date: '2026-12-23'
+version: '2.1.0'
+
 arguments-version: 1
 arguments:
   rednote_feedtime:
@@ -15,68 +18,108 @@ arguments:
   clean_search_ads:
     type: switch
     title: '清空搜索页横幅与热搜提示'
-    description: '移除搜索页轮播横幅、热搜榜单与搜索框默认底纹词；关闭后恢复搜索推荐内容。'
+    description: '移除搜索页轮播横幅、热搜榜单、猜你想搜与新版商品底纹词；关闭后恢复搜索推荐内容。'
     default: true
   domain_policy:
     type: select
     title: '广告域建连前拦截策略'
-    description: '对小红书原生广告图片/视频 CDN 域的建连前处理方式；默认静默丢弃减少重试。'
-    default: 'REJECT-DROP'
+    description: '对小红书广告图片/视频 CDN 域的建连前处理方式；默认立即拒绝避免旧缓存开屏素材挂起。'
+    default: 'REJECT'
     options:
-      - value: 'REJECT-DROP'
-        label: '静默丢弃（推荐）'
       - value: 'REJECT'
-        label: '立即拒绝'
+        label: '立即拒绝（推荐）'
+      - value: 'REJECT-DROP'
+        label: '静默丢弃'
 
 rules:
-  - 'DOMAIN,ads-img-al.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-img-qc.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-video-al.xhscdn.com,${args.domain_policy},pre-matching'
-  - 'DOMAIN,ads-video-qc.xhscdn.com,${args.domain_policy},pre-matching'
+  # 小红书原生广告素材 CDN（覆盖 9.60+ 新版 ads-i1/i2/i3.xhscdn.com 及旧版 ads-img/ads-video-*）与广告上报域
+  - 'DOMAIN-WILDCARD,ads-*.xhscdn.com,${args.domain_policy},pre-matching'
   - 'DOMAIN,t-ads.xiaohongshu.com,${args.domain_policy},pre-matching'
+  - 'DOMAIN,t-ads.rnote.com,${args.domain_policy},pre-matching'
   - 'DOMAIN,httpdns.xiaohongshu.com,REJECT,pre-matching'
   - 'DOMAIN,httpdns.rnote.com,REJECT,pre-matching'
-  # 强制回落 HTTP/2：QUIC 不经过 HTTP 引擎，会导致 MitM、改写与去水印脚本失效
-  - 'AND,((DOMAIN-SUFFIX,xiaohongshu.com),(PROTOCOL,QUIC)),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,rnote.com),(PROTOCOL,QUIC)),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,xiaohongshu.com),(NETWORK,UDP),(DST-PORT,443)),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,rnote.com),(NETWORK,UDP),(DST-PORT,443)),REJECT,no-track'
-  # 拦截无域名的直连 IP QUIC/443（如小红书磁盘缓存的 GSLB IP），强制回落 TCP/TLS 走 SNI 嗅探与 MitM；不影响正常域名 QUIC 及非 QUIC UDP
-  - 'AND,((PROTOCOL,QUIC),(DST-PORT,443),(NOT,((DOMAIN-REGEX,.)))),REJECT,no-track'
+  # 强制回落标准域名 TCP/HTTPS：阻断小红书与素材 CDN 的 QUIC/UDP 443，确保进入 MitM 与改写引擎（不再使用全局无域名 QUIC 拦截）
+  - 'AND,((DOMAIN-SUFFIX,xiaohongshu.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,rnote.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track'
+  - 'AND,((DOMAIN-SUFFIX,xhscdn.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track'
 
 http:
+  force-http-engine:
+    - '119.29.29.88:80'
+    - '119.29.29.90:80'
+    - 'gslb.xiaohongshu.com:80'
+    - 'gslb.rnote.com:80'
+    - 'mediacloud.xiaohongshu.com:80'
+    - 'mediacloud.rnote.com:80'
+    - 'ci.xiaohongshu.com:80'
+    - 'ci.rnote.com:80'
   mitm:
     - 'ci.xiaohongshu.com'
     - 'edith.xiaohongshu.com'
     - 'rec.xiaohongshu.com'
     - 'www.xiaohongshu.com'
     - 'so.xiaohongshu.com'
+    - 'search.xiaohongshu.com'
     - 'gslb.xiaohongshu.com'
     - 'mediacloud.xiaohongshu.com'
+    - 'referee.xiaohongshu.com'
     - 'ci.rnote.com'
     - 'edith.rnote.com'
     - 'rec.rnote.com'
     - 'www.rnote.com'
     - 'so.rnote.com'
+    - 'search.rnote.com'
     - 'gslb.rnote.com'
     - 'mediacloud.rnote.com'
+    - 'referee.rnote.com'
+
+  url-rewrite:
+    # 精准拦截小红书专属腾讯云 DNSPod HTTPDNS（id=8713），迫使 Cronet 回落域名 DNS，不影响其他应用
+    - '^http://119\.29\.29\.(?:88|90)/(?:conf|d)\?(?:[^#]*&)?id=8713(?:&|$) - reject'
 
   header-rewrite:
     # 删除 alt-svc 响应头，防止 HTTP/2 连接升级为 HTTP/3（QUIC）
-    - '^https://(?:edith|rec|www|so|ci|gslb|mediacloud)\.(?:xiaohongshu|rnote)\.com/ response-del alt-svc'
+    - '^https://(?:edith|rec|www|so|search|ci|gslb|mediacloud|referee)\.(?:xiaohongshu|rnote)\.com/ response-del alt-svc'
 
   mock:
+    # 水印底图替换为 1x1 透明 GIF
     - match: '^https?://ci\.(?:xiaohongshu|rnote)\.com/system_config/watermark'
       status-code: 200
       headers:
         Content-Type: 'image/gif'
       base64: 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
-    - match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v1/surprisebox/(?:get_style|open|submit_action)|v\d+/(?:guide/user_banner|note/guide))'
+    # 9.60+ 实时异步开屏选片接口：返回服务端原生无开屏标识（ads_id: "-1"），零等待且不触发倒计时
+    - match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/splash_async_optimization(?:\?|$)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"success":true,"msg":"成功","data":{"ads_id":"-1","track_id":"","request_id":"","track_url":""}}'
+    # 开屏与商业大卡资源预加载清单（同时覆盖 edith 与 www 域），清空后不再预拉 ads-i1/i2/i3 与开屏 H5
+    - match: '^https://(?:edith|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/ads/resource(?:\?|$)'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"success":true,"msg":"成功","data":[]}'
+    # 首页引导弹窗与非 _config 开屏接口
+    - match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/(?:guide/home_guide|system_service/splash(?:\?|$))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"code":0,"success":true,"msg":"","data":[]}'
+    # 惊喜弹窗与详情引导
+    - match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v\d+/surprisebox/(?:get_style|open|submit_action)|v\d+/(?:guide/user_banner|note/guide))'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{}'
-    - match: '^https://www\.(?:xiaohongshu|rnote)\.com/api/(?:marketing/box/trigger\?|sns/v\d+/(?:ads/resource|hey/\w+/hey_gallery))'
+    # 营销弹窗、苹果归因上报与 hey_gallery 推广（保留 tag/ads_engage 以免影响登录配置）
+    - match: '^https://www\.(?:xiaohongshu|rnote)\.com/api/(?:marketing/box/trigger(?:\?|$)|sns/v\d+/(?:ads/apple/record|hey/\w+/hey_gallery))'
+      status-code: 200
+      headers:
+        Content-Type: 'application/json; charset=utf-8'
+      text: '{"result":0,"success":true,"msg":""}'
+    # 埋点状态上报
+    - match: '^https://referee\.(?:xiaohongshu|rnote)\.com/v\d+/(?:stateReport|third/collect)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
@@ -87,22 +130,29 @@ http:
     - '^https?://gslb\.(?:xiaohongshu|rnote)\.com/api/gslb/ response-jq if (type == "object" and (.data? | type) == "array") then .data |= map(if type == "object" then .paths = [] | .default_value = {"ip":[],"backup_ip":[],"ttl":600} | .ttl = 600 else . end) else . end'
     - '^https?://gslb\.(?:xiaohongshu|rnote)\.com/api/httpdns/ response-jq if (type == "object" and (.data? | type) == "array") then .data |= map(if type == "object" then .ip = [] | .backup_ip = [] else . end) else . end'
     - '^https?://mediacloud\.(?:xiaohongshu|rnote)\.com/api/httpdns/ response-jq if (type == "object" and (.data? | type) == "object") then .data = {} else . end'
-    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/banner_list$ response-jq if (${args.clean_search_ads} and type == "object") then .data = {} else . end'
-    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v1/search/hot_list$ response-jq if (${args.clean_search_ads} and type == "object" and (.data? | type) == "object") then .data.items = [] else . end'
-    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v4/search/hint response-jq if (${args.clean_search_ads} and type == "object" and (.data? | type) == "object") then .data.hint_words = [] else . end'
-    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/config(?:\?|$) response-jq if (type == "object" and (.data? | type) == "object") then .data |= del(.app_theme, .loading_img, .splash, .store, .watermark_pic_path) else . end'
+    # 开屏排期配置原生声明式清空：同时清空 ads_groups / bidding_ads / splash_groups 并将每日上限置 0（不依赖时间戳位数）
+    - '^https://(?:edith|www|rec)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/splash_config(?:\?|$) response-jq if (type == "object" and (.data? | type) == "object") then .data |= ((if (.ads_groups? | type) == "array" then .ads_groups = [] else . end) | (if (.bidding_ads? | type) == "array" then .bidding_ads = [] else . end) | (if (.splash_groups? | type) == "array" then .splash_groups = [] else . end) | (if has("per_day_max_show") then .per_day_max_show = 0 else . end)) else . end'
+    # 搜索页横幅、热搜榜、提示词、猜你想搜与 9.60+ search 域商品底纹词
+    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/banner_list(?:\?|$) response-jq if (${args.clean_search_ads} and type == "object") then .data = {} else . end'
+    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/hot_list(?:\?|$) response-jq if (${args.clean_search_ads} and type == "object" and (.data? | type) == "object") then .data.items = [] else . end'
+    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/hint(?:\?|$) response-jq if (${args.clean_search_ads} and type == "object" and (.data? | type) == "object") then .data.hint_words = [] else . end'
+    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/trending(?:\?|$) response-jq if (${args.clean_search_ads} and type == "object" and (.data? | type) == "object") then .data |= (.queries = [] | .hint_word = {}) else . end'
+    - '^https://search\.(?:xiaohongshu|rnote)\.com/api/search/fls/placeholder(?:\?|$) response-jq if (${args.clean_search_ads} and type == "object" and (.data? | type) == "object" and (.data.placeholder? | type) == "array") then .data.placeholder = [] else . end'
+    # 系统配置清理开屏、推广横幅、弹窗与水印图路径
+    - '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/system_service/config(?:\?|$) response-jq if (type == "object" and (.data? | type) == "object") then .data |= del(.app_theme, .loading_img, .splash, .store, .watermark_pic_path, .home_banner, .home_top_banner, .my_banner, .setting_banner, .pop_event, .banner_event) else . end'
+    # 笔记详情原生声明式去水印与下载/复制权限解锁
     - '^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/note/(?:imagefeed|feed)(?:\?|$) response-jq if (type == "object" and (.data? | type) == "array") then .data |= map(if (type == "object" and (.note_list? | type) == "array") then .note_list |= map(if type == "object" then .media_save_config = ((if (.media_save_config? | type) == "object" then .media_save_config else {} end) + {"disable_save":false,"disable_watermark":true,"disable_weibo_cover":true}) | (if (.function_switch? | type) == "array" then .function_switch |= map(if (type == "object" and (.type == "image_download" or .type == "video_download")) then (.enable = true | del(.reason)) else . end) else . end) | (if (.note_text_press_options? | type) == "array" then .note_text_press_options |= (if any(type == "object" and .key == "copy") then . else . + [{"key":"copy","extra":""}] end) else . end) | (if (.hash_tag? | type) == "array" then .hash_tag |= map(select((type == "object" and .type == "interact_vote") | not)) else . end) else . end) else . end) else . end'
 
   script:
     - name: 'xiaohongshu'
-      match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v\d+/system/service/ui/config|v\d+/(?:system_service/splash_config|note/widgets|user/followings/followfeed)|v\d+/recommend/user/follow_recommend)'
+      match: '^https://edith\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v\d+/system/service/ui/config|v\d+/(?:note/widgets|user/followings/followfeed)|v\d+/recommend/user/follow_recommend)'
       type: 'response'
       require-body: true
       max-size: 5242880
       timeout: 10
       engine: 'auto'
     - name: 'RedNote_feedtime'
-      match: '^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v6/homefeed\?'
+      match: '^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/homefeed\?'
       type: 'response'
       require-body: true
       max-size: 5242880
@@ -110,14 +160,14 @@ http:
       engine: 'auto'
       argument: '{"rednote_feedtime":${args.rednote_feedtime|json}}'
     - name: 'xiaohongshu'
-      match: '^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v\d+/followfeed|v\d+/homefeed|v\d+/note/(?:imagefeed|live_photo/save|feed|videofeed|video/save))'
+      match: '^https://(?:edith|rec|www)\.(?:xiaohongshu|rnote)\.com/api/sns/(?:v\d+/(?:followfeed|homefeed|localfeed|user/followings/(?:followfeed|dualfeed))|v\d+/note/(?:imagefeed|live_photo/save|feed|videofeed|video/save))'
       type: 'response'
       require-body: true
       max-size: 5242880
       timeout: 10
       engine: 'auto'
     - name: 'xiaohongshu'
-      match: '^https://(?:edith|so)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/notes'
+      match: '^https://(?:edith|so|search)\.(?:xiaohongshu|rnote)\.com/api/sns/v\d+/search/notes'
       type: 'response'
       require-body: true
       max-size: 5242880

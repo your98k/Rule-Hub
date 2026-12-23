@@ -1,7 +1,7 @@
 /**
  * @author fmz200
  * @function 小红书去广告、净化、解除下载限制、画质增强等
- * @date 2026-12-10 21:05:00
+ * @date 2026-12-23
  */
 
 const $ = new Env('小红书');
@@ -34,6 +34,67 @@ function buildCleanHeaders(srcHeaders) {
     if (!drop.has(k.toLowerCase())) {
       out[k] = srcHeaders[k];
     }
+  }
+  return out;
+}
+
+function hasNonEmptyAdField(target, key) {
+  if (!target || typeof target !== 'object') return false;
+  if (!Object.prototype.hasOwnProperty.call(target, key)) return false;
+  const val = target[key];
+  return val !== null && val !== undefined && val !== false && val !== '';
+}
+
+function isFeedAd(item) {
+  if (!item || typeof item !== 'object') return false;
+  if (item.is_ads === true || item.is_ad === true) return true;
+  if (
+    item.model_type === 'live_v2' ||
+    item.model_type === 'ads' ||
+    item.model_type === 'ad' ||
+    item.model_type === 'advertisement' ||
+    item.model_type === 'questionnaire_survey'
+  ) {
+    return true;
+  }
+  if (
+    hasNonEmptyAdField(item, 'ads_info') ||
+    hasNonEmptyAdField(item, 'ad_info') ||
+    hasNonEmptyAdField(item, 'ad') ||
+    hasNonEmptyAdField(item, 'order_cooperate')
+  ) {
+    return true;
+  }
+  if (Boolean(item.card_icon)) return true;
+  const nested = item.note_card || item.note;
+  if (
+    nested &&
+    typeof nested === 'object' &&
+    (nested.is_ads === true ||
+      nested.is_ad === true ||
+      hasNonEmptyAdField(nested, 'ads_info') ||
+      hasNonEmptyAdField(nested, 'ad_info'))
+  ) {
+    return true;
+  }
+  if (
+    Array.isArray(item.note_attributes) &&
+    item.note_attributes.some((a) => typeof a === 'string' && /^(?:goods|cooperate|pgy)$/i.test(a))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function cleanFeedItems(list) {
+  if (!Array.isArray(list)) return list;
+  const out = [];
+  for (const item of list) {
+    if (isFeedAd(item)) continue;
+    if (item && typeof item === 'object' && item.related_ques) {
+      delete item.related_ques;
+    }
+    out.push(item);
   }
   return out;
 }
@@ -98,13 +159,25 @@ function buildCleanHeaders(srcHeaders) {
     if (url.includes('/search/notes')) {
       // 搜索结果
       if (Array.isArray(obj.data?.items) && obj.data.items.length > 0) {
-        obj.data.items = obj.data.items.filter((i) => i?.model_type === 'note');
+        obj.data.items = obj.data.items.filter((i) => i?.model_type === 'note' && !isFeedAd(i));
       }
     }
 
     if (url.includes('/system_service/config')) {
-      // 整体配置（同步清理水印图路径）
-      const item = ['app_theme', 'loading_img', 'splash', 'store', 'watermark_pic_path'];
+      // 整体配置（同步清理开屏、推广横幅、弹窗与水印图路径）
+      const item = [
+        'app_theme',
+        'loading_img',
+        'splash',
+        'store',
+        'watermark_pic_path',
+        'home_banner',
+        'home_top_banner',
+        'my_banner',
+        'setting_banner',
+        'pop_event',
+        'banner_event',
+      ];
       if (obj.data && typeof obj.data === 'object') {
         for (const i of item) {
           delete obj.data[i];
@@ -122,20 +195,12 @@ function buildCleanHeaders(srcHeaders) {
     }
 
     if (url.includes('/system_service/splash_config')) {
-      // 开屏广告
-      if (Array.isArray(obj?.data?.ads_groups) && obj.data.ads_groups.length > 0) {
-        for (const i of obj.data.ads_groups) {
-          if (!i || typeof i !== 'object') continue;
-          i.start_time = 3818332800; // Unix 时间戳 2090-12-31 00:00:00
-          i.end_time = 3818419199; // Unix 时间戳 2090-12-31 23:59:59
-          if (Array.isArray(i.ads) && i.ads.length > 0) {
-            for (const ii of i.ads) {
-              if (!ii || typeof ii !== 'object') continue;
-              ii.start_time = 3818332800;
-              ii.end_time = 3818419199;
-            }
-          }
-        }
+      // 开屏广告：直接清空广告组/实时竞价组并将每日上限置 0（不依赖时间戳位数）
+      if (obj?.data && typeof obj.data === 'object') {
+        if (Array.isArray(obj.data.ads_groups)) obj.data.ads_groups = [];
+        if (Array.isArray(obj.data.bidding_ads)) obj.data.bidding_ads = [];
+        if (Array.isArray(obj.data.splash_groups)) obj.data.splash_groups = [];
+        if ('per_day_max_show' in obj.data) obj.data.per_day_max_show = 0;
       }
     }
 
@@ -240,7 +305,20 @@ function buildCleanHeaders(srcHeaders) {
     }
 
     if (url.includes('/note/widgets')) {
-      const item = ['cooperate_binds', 'generic', 'note_next_step', 'widget_list'];
+      const item = [
+        'cooperate_binds',
+        'generic',
+        'note_next_step',
+        'widget_list',
+        'goods_card',
+        'goods_card_v2',
+        'cooperate_comment_component',
+        'widget_summary',
+        'widgets_nbb',
+        'widgets_ncb',
+        'goods_card_comment_guide',
+        'goods_comment_section_card',
+      ];
       if (obj?.data && typeof obj.data === 'object') {
         for (const i of item) {
           delete obj.data[i];
@@ -325,14 +403,21 @@ function buildCleanHeaders(srcHeaders) {
     if (url.includes('/user/followings/followfeed')) {
       // 关注页信息流 可能感兴趣的人
       if (Array.isArray(obj?.data?.items) && obj.data.items.length > 0) {
-        // 白名单
-        obj.data.items = obj.data.items.filter((i) => i?.recommend_reason === 'friend_post');
+        // 白名单并剔除广告
+        obj.data.items = obj.data.items.filter((i) => i?.recommend_reason === 'friend_post' && !isFeedAd(i));
       }
-    } else if (url.includes('/followfeed')) {
+    } else if (url.includes('/user/followings/dualfeed')) {
+      // 9.60+ 新版关注页信息流（实测容器字段为 data.note_infos，同时兼容 data.items）
+      for (const k of ['note_infos', 'items']) {
+        if (Array.isArray(obj?.data?.[k]) && obj.data[k].length > 0) {
+          obj.data[k] = obj.data[k].filter((i) => i?.recommend_reason !== 'recommend_user' && !isFeedAd(i));
+        }
+      }
+    } else if (/\/followfeed(?:\?|$)/i.test(url)) {
       // 关注列表
       if (Array.isArray(obj?.data?.items) && obj.data.items.length > 0) {
-        // recommend_user 可能感兴趣的人
-        obj.data.items = obj.data.items.filter((i) => !['recommend_user'].includes(i?.recommend_reason));
+        // recommend_user 可能感兴趣的人及广告
+        obj.data.items = obj.data.items.filter((i) => i?.recommend_reason !== 'recommend_user' && !isFeedAd(i));
       }
     }
 
@@ -343,28 +428,16 @@ function buildCleanHeaders(srcHeaders) {
       }
     }
 
-    if (url.includes('/homefeed')) {
-      if (Array.isArray(obj?.data) && obj.data.length > 0) {
-        // 信息流广告
-        const newItems = [];
-        for (const item of obj.data) {
-          if (!item || typeof item !== 'object') continue;
-          if (item.model_type === 'live_v2') {
-            // 信息流-直播
-          } else if (Object.prototype.hasOwnProperty.call(item, 'ads_info')) {
-            // 信息流-赞助
-          } else if (Object.prototype.hasOwnProperty.call(item, 'card_icon')) {
-            // 信息流-带货
-          } else if (Array.isArray(item.note_attributes) && item.note_attributes.includes('goods')) {
-            // 信息流-商品
-          } else {
-            if (item.related_ques) {
-              delete item.related_ques;
-            }
-            newItems.push(item);
+    if (/\/(?:homefeed|localfeed)(?:\?|$)/i.test(url)) {
+      // 首页与同城信息流去广告（排除 /homefeed/categories、/localfeed/header 等子路径）
+      if (Array.isArray(obj?.data)) {
+        obj.data = cleanFeedItems(obj.data);
+      } else if (obj?.data && typeof obj.data === 'object') {
+        for (const k of ['items', 'notes', 'list']) {
+          if (Array.isArray(obj.data[k])) {
+            obj.data[k] = cleanFeedItems(obj.data[k]);
           }
         }
-        obj.data = newItems;
       }
     }
 
