@@ -5,8 +5,8 @@ homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id951610982'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/cainiaoguoguo.png'
 category: '去广告'
-date: '2026-12-15'
-version: '2.2.1'
+date: '2026-12-23'
+version: '2.2.2'
 
 arguments-version: 1
 arguments:
@@ -44,17 +44,16 @@ arguments:
         label: '直连放行'
 
 rules:
-  # 强制菜鸟 MTOP 回落标准域名 TCP/HTTPS：先拦截 QUIC/UDP 443，再拦截无域名/无 SNI 的直连 IP（阿里 TNet/SPDY）通道；正常域名连接带域名，不受影响且可直接进入 MitM
+  # 强制菜鸟 MTOP 回落标准域名 TCP/HTTPS：仅拦截 cainiao.com 及阿里/菜鸟 MTOP/AMDC 网段的无域名 QUIC/UDP 443，再拦截已知 Anycast VIP 的无域名直连 IP 80/443，避免全局误伤抖音等其他 App
   - 'AND,((DOMAIN-SUFFIX,cainiao.com),(PROTOCOL,QUIC)),REJECT,no-track'
   - 'AND,((DOMAIN-SUFFIX,cainiao.com),(NETWORK,UDP),(DST-PORT,443)),REJECT,no-track'
-  - 'AND,((PROTOCOL,QUIC),(DST-PORT,443),(NOT,((DOMAIN-REGEX,.)))),REJECT,no-track'
-  - 'AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((DOMAIN-REGEX,.)))),REJECT,no-track'
+  - 'AND,((OR,((PROTOCOL,QUIC),(NETWORK,UDP))),(DST-PORT,443),(NOT,((DOMAIN-REGEX,.))),(OR,((IP-CIDR,203.119.128.0/17,no-resolve),(IP-CIDR,59.82.0.0/16,no-resolve),(IP-CIDR,47.246.0.0/16,no-resolve),(IP-CIDR6,2401:b180::/32,no-resolve),(IP-CIDR6,2408:4001:f00::/40,no-resolve),(IP-CIDR6,2408:4003:1f40::/48,no-resolve)))),REJECT,no-track'
   # 拦截菜鸟 MTOP 共享 Anycast VIP 的无域名直连 IP TCP 80/443（迫使 NetworkSDK 回落带 SNI 的域名 HTTPS）
   - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR6,2408:4001:f00::1019/128,no-resolve),(IP-CIDR6,2408:4001:f10::2ec/128,no-resolve),(IP-CIDR6,2408:4001:f00::10c0/128,no-resolve),(IP-CIDR6,2408:4001:f00::1172/128,no-resolve),(IP-CIDR6,2408:4001:f10::352/128,no-resolve),(IP-CIDR6,2408:4001:f10::36d/128,no-resolve)))),REJECT,no-track'
-  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,203.119.204.170/32,no-resolve),(IP-CIDR,203.119.238.19/32,no-resolve),(IP-CIDR,203.119.252.75/32,no-resolve),(IP-CIDR,203.119.252.113/32,no-resolve),(IP-CIDR,203.119.204.63/32,no-resolve),(IP-CIDR,203.119.212.57/32,no-resolve),(IP-CIDR,203.119.213.150/32,no-resolve),(IP-CIDR,59.82.132.251/32,no-resolve),(IP-CIDR,47.246.72.18/32,no-resolve),(IP-CIDR,47.246.136.200/32,no-resolve),(IP-CIDR,47.246.137.120/32,no-resolve),(IP-CIDR,47.246.174.48/32,no-resolve),(IP-CIDR,47.246.181.17/32,no-resolve),(IP-CIDR,47.246.181.20/32,no-resolve)))),REJECT,no-track'
-  # 拦截菜鸟 AMDC 调度（HTTP/HTTPS 配合 force-http-engine/mitm 按 UA 精准匹配，且禁止无域名直连 IPv6 AMDC 绕过）
+  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,203.119.204.170/32,no-resolve),(IP-CIDR,203.119.238.19/32,no-resolve),(IP-CIDR,203.119.252.75/32,no-resolve),(IP-CIDR,203.119.252.113/32,no-resolve),(IP-CIDR,203.119.204.63/32,no-resolve),(IP-CIDR,203.119.212.57/32,no-resolve),(IP-CIDR,203.119.213.150/32,no-resolve),(IP-CIDR,59.82.132.251/32,no-resolve),(IP-CIDR,47.246.72.18/32,no-resolve),(IP-CIDR,47.246.136.200/32,no-resolve),(IP-CIDR,47.246.137.120/32,no-resolve),(IP-CIDR,47.246.174.48/32,no-resolve)))),REJECT,no-track'
+  # 拦截菜鸟明文 HTTP 80 AMDC 调度（配合 force-http-engine 按 UA 精准匹配，不对 amdc.m.taobao.com 做 MitM；并拦截无域名直连 IPv6 AMDC 防绕过，其他阿里系 App 回落域名请求不受影响）
   - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR6,2401:b180:7003::49/128,no-resolve),(IP-CIDR6,2401:b180:7003::13e/128,no-resolve),(IP-CIDR6,2401:b180:7003::14f/128,no-resolve),(IP-CIDR6,2401:b180:91f0::124/128,no-resolve),(IP-CIDR6,2401:b180:91f0::1e2/128,no-resolve),(IP-CIDR6,2401:b180:91f0::29b/128,no-resolve),(IP-CIDR6,2408:4001:f00::1f7/128,no-resolve),(IP-CIDR6,2408:4001:f10::77/128,no-resolve),(IP-CIDR6,2408:4003:1f40::11b/128,no-resolve),(IP-CIDR6,2408:4003:1f40::126/128,no-resolve),(IP-CIDR6,2408:4003:1f40::1b2/128,no-resolve)))),REJECT,no-track'
-  - 'AND,((URL-REGEX,^https?://.+/amdc/mobileDispatch),(USER-AGENT,Cainiao4iPhone*)),REJECT,no-track'
+  - 'AND,((URL-REGEX,^http://.+/amdc/mobileDispatch),(USER-AGENT,Cainiao4iPhone*)),REJECT,no-track'
   # 菜鸟内嵌腾讯优量汇（GDT）开屏广告域
   - 'DOMAIN-SUFFIX,gdt.qq.com,${args.ad_sdk_policy},no-track'
   - 'DOMAIN-SUFFIX,e.qq.com,${args.ad_sdk_policy},no-track'
@@ -93,7 +92,6 @@ http:
     - 'cn-acs.m.cainiao.com'
     - 'e2e-mtop.cainiao.com'
     - 'longquan-mtop.cainiao.com'
-    - 'amdc.m.taobao.com'
 
   url-rewrite:
     # 精准拦截菜鸟内嵌优量汇 SDK 的 DNSPod HTTPDNS（id=6192），不影响其他应用
