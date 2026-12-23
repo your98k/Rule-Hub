@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-18 06:29",
+  "generated_at": "2026-12-23 04:55",
   "repo": "https://github.com/your98k/Rule-Hub",
   "base": "https://your98k.github.io/Rule-Hub",
   "plugins": [
     {
       "id": "amap-stash",
       "name": "高德地图去广告",
-      "desc": "高德地图开屏、首页、打车、搜索、地点详情、酒店与我的页纯声明式净化，含 AMDC/QUIC/直连 IP 防绕过，需 MitM。",
+      "desc": "高德地图开屏/首页/打车/搜索/详情/酒店/我的页纯声明式净化，高德专属防绕过不误伤淘宝，需 MitM（未生效请清高德缓存重开）。",
       "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Amap.png",
       "iconUrl": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Amap.png",
-      "date": "2026-12-18",
-      "version": "2.2.0",
+      "date": "2026-12-23",
+      "version": "2.2.1",
       "tags": [
         "Stash 覆写",
         "去广告"
@@ -23,15 +23,14 @@
         }
       ],
       "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 6,
+      "rulesCount": 5,
       "mitmHosts": [
         "m5.amap.com",
         "amap-aos-info-nogw.amap.com",
         "m5-zb.amap.com",
         "info.amap.com",
         "ai.amap.com",
-        "render.amap.com",
-        "amdc.m.taobao.com"
+        "render.amap.com"
       ],
       "needsMitm": true,
       "urls": {
@@ -43,6 +42,352 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Amap.stoverride"
       },
       "imageUrl": "./assets/icons/db4daa2b59-Amap.png"
+    },
+    {
+      "id": "jingdong-stash",
+      "name": "京东",
+      "desc": "京东与京东外卖全场景去广告、开屏/直播净化、App内设置面板与慢慢买比价，含QUIC/HTTPDNS防绕过与15项原生参数，需MitM。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png",
+      "date": "2026-12-21",
+      "version": "3.0.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 31,
+      "mitmHosts": [
+        "api.m.jd.com",
+        "beta-api.m.jd.com",
+        "api-ai.jd.com",
+        "color.jddj.com",
+        "pro.m.jd.com",
+        "h5static.m.jd.com",
+        "in.m.jd.com",
+        "apapia-sqk-weblogic.manmanbuy.com",
+        "m.360buyimg.com",
+        "storage.jd.com",
+        "storage.360buyimg.com",
+        "sh.jd.com",
+        "ccc-x.jd.com",
+        "mars.jd.com",
+        "uranus.jd.com",
+        "saturn.jd.com",
+        "perf.m.jd.com",
+        "perf-lite.m.jd.com",
+        "ex.m.jd.com",
+        "cactus.jd.com",
+        "h5speed.m.jd.com",
+        "cltm.jd.com",
+        "anti-sdk-report.m.jd.com",
+        "dsap.jd.com",
+        "mllog.jd.com",
+        "policy.jd.com",
+        "sgm-w.jd.com",
+        "talos-transfer.jd.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/JingDong.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/JingDong.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/JingDong.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/JingDong.stoverride"
+      },
+      "imageUrl": "./assets/icons/0d5ef9d856-jingdong.png"
+    },
+    {
+      "id": "porntube-stash",
+      "name": "Porntube VIP 解锁（Stash 参数版）",
+      "desc": "Porntube VIP 解锁与去广告，四脚本版。",
+      "icon": "https://raw.githubusercontent.com/fishdown/Icon/master/app/porntube.png",
+      "iconUrl": "https://raw.githubusercontent.com/fishdown/Icon/master/app/porntube.png",
+      "date": "2026-12-21",
+      "version": "3.0.0",
+      "tags": [
+        "Stash 覆写",
+        "影音"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 0,
+      "mitmHosts": [
+        "v2.cdn199.com",
+        "v2.kekecdn.net",
+        "v2.luchu.org",
+        "v2.madou.ws",
+        "v2.papapa.biz",
+        "v2.tianmtv.com",
+        "v2.xiaoshuo.info",
+        "v2.xiaoshuo.la",
+        "porntube.cool",
+        "porntube.fit",
+        "porntube.site",
+        "porntube.store",
+        "91porn.coach",
+        "91porn.top",
+        "91porn.band",
+        "91porn.name",
+        "91porn.plus",
+        "91porn.porn",
+        "91porn.red",
+        "91porn.sex",
+        "91pornny.com",
+        "91.wtf",
+        "91forum.com",
+        "91dabiaojie.com",
+        "91zpc.app",
+        "91zpc.pro",
+        "91zpc.org",
+        "91zpc.co",
+        "91zpc.com",
+        "91zpcs.com",
+        "chineseselfie.com",
+        "chineseselfie.net",
+        "chineseselfie.org",
+        "xchina.day",
+        "xchina.cloud",
+        "xchina.plus",
+        "xchina.tube",
+        "xchina.cool",
+        "xchina.red",
+        "xasian.org",
+        "theporny.com",
+        "madoumedia.org",
+        "1024videos.com",
+        "1024movies.com",
+        "bdsmzoo.com",
+        "pornshop.one",
+        "pilipili.cool",
+        "dsdav.net",
+        "x91.club",
+        "x91porn.com",
+        "chinesebdsm.com",
+        "*.chinesebdsm.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Porntube.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Porntube.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/Porntube.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Porntube.stoverride"
+      },
+      "imageUrl": "./assets/icons/7663d7af59-porntube.png"
+    },
+    {
+      "id": "txvideoad-stash",
+      "name": "腾讯视频净化",
+      "desc": "腾讯视频全场景净化：开屏与预载排期、互动/贴片/暂停/信息流广告、激励挂件与活动浮层、个人中心及顶部强推专题标签，需 MitM。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/tengxunshipin.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/tengxunshipin.png",
+      "date": "2026-12-21",
+      "version": "2.2.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "",
+      "rulesCount": 17,
+      "mitmHosts": [
+        "i.video.qq.com",
+        "pbaccess.video.qq.com",
+        "tpbaccess.video.qq.com",
+        "iacc.qq.com",
+        "config.ab.qq.com",
+        "rdelivery.qq.com",
+        "*.l.qq.com",
+        "-fairplay.l.qq.com",
+        "ossgw.alicdn.com",
+        "video-mobile-tech-1258344701.shiply-cdn.qq.com",
+        "video-public-1258344701.shiply-cdn.qq.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/TxvideoAD.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/TxvideoAD.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/TxvideoAD.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/TxvideoAD.stoverride"
+      },
+      "imageUrl": "./assets/icons/90d8934cbd-tengxunshipin.png"
+    },
+    {
+      "id": "youkuvideo-stash",
+      "name": "优酷视频 去广告",
+      "desc": "优酷全场景去广告与界面净化，内置 47 项原生开关及 App 内面板，含云控接管与防绕过，需 MitM，卸载重装后冷启动至少 2 次生效。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/youkushipin.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/youkushipin.png",
+      "date": "2026-12-20",
+      "version": "3.0.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 44,
+      "mitmHosts": [
+        "yk-ssp.ad.youku.com",
+        "un-acs.youku.com",
+        "youku-acs.m.taobao.com",
+        "acs.youkuplay.com",
+        "acs.youku.com",
+        "acs.m.taobao.com",
+        "dorangesource.alicdn.com",
+        "activity.youku.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/YoukuVideo.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/YoukuVideo.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/YoukuVideo.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/YoukuVideo.stoverride"
+      },
+      "imageUrl": "./assets/icons/ed0be0529b-youkushipin.png"
+    },
+    {
+      "id": "colorfulcloudsweatherpro-stash",
+      "name": "彩云天气Pro",
+      "desc": "彩云天气及 Pro 版纯声明式去广告、弹窗与卡片流净化及底栏精简（7.20.2+ 因证书固定不支持解锁 SVIP），需 MitM。",
+      "icon": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/ColorfulCloudsWeatherPro.png",
+      "iconUrl": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/ColorfulCloudsWeatherPro.png",
+      "date": "2026-12-18",
+      "version": "2.1.0",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 13,
+      "mitmHosts": [
+        "-biz.cyapi.cn",
+        "wrapper.cyapi.cn",
+        "starplucker.cyapi.cn",
+        "ad.cyapi.cn",
+        "api.caiyunapp.com",
+        "cdn-w.caiyunapp.com",
+        "adx.yuanqizhiguang.cn",
+        "api.yuanqizhiguang.cn",
+        "ssp.yg84.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/ColorfulCloudsWeatherPro.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/ColorfulCloudsWeatherPro.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/ColorfulCloudsWeatherPro.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/ColorfulCloudsWeatherPro.stoverride"
+      },
+      "imageUrl": "./assets/icons/b481b3f61e-ColorfulCloudsWeatherPro.png"
+    },
+    {
+      "id": "iringo-weatherkit-stash",
+      "name": "iRingo: WeatherKit",
+      "desc": "解锁天气全功能，替换与补全天气、预警、降水和空气质量数据。",
+      "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/AppleWeather.png",
+      "iconUrl": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/AppleWeather.png",
+      "date": "2026-12-18",
+      "version": "1.0.1（上游 3.3.2）",
+      "tags": [
+        "Stash 覆写",
+        "功能增强"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "",
+      "rulesCount": 4,
+      "mitmHosts": [
+        "weatherkit.apple.com"
+      ],
+      "needsMitm": true,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/iRingo_WeatherKit.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/iRingo_WeatherKit.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/iRingo_WeatherKit.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/iRingo_WeatherKit.stoverride"
+      },
+      "imageUrl": "./assets/icons/b6380bc726-AppleWeather.png"
+    },
+    {
+      "id": "adblock-unified-stash",
+      "name": "广告拦截整合版",
+      "desc": "合并 AdFilter 与 AdSDKShield，去掉重复域名后按五档策略统一拦截，纯网络层、零 MitM。",
+      "icon": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/AdBlock.png",
+      "iconUrl": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/AdBlock.png",
+      "date": "2026-12-15",
+      "version": "1.0.1",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/your98k/Rule-Hub",
+      "rulesCount": 361,
+      "mitmHosts": [],
+      "needsMitm": false,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/AdBlock.Unified.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/AdBlock.Unified.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/AdBlock.Unified.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/AdBlock.Unified.stoverride"
+      },
+      "imageUrl": "./assets/icons/f40f13e34d-AdBlock.png"
     },
     {
       "id": "cainiao-stash",
@@ -64,7 +409,7 @@
         }
       ],
       "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 32,
+      "rulesCount": 31,
       "mitmHosts": [
         "netflow-mtop.cainiao.com",
         "nbcps-mtop.cainiao.com",
@@ -83,6 +428,39 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/CaiNiao.stoverride"
       },
       "imageUrl": "./assets/icons/b060d02209-cainiaoguoguo.png"
+    },
+    {
+      "id": "hongguo-stash",
+      "name": "红果短剧去广告",
+      "desc": "红果短剧 去广告，拦截自有 SDK 与穿山甲等广告域。",
+      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/hongguoduanju.png",
+      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/hongguoduanju.png",
+      "date": "2026-12-15",
+      "version": "1.6.1",
+      "tags": [
+        "Stash 覆写",
+        "去广告"
+      ],
+      "type": "stash",
+      "authors": [
+        {
+          "name": "your98k",
+          "url": "https://github.com/your98k"
+        }
+      ],
+      "homepage": "https://github.com/Tartarus2014/Loon-Script",
+      "rulesCount": 14,
+      "mitmHosts": [],
+      "needsMitm": false,
+      "urls": {
+        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/HongGuo.stoverride",
+        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/HongGuo.stoverride",
+        "page": "https://your98k.github.io/Rule-Hub/files/Stash/HongGuo.stoverride"
+      },
+      "install": {
+        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/HongGuo.stoverride"
+      },
+      "imageUrl": "./assets/icons/3b7eb7b3c3-hongguoduanju.png"
     },
     {
       "id": "bankvpnguard-stash",
@@ -166,44 +544,6 @@
       "imageUrl": "./assets/icons/e372024b56-xiaohongshu.png"
     },
     {
-      "id": "jingdong-stash",
-      "name": "京东",
-      "desc": "京东广告拦截、去埋点、商品页直播讲解断流、启动页开屏净化、购物车净化与慢慢买历史比价，保留全部比价参数并新增去广告开关，需 MitM。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png",
-      "date": "2026-12-07",
-      "version": "2.2.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 5,
-      "mitmHosts": [
-        "api.m.jd.com",
-        "in.m.jd.com",
-        "apapia-sqk-weblogic.manmanbuy.com",
-        "m.360buyimg.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/JingDong.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/JingDong.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/JingDong.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/JingDong.stoverride"
-      },
-      "imageUrl": "./assets/icons/0d5ef9d856-jingdong.png"
-    },
-    {
       "id": "quarkbrowser-stash",
       "name": "夸克浏览器 去广告",
       "desc": "夸克浏览器开屏广告、首页弹窗、会员促销与小说阅读杂项配置纯声明式净化，支持分模块开关，需 MitM。",
@@ -238,45 +578,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/QuarkBrowser.stoverride"
       },
       "imageUrl": "./assets/icons/dc25726480-quark.png"
-    },
-    {
-      "id": "txvideoad-stash",
-      "name": "腾讯视频净化",
-      "desc": "腾讯视频广告净化：开屏、前贴中插暂停、首页焦点与信息流、详情页横幅、个人中心；并清掉顶部频道栏被强推的专题标签。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/tengxunshipin.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/tengxunshipin.png",
-      "date": "2026-12-07",
-      "version": "2.1.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "",
-      "rulesCount": 11,
-      "mitmHosts": [
-        "i.video.qq.com",
-        "iacc.qq.com",
-        "config.ab.qq.com",
-        "rdelivery.qq.com",
-        "disp-qryapi.3g.qq.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/TxvideoAD.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/TxvideoAD.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/TxvideoAD.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/TxvideoAD.stoverride"
-      },
-      "imageUrl": "./assets/icons/90d8934cbd-tengxunshipin.png"
     },
     {
       "id": "alipan-stash",
@@ -395,42 +696,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/ChinaMobile.stoverride"
       },
       "imageUrl": "./assets/icons/4c94b7f6f7-ChinaMobile.png"
-    },
-    {
-      "id": "colorfulcloudsweatherpro-stash",
-      "name": "彩云天气Pro",
-      "desc": "彩云天气广告域名拦截、营销入口屏蔽与 SVIP 权益解锁（适配 7.20.2 以下版本），支持策略开关，需 MitM。",
-      "icon": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/ColorfulCloudsWeatherPro.png",
-      "iconUrl": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/ColorfulCloudsWeatherPro.png",
-      "date": "2026-12-06",
-      "version": "2.0.1",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 3,
-      "mitmHosts": [
-        "api.caiyunapp.com",
-        "*.cyapi.cn"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/ColorfulCloudsWeatherPro.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/ColorfulCloudsWeatherPro.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/ColorfulCloudsWeatherPro.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/ColorfulCloudsWeatherPro.stoverride"
-      },
-      "imageUrl": "./assets/icons/b481b3f61e-ColorfulCloudsWeatherPro.png"
     },
     {
       "id": "coolapk-adblock-stash",
@@ -856,39 +1121,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/123Pan.stoverride"
       },
       "imageUrl": "./assets/icons/31a0cf5728-123.png"
-    },
-    {
-      "id": "adblock-unified-stash",
-      "name": "广告拦截整合版",
-      "desc": "合并 AdFilter 与 AdSDKShield，去掉重复域名后按五档策略统一拦截，纯网络层、零 MitM。",
-      "icon": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/AdBlock.png",
-      "iconUrl": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/AdBlock.png",
-      "date": "2026-12-04",
-      "version": "1.0.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 362,
-      "mitmHosts": [],
-      "needsMitm": false,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/AdBlock.Unified.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/AdBlock.Unified.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/AdBlock.Unified.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/AdBlock.Unified.stoverride"
-      },
-      "imageUrl": "./assets/icons/f40f13e34d-AdBlock.png"
     },
     {
       "id": "aihuishou-stash",
@@ -3679,42 +3911,6 @@
       "imageUrl": "./assets/icons/62323a28f0-XueQiu.png"
     },
     {
-      "id": "youkuvideo-stash",
-      "name": "优酷视频 去广告",
-      "desc": "优酷广告域建连前分层拦截与播放页广告、水印及推送弹窗配置纯声明式净化，支持开关，需 MitM。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/youkushipin.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/youkushipin.png",
-      "date": "2026-12-04",
-      "version": "2.0.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/your98k/Rule-Hub",
-      "rulesCount": 22,
-      "mitmHosts": [
-        "push.m.youku.com",
-        "un-acs.youku.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/YoukuVideo.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/YoukuVideo.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/YoukuVideo.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/YoukuVideo.stoverride"
-      },
-      "imageUrl": "./assets/icons/ed0be0529b-youkushipin.png"
-    },
-    {
       "id": "zhuanzhuan-stash",
       "name": "转转 去广告",
       "desc": "转转遥测上报拦截，及开屏、首页、搜索、信息流与个人中心广告纯声明式净化，支持开关，需 MitM。",
@@ -4555,41 +4751,6 @@
       "imageUrl": "./assets/icons/6947b4fe16-github.png"
     },
     {
-      "id": "iringo-weatherkit-stash",
-      "name": "iRingo: WeatherKit",
-      "desc": "解锁天气全功能，替换与补全天气、预警、降水和空气质量数据。",
-      "icon": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/AppleWeather.png",
-      "iconUrl": "https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/AppleWeather.png",
-      "date": "2026-11-16",
-      "version": "1.0.0（上游 3.3.2）",
-      "tags": [
-        "Stash 覆写",
-        "功能增强"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "",
-      "rulesCount": 4,
-      "mitmHosts": [
-        "weatherkit.apple.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/iRingo_WeatherKit.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/iRingo_WeatherKit.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/iRingo_WeatherKit.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/iRingo_WeatherKit.stoverride"
-      },
-      "imageUrl": "./assets/icons/b6380bc726-AppleWeather.png"
-    },
-    {
       "id": "listenify-stash",
       "name": "Listenify 增强",
       "desc": "Listenify 增强，共 1 条规则。",
@@ -5182,92 +5343,6 @@
       "imageUrl": "./assets/icons/d965799014-Doraemon-1045.png"
     },
     {
-      "id": "porntube-stash",
-      "name": "Porntube VIP 解锁（Stash 参数版）",
-      "desc": "Porntube VIP 解锁与去广告，四脚本版。",
-      "icon": "https://raw.githubusercontent.com/fishdown/Icon/master/app/porntube.png",
-      "iconUrl": "https://raw.githubusercontent.com/fishdown/Icon/master/app/porntube.png",
-      "date": "2026-11-14",
-      "version": "2.0.0",
-      "tags": [
-        "Stash 覆写",
-        "影音"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/Yu9191/Rewrite",
-      "rulesCount": 0,
-      "mitmHosts": [
-        "v2.cdn199.com",
-        "v2.kekecdn.net",
-        "v2.luchu.org",
-        "v2.madou.ws",
-        "v2.papapa.biz",
-        "v2.tianmtv.com",
-        "v2.xiaoshuo.info",
-        "v2.xiaoshuo.la",
-        "porntube.cool",
-        "porntube.fit",
-        "porntube.site",
-        "porntube.store",
-        "91porn.coach",
-        "91porn.top",
-        "91porn.band",
-        "91porn.name",
-        "91porn.plus",
-        "91porn.porn",
-        "91porn.red",
-        "91porn.sex",
-        "91pornny.com",
-        "91.wtf",
-        "91forum.com",
-        "91dabiaojie.com",
-        "91zpc.app",
-        "91zpc.pro",
-        "91zpc.org",
-        "91zpc.co",
-        "91zpc.com",
-        "91zpcs.com",
-        "chineseselfie.com",
-        "chineseselfie.net",
-        "chineseselfie.org",
-        "xchina.day",
-        "xchina.cloud",
-        "xchina.plus",
-        "xchina.tube",
-        "xchina.cool",
-        "xchina.red",
-        "xasian.org",
-        "theporny.com",
-        "madoumedia.org",
-        "1024videos.com",
-        "1024movies.com",
-        "bdsmzoo.com",
-        "pornshop.one",
-        "pilipili.cool",
-        "dsdav.net",
-        "x91.club",
-        "x91porn.com",
-        "chinesebdsm.com",
-        "*.chinesebdsm.com"
-      ],
-      "needsMitm": true,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Porntube.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Porntube.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/Porntube.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Porntube.stoverride"
-      },
-      "imageUrl": "./assets/icons/7663d7af59-porntube.png"
-    },
-    {
       "id": "reven-stash",
       "name": "Reven",
       "desc": "解锁 RevenueCat / Superwall / Adapty 三个订阅框架的内购。",
@@ -5485,39 +5560,6 @@
         "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/YouTube-ADBlock-Enhanced.stoverride"
       },
       "imageUrl": "./assets/icons/ffa5b06d47-Youtube.png"
-    },
-    {
-      "id": "hongguo-stash",
-      "name": "红果短剧去广告",
-      "desc": "红果短剧 去广告，拦截自有 SDK 与穿山甲等广告域。",
-      "icon": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/hongguoduanju.png",
-      "iconUrl": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/hongguoduanju.png",
-      "date": "2026-10-20",
-      "version": "1.6.0",
-      "tags": [
-        "Stash 覆写",
-        "去广告"
-      ],
-      "type": "stash",
-      "authors": [
-        {
-          "name": "your98k",
-          "url": "https://github.com/your98k"
-        }
-      ],
-      "homepage": "https://github.com/Tartarus2014/Loon-Script",
-      "rulesCount": 15,
-      "mitmHosts": [],
-      "needsMitm": false,
-      "urls": {
-        "raw": "https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/HongGuo.stoverride",
-        "cdn": "https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/HongGuo.stoverride",
-        "page": "https://your98k.github.io/Rule-Hub/files/Stash/HongGuo.stoverride"
-      },
-      "install": {
-        "stash": "https://link.stash.ws/install-override/raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/HongGuo.stoverride"
-      },
-      "imageUrl": "./assets/icons/3b7eb7b3c3-hongguoduanju.png"
     },
     {
       "id": "bilibili-global-native-stash",

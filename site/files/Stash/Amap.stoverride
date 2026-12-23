@@ -1,18 +1,18 @@
 name: '高德地图去广告'
-desc: '高德地图开屏、首页、打车、搜索、地点详情、酒店与我的页纯声明式净化，含 AMDC/QUIC/直连 IP 防绕过，需 MitM。'
+desc: '高德地图开屏/首页/打车/搜索/详情/酒店/我的页纯声明式净化，高德专属防绕过不误伤淘宝，需 MitM（未生效请清高德缓存重开）。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 icon: 'https://raw.githubusercontent.com/sooyaaabo/IconLibrary/main/App/Amap.png'
 category: '去广告'
-date: '2026-12-18'
-version: '2.2.0'
+date: '2026-12-23'
+version: '2.2.1'
 
 arguments-version: 1
 arguments:
   clean_mine_page:
     type: switch
     title: '精简我的页卡片'
-    description: '仅保留我的页个人资料配置、足迹与常用业务入口卡片（并移除借钱入口）；兼容高德 17.x 新版 V5 卡片，若需使用车主/店铺/活动卡片请关闭。'
+    description: '仅保留我的页个人资料配置、足迹与常用业务入口卡片（并移除借钱入口）；兼容高德 17.x 新版 V5 卡片，首次启用或更新后若仍见旧卡片/借钱请在高德内清理缓存并冷启，若需使用车主/店铺/活动卡片请关闭。'
     default: true
   clean_home_feed:
     type: switch
@@ -46,15 +46,14 @@ arguments:
     default: true
 
 rules:
-  # 强制高德核心接口回落标准域名 TCP/HTTPS：封堵高德与 AMDC 的 QUIC/UDP 443
+  # 强制高德核心接口回落标准域名 TCP/HTTPS：仅封堵高德自有域名的 QUIC/UDP 443，不碰淘宝域名
   - 'AND,((DOMAIN-SUFFIX,amap.com),(PROTOCOL,QUIC)),REJECT,no-track'
   - 'AND,((DOMAIN-SUFFIX,amap.com),(NETWORK,UDP),(DST-PORT,443)),REJECT,no-track'
-  - 'AND,((DOMAIN,amdc.m.taobao.com),(OR,((PROTOCOL,QUIC),(NETWORK,UDP))),(DST-PORT,443)),REJECT,no-track'
-  - 'AND,((DOMAIN,gaode-acs.m.taobao.com),(OR,((PROTOCOL,QUIC),(NETWORK,UDP))),(DST-PORT,443)),REJECT,no-track'
-  # 拦截高德/阿里 Anycast 网段的无域名直连 IP 80/443（迫使 NetworkSDK 回落带 SNI 的域名 HTTPS，不影响带域名的正常连接）
-  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,106.11.0.0/16,no-resolve),(IP-CIDR,140.205.0.0/16,no-resolve),(IP-CIDR,203.119.128.0/17,no-resolve),(IP-CIDR,203.209.240.0/20,no-resolve),(IP-CIDR,59.82.0.0/16,no-resolve),(IP-CIDR,47.246.0.0/16,no-resolve),(IP-CIDR6,2401:b180::/32,no-resolve),(IP-CIDR6,2408:4001:f00::/40,no-resolve),(IP-CIDR6,2408:4003:1f40::/48,no-resolve),(IP-CIDR6,2409:8c20:5c64::/48,no-resolve)))),REJECT,no-track'
-  # 拦截高德 AMDC 调度（HTTP/HTTPS 配合 force-http-engine 与 mitm 按 UA 精准匹配）
-  - 'AND,((URL-REGEX,^https?://.+/amdc/mobileDispatch),(USER-AGENT,AMapiPhone*)),REJECT,no-track'
+  # 拦截高德明文 HTTP 80 AMDC 调度（配合 force-http-engine 按 UA 精准匹配，不对 amdc.m.taobao.com 做 MitM，不影响淘宝）
+  - 'AND,((URL-REGEX,^http://.+/amdc/mobileDispatch),(USER-AGENT,AMapiPhone*)),REJECT,no-track'
+  # 仅拦截经 TLS 证书与响应头核验为高德专属的精确 /32 与 /128 无域名直连 80/443（迫使 NetworkSDK 回落带 SNI 的域名 HTTPS，不使用阿里大网段以免误伤淘宝消息）
+  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,59.82.34.99/32,no-resolve),(IP-CIDR,59.82.43.6/32,no-resolve),(IP-CIDR,59.82.44.37/32,no-resolve),(IP-CIDR,59.82.44.177/32,no-resolve),(IP-CIDR,59.82.44.188/32,no-resolve),(IP-CIDR,59.82.9.9/32,no-resolve),(IP-CIDR,59.82.60.49/32,no-resolve),(IP-CIDR,106.11.43.73/32,no-resolve),(IP-CIDR,106.11.43.163/32,no-resolve),(IP-CIDR,106.11.43.201/32,no-resolve),(IP-CIDR,106.11.232.49/32,no-resolve),(IP-CIDR,106.11.232.68/32,no-resolve),(IP-CIDR,106.11.232.82/32,no-resolve),(IP-CIDR,106.11.232.114/32,no-resolve),(IP-CIDR,106.11.232.118/32,no-resolve),(IP-CIDR,106.11.232.127/32,no-resolve),(IP-CIDR,106.11.232.180/32,no-resolve),(IP-CIDR,106.11.232.189/32,no-resolve),(IP-CIDR,106.11.232.217/32,no-resolve),(IP-CIDR,106.11.226.99/32,no-resolve),(IP-CIDR,106.11.226.240/32,no-resolve),(IP-CIDR,106.11.237.3/32,no-resolve),(IP-CIDR,106.11.237.177/32,no-resolve),(IP-CIDR,106.11.237.212/32,no-resolve),(IP-CIDR,106.11.237.228/32,no-resolve),(IP-CIDR,106.11.237.244/32,no-resolve),(IP-CIDR,106.11.237.252/32,no-resolve),(IP-CIDR,203.119.213.47/32,no-resolve),(IP-CIDR,223.109.146.228/32,no-resolve),(IP-CIDR,223.109.146.243/32,no-resolve)))),REJECT,no-track'
+  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR6,2401:b180:7003::f8/128,no-resolve),(IP-CIDR6,2401:b180:7003::10e/128,no-resolve),(IP-CIDR6,2401:b180:7003::110/128,no-resolve),(IP-CIDR6,2401:b180:7003::12e/128,no-resolve),(IP-CIDR6,2401:b180:7003::13f/128,no-resolve),(IP-CIDR6,2401:b180:7003::178/128,no-resolve),(IP-CIDR6,2401:b180:7003::17b/128,no-resolve),(IP-CIDR6,2401:b180:7003::1e2/128,no-resolve),(IP-CIDR6,2401:b180:7003::1ee/128,no-resolve),(IP-CIDR6,2401:b180:7003::1fc/128,no-resolve),(IP-CIDR6,2401:b180:7003::216/128,no-resolve),(IP-CIDR6,2401:b180:7003::24a/128,no-resolve),(IP-CIDR6,2401:b180:7003::26b/128,no-resolve),(IP-CIDR6,2401:b180:7003::2dd/128,no-resolve),(IP-CIDR6,2401:b180:7003::2f4/128,no-resolve),(IP-CIDR6,2401:b180:7003::2fd/128,no-resolve),(IP-CIDR6,2401:b180:7003::334/128,no-resolve),(IP-CIDR6,2401:b180:7003::3ad/128,no-resolve),(IP-CIDR6,2401:b180:7003::45d/128,no-resolve),(IP-CIDR6,2401:b180:7003::4b8/128,no-resolve),(IP-CIDR6,2408:4001:f00::113b/128,no-resolve),(IP-CIDR6,2409:8c20:5c64:2005::8/128,no-resolve),(IP-CIDR6,2409:8c20:5c64:2005::9/128,no-resolve)))),REJECT,no-track'
 
 http:
   force-http-engine:
@@ -66,7 +65,6 @@ http:
     - 'info.amap.com'
     - 'ai.amap.com'
     - 'render.amap.com'
-    - 'amdc.m.taobao.com'
 
   header-rewrite:
     # 删除 alt-svc 响应头，防止高德接口在 HTTPS 握手后再次升级为 HTTP/3（QUIC）
