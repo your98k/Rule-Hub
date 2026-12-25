@@ -1,12 +1,12 @@
 name: '京东'
-desc: '京东与京东外卖全场景去广告、开屏/直播净化、App内设置面板与慢慢买比价，含QUIC/HTTPDNS防绕过与15项原生参数，需MitM。'
+desc: '京东与京东外卖全场景去广告、云控开屏总控、私有TLS回落、App内面板与慢慢买比价，15项参数，需Stash 5.1+与MitM。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id414245413'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png'
 category: '去广告'
-date: '2026-12-21'
-version: '3.0.0'
+date: '2026-12-25'
+version: '3.1.0'
 
 arguments-version: 1
 arguments:
@@ -63,12 +63,12 @@ arguments:
   jd_splash_clean:
     type: switch
     title: '[开屏净化]剥离启动页素材'
-    description: '在空 query 启动配置响应与旧版 start 接口里移除广告图集并把展示次数、停留时长归零；关闭后保留原始启动响应。'
+    description: '接管 basicConfig 广告核心降级与防绕行云控，清空 start/startup 与空 query 启动响应里的图文/视频开屏素材并将冷却周期拉长至极大值；关闭后保留原始启动响应。'
     default: true
   jd_splash_image:
     type: select
     title: '[开屏净化]全屏图兜底'
-    description: '改写未命中时把 360buyimg 上的竖版全屏广告图替换为 1×1 透明图，避免闪现。'
+    description: '改写未命中时把 360buyimg 竖版全屏开屏图替换为 1×1 透明图，并拦截 material-video 开屏视频，避免闪现。'
     default: '(?:)'
     options:
       - value: '(?:)'
@@ -117,25 +117,28 @@ arguments:
         label: '关闭'
 
 rules:
-  # 阻断核心 API 网关 443 私有非 TLS/HTTP 通道（仅限定已纳入 MitM 的两个网关域名）
-  - 'AND,((DOMAIN,api.m.jd.com),(DST-PORT,443),(NOT,((OR,((PROTOCOL,TLS),(PROTOCOL,HTTP)))))),REJECT,no-track'
-  - 'AND,((DOMAIN,beta-api.m.jd.com),(DST-PORT,443),(NOT,((OR,((PROTOCOL,TLS),(PROTOCOL,HTTP)))))),REJECT,no-track'
-  # 阻断京东系 QUIC 与 UDP 443，强制回落 TCP/HTTPS 进入 HTTP 引擎
-  - 'AND,((DOMAIN-SUFFIX,jd.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,jddj.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,360buyimg.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,360buy.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,3.cn),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,jdcloud.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT,no-track'
+  # 阻断核心 API 网关 443 绕过 MitM 的私有 TLS 通道，逼迫 JDHttpToolKit 回落标准 HTTPS 进入 HTTP 引擎（需开启 MitM）
+  - 'AND,((DOMAIN,api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track'
+  - 'AND,((DOMAIN,beta-api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track'
+  - 'AND,((DOMAIN,api-ai.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track'
+  - 'AND,((DOMAIN,squnit-api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track'
+  - 'AND,((DOMAIN,squnit-api-ai.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track'
+  # 阻断京东系 QUIC 与 UDP 443，强制即时回落 TCP/HTTPS 进入 HTTP 引擎
+  - 'AND,((DOMAIN-SUFFIX,jd.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track'
+  - 'AND,((DOMAIN-SUFFIX,jddj.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track'
+  - 'AND,((DOMAIN-SUFFIX,360buyimg.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track'
+  - 'AND,((DOMAIN-SUFFIX,360buy.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track'
+  - 'AND,((DOMAIN-SUFFIX,3.cn),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track'
+  - 'AND,((DOMAIN-SUFFIX,jdcloud.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track'
   # 阻断京东双栈与京东云 HTTPDNS（IP 规则均带 no-resolve 避免触发本地解析）
-  - 'DOMAIN,dns.jd.com,REJECT,pre-matching'
-  - 'DOMAIN,httpdns.jdcloud.com,REJECT,pre-matching'
-  - 'IP-CIDR,101.124.19.122/32,REJECT,no-resolve,pre-matching'
-  - 'IP-CIDR,103.224.222.208/32,REJECT,no-resolve,pre-matching'
-  - 'IP-CIDR,106.39.206.21/32,REJECT,no-resolve,pre-matching'
-  - 'IP-CIDR,106.39.206.25/32,REJECT,no-resolve,pre-matching'
-  - 'IP-CIDR,106.39.206.70/32,REJECT,no-resolve,pre-matching'
-  - 'IP-CIDR6,2402:db40:5100:1011::5/128,REJECT,no-resolve,pre-matching'
+  - 'DOMAIN,dns.jd.com,REJECT-NO-DROP,pre-matching'
+  - 'DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP,pre-matching'
+  - 'IP-CIDR,101.124.19.122/32,REJECT-NO-DROP,no-resolve,pre-matching'
+  - 'IP-CIDR,103.224.222.208/32,REJECT-NO-DROP,no-resolve,pre-matching'
+  - 'IP-CIDR,106.39.206.21/32,REJECT-NO-DROP,no-resolve,pre-matching'
+  - 'IP-CIDR,106.39.206.25/32,REJECT-NO-DROP,no-resolve,pre-matching'
+  - 'IP-CIDR,106.39.206.70/32,REJECT-NO-DROP,no-resolve,pre-matching'
+  - 'IP-CIDR6,2402:db40:5100:1011::5/128,REJECT-NO-DROP,no-resolve,pre-matching'
   # 商品页直播讲解与直播拉流断流（真机取证保留）
   - 'DOMAIN,zt-pull-las.jdcloud.com,REJECT,pre-matching'
   - 'DOMAIN,zt-pull-ai.jdcloud.com,REJECT,pre-matching'
@@ -153,12 +156,15 @@ rules:
   - 'DOMAIN-SUFFIX,dsp-x.jd.com,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,jd.c-ptsp.com.cn,REJECT,pre-matching'
   - 'DOMAIN-SUFFIX,janapi.jd.com,REJECT,pre-matching'
+  - 'DOMAIN-SUFFIX,ccc-wt.jd.com,REJECT,pre-matching'
 
 http:
   mitm:
     - 'api.m.jd.com'
     - 'beta-api.m.jd.com'
     - 'api-ai.jd.com'
+    - 'squnit-api.m.jd.com'
+    - 'squnit-api-ai.jd.com'
     - 'color.jddj.com'
     - 'pro.m.jd.com'
     - 'h5static.m.jd.com'
@@ -188,17 +194,18 @@ http:
   url-rewrite:
     - '^${args.jd_live_api}https?://api\.m\.jd\.com/client\.action\?(?:[^#]*&)?functionId=(?:liveBasicDetailV12010|liveSimpleDetailV1206)(?:&|$) - reject-dict'
     - '^https?://pro\.m\.jd\.com/mall/active/3LdUeBmbQLYm1FK7rnv7E2tLuNLS/ - reject-200'
+    - '^${args.jd_splash_image}https?://storage\.360buyimg\.com/material-video/video/ - reject'
 
   header-rewrite:
     # 剥离京东 16.2+ 响应加密协商头与字典压缩协商头，确保网关返回标准明文 JSON
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/ request-del j-e-c'
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/ request-del J-E-C'
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/ request-del j-e-h'
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/ request-del J-E-H'
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/ request-del available-dictionary'
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/ request-del Available-Dictionary'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del j-e-c'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del J-E-C'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del j-e-h'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del J-E-H'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del available-dictionary'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del Available-Dictionary'
     # 移除 alt-svc 响应头，防止握手后再次升级到 HTTP/3
-    - '^https://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com|pro\.m\.jd\.com|h5static\.m\.jd\.com)/ response-del alt-svc'
+    - '^https://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com|pro\.m\.jd\.com|h5static\.m\.jd\.com)/ response-del alt-svc'
 
   mock:
     # 竖版全屏开屏图兜底替换为 1×1 透明 GIF
@@ -224,34 +231,34 @@ http:
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"code":0,"c":"0","errCode":"0"}'
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=cfc_traces(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=cfc_traces(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"result":"请求成功","resultCode":"1"}'
     # 弹窗、引导气泡、挂件与角标本地回空
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|(?:getWidgetV\d+|widgetV\d+)|stationPullService\w*|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}'
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=cornerCarousel(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=cornerCarousel(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"code":"0","bizCode":"0","message":"success","data":{"cornerInfoList":[]}}'
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=getBubbleInfo(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=getBubbleInfo(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"code":"0","result":[]}'
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=obtainBffGrowingInfo(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=obtainBffGrowingInfo(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"code":0,"data":{"floorList":[]},"success":true,"message":"success"}'
     # 首页与秒送搜索框推广词/热榜清空（uniformRecommend 交由脚本按场景无损净化）
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=searchBoxWord(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=searchBoxWord(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
@@ -276,9 +283,9 @@ http:
 
   body-rewrite:
     # 轻量级精简广告标记声明式移除
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=lite_advertising(?:&|$) response-jq if (${args.clean_jd_ads} and (type == "object" or type == "array")) then walk(if type == "object" and has("jdLiteAdvertisingVO") then del(.jdLiteAdvertisingVO) else . end) else . end'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=lite_advertising(?:&|$) response-jq if (${args.clean_jd_ads} and (type == "object" or type == "array")) then walk(if type == "object" and has("jdLiteAdvertisingVO") then del(.jdLiteAdvertisingVO) else . end) else . end'
     # 16.2.0+ 空 query 启动配置（POST body 为 functionId=startup）开屏素材剥离
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com)/client\.action\?$ response-jq if ${args.jd_splash_clean} then walk(if type=="object" then (del(.images?,.imagesV2?,.splashImages?,.startImages?,.adImages?,.adList?,.splashAd?) | (if has("showTimesDaily") then .showTimesDaily=0 else . end) | (if has("fixedDisplayTime") then .fixedDisplayTime=0 else . end)) else . end) else . end'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?$ response-jq if ${args.jd_splash_clean} then walk(if type=="object" then (del(.images?,.imagesV2?,.splashImages?,.startImages?,.adImages?,.adList?,.splashAd?) | (if has("showTimesDaily") then .showTimesDaily=0 else . end) | (if has("fixedDisplayTime") then .fixedDisplayTime=0 else . end) | (if has("countdown") then .countdown=0 else . end) | (if has("isNewCarousel") then .isNewCarousel=0 else . end) | (if has("showStartMins") then .showStartMins="999999" else . end) | (if has("requestStartMins") then .requestStartMins="999999" else . end)) else . end) else . end'
 
   script:
     - name: 'jd-pure'
@@ -289,7 +296,7 @@ http:
       engine: auto
       argument: '{"show_inapp_panel":${args.show_inapp_panel|json},"clean_jd_ads":${args.clean_jd_ads|json},"top_keep_tejia":${args.top_keep_tejia|json},"top_keep_new":${args.top_keep_new|json},"keep_wallet":${args.keep_wallet|json},"ms_keep_top_grid":${args.ms_keep_top_grid|json},"ms_keep_subsidy":${args.ms_keep_subsidy|json},"jd_live_layer":${args.jd_live_layer|json},"jd_splash_clean":${args.jd_splash_clean|json}}'
     - name: 'jd-pure'
-      match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|asyncWare|queryWechatDomainActivity_jsf|queryListAsyncInfo)(?:&|$)'
+      match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|asyncWare|queryWechatDomainActivity_jsf|queryListAsyncInfo)(?:&|$)'
       type: response
       require-body: true
       max-size: 2097152
@@ -399,7 +406,7 @@ script-providers:
           {
             label: '开屏、直播与总控',
             items: [
-              { key: 'jd_splash_clean', title: '剥离启动页开屏广告素材', desc: '清空旧版启动接口广告图集并把展示次数与时长归零' },
+              { key: 'jd_splash_clean', title: '剥离启动页开屏广告素材', desc: '接管 basicConfig 广告核心降级与防绕行云控，清空开屏图文/视频素材并将冷却周期拉长至极大值' },
               { key: 'jd_live_layer', title: '隐藏商品页直播讲解挂件', desc: '原位剔除带「直播讲解」字样的 liveInfo 节点' },
               { key: 'clean_jd_ads', title: '启用核心接口响应净化', desc: '关闭后仅保留独立开关对应的最小处理，其余接口原样放行' },
             ],
@@ -427,6 +434,9 @@ script-providers:
           'JDMessage',
           'JDXView',
           'JDCronet',
+          'JDAdsCore',
+          'JDAD',
+          'JDDetentionShow',
         ]);
 
         const SPONSORED_HOST_RE = /(?:jzt|img-x|c-nfa|cm|bdsp(?:-x)?|dsp-x)\.jd\.com|ad\.3\.cn/i;
@@ -1306,23 +1316,46 @@ script-providers:
           return out;
         }
 
-        function mutateBasicConfigData(d) {
+        function mutateBasicConfigData(d, prefs) {
           if (!isPlainObject(d)) return false;
+          const enableClean = !prefs || prefs.clean_jd_ads !== false;
+          const enableSplash = !prefs || prefs.jd_splash_clean !== false;
+          if (!enableClean && !enableSplash) return false;
           let changed = false;
 
+          // 1. 传输防绕行总控（clean_jd_ads 或 jd_splash_clean 任一开启即生效）
           if (isPlainObject(d.JDHttpToolKit)) {
             if (isPlainObject(d.JDHttpToolKit.httpdns)) {
-              if (d.JDHttpToolKit.httpdns.httpdns !== '0') {
-                d.JDHttpToolKit.httpdns.httpdns = '0';
+              const hd = d.JDHttpToolKit.httpdns;
+              const zeroKeys = ['httpdns', 'safeIPOpt', 'socketopt', 'socketBestIpOpt', 'dnV'];
+              for (let i = 0; i < zeroKeys.length; i += 1) {
+                const zk = zeroKeys[i];
+                if (Object.prototype.hasOwnProperty.call(hd, zk) && hd[zk] !== '0') {
+                  hd[zk] = '0';
+                  changed = true;
+                }
+              }
+              if (hd.dnsvip !== '') {
+                hd.dnsvip = '';
                 changed = true;
               }
-              if (d.JDHttpToolKit.httpdns.dnsvip !== '') {
-                d.JDHttpToolKit.httpdns.dnsvip = '';
+            }
+            if (isPlainObject(d.JDHttpToolKit.JDImageHttpDnsConfig)) {
+              if (d.JDHttpToolKit.JDImageHttpDnsConfig.httpDnsEnable !== '0') {
+                d.JDHttpToolKit.JDImageHttpDnsConfig.httpDnsEnable = '0';
                 changed = true;
               }
             }
             if (isPlainObject(d.JDHttpToolKit.dnsvipV6) && d.JDHttpToolKit.dnsvipV6.dnsvip_v6 !== '') {
               d.JDHttpToolKit.dnsvipV6.dnsvip_v6 = '';
+              changed = true;
+            }
+            if (
+              isPlainObject(d.JDHttpToolKit.network) &&
+              Object.prototype.hasOwnProperty.call(d.JDHttpToolKit.network, 'apiAdvancedMode') &&
+              d.JDHttpToolKit.network.apiAdvancedMode !== '0'
+            ) {
+              d.JDHttpToolKit.network.apiAdvancedMode = '0';
               changed = true;
             }
           }
@@ -1338,6 +1371,20 @@ script-providers:
                 nc.encryptFailedThreshold = 1;
                 changed = true;
               }
+              if (
+                Object.prototype.hasOwnProperty.call(nc, 'encryptDomainList') &&
+                nc.encryptDomainList !== ''
+              ) {
+                nc.encryptDomainList = '';
+                changed = true;
+              }
+              if (
+                Object.prototype.hasOwnProperty.call(nc, 'apiAdvancedMode') &&
+                nc.apiAdvancedMode !== '0'
+              ) {
+                nc.apiAdvancedMode = '0';
+                changed = true;
+              }
             }
             if (isPlainObject(d.JDFoundationConfig.PhcEngineConfig)) {
               if (d.JDFoundationConfig.PhcEngineConfig.phcEngineConfig !== '0') {
@@ -1345,7 +1392,73 @@ script-providers:
                 changed = true;
               }
             }
+            if (isPlainObject(d.JDFoundationConfig.brUpdateConfig)) {
+              const br = d.JDFoundationConfig.brUpdateConfig;
+              if (Object.prototype.hasOwnProperty.call(br, 'appDcbEnable') && br.appDcbEnable !== '0') {
+                br.appDcbEnable = '0';
+                changed = true;
+              }
+              if (Object.prototype.hasOwnProperty.call(br, 'dcbEnable') && br.dcbEnable !== '0') {
+                br.dcbEnable = '0';
+                changed = true;
+              }
+              if (Array.isArray(br.dcbWhiteList) && br.dcbWhiteList.length > 0) {
+                br.dcbWhiteList = [];
+                changed = true;
+              }
+              if (Array.isArray(br.coldStartWhitelist) && br.coldStartWhitelist.length > 0) {
+                br.coldStartWhitelist = [];
+                changed = true;
+              }
+            }
+            if (
+              isPlainObject(d.JDFoundationConfig.NetSafeConfig) &&
+              Object.prototype.hasOwnProperty.call(
+                d.JDFoundationConfig.NetSafeConfig,
+                'serviceUnitEnable'
+              ) &&
+              d.JDFoundationConfig.NetSafeConfig.serviceUnitEnable !== 0
+            ) {
+              d.JDFoundationConfig.NetSafeConfig.serviceUnitEnable = 0;
+              changed = true;
+            }
           }
+
+          if (isPlainObject(d.JDCronet)) {
+            if (removeKeys(d.JDCronet, ['enc_switch', 'enc_businessTask'])) {
+              changed = true;
+            }
+            if (isPlainObject(d.JDCronet.wloginConfig) && d.JDCronet.wloginConfig.enable !== '0') {
+              d.JDCronet.wloginConfig.enable = '0';
+              changed = true;
+            }
+            if (isPlainObject(d.JDCronet.lbsConfig) && d.JDCronet.lbsConfig.enable !== '0') {
+              d.JDCronet.lbsConfig.enable = '0';
+              changed = true;
+            }
+          }
+
+          // 2. 京东版类 Orange 广告/开屏核心云控总开关（jd_splash_clean 或 clean_jd_ads 任一开启即生效）
+          if (isPlainObject(d.JDAdsCore) && isPlainObject(d.JDAdsCore.adDegradationConfig)) {
+            if (d.JDAdsCore.adDegradationConfig.degraded !== '1') {
+              d.JDAdsCore.adDegradationConfig.degraded = '1';
+              changed = true;
+            }
+          }
+
+          if (isPlainObject(d.JDAD)) {
+            if (isPlainObject(d.JDAD.chainOptimization) && d.JDAD.chainOptimization.enable !== '0') {
+              d.JDAD.chainOptimization.enable = '0';
+              changed = true;
+            }
+            if (isPlainObject(d.JDAD.customsOptimization) && d.JDAD.customsOptimization.enable !== '0') {
+              d.JDAD.customsOptimization.enable = '0';
+              changed = true;
+            }
+          }
+
+          // 3. 其余界面净化云控段（仅当 clean_jd_ads 为 true 时生效）
+          if (!enableClean) return changed;
 
           if (isPlainObject(d.JDReact) && isPlainObject(d.JDReact.JDReactDNS)) {
             if (d.JDReact.JDReactDNS.switch !== '0') {
@@ -1455,10 +1568,25 @@ script-providers:
                 changed = true;
               }
             }
+            if (
+              isPlainObject(d.JDXView['15310-preDownload']) &&
+              d.JDXView['15310-preDownload'].value !== false
+            ) {
+              d.JDXView['15310-preDownload'].value = false;
+              changed = true;
+            }
+            if (
+              isPlainObject(d.JDXView.xviewLaunchiosReqOpt) &&
+              d.JDXView.xviewLaunchiosReqOpt.close !== '1'
+            ) {
+              d.JDXView.xviewLaunchiosReqOpt.close = '1';
+              changed = true;
+            }
           }
 
-          if (isPlainObject(d.JDCronet)) {
-            if (removeKeys(d.JDCronet, ['enc_switch', 'enc_businessTask'])) {
+          if (isPlainObject(d.JDDetentionShow) && isPlainObject(d.JDDetentionShow.JDDetentionSwitch)) {
+            if (d.JDDetentionShow.JDDetentionSwitch.switch !== '0') {
+              d.JDDetentionShow.JDDetentionSwitch.switch = '0';
               changed = true;
             }
           }
@@ -1466,30 +1594,30 @@ script-providers:
           return changed;
         }
 
-        function patchBasicConfigFallback(rawText) {
+        function patchBasicConfigFallback(rawText, prefs) {
           let parsed;
           try {
             parsed = JSON.parse(rawText);
           } catch (_) {
             return rawText;
           }
-          if (!isPlainObject(parsed) || !mutateBasicConfigData(parsed.data)) {
+          if (!isPlainObject(parsed) || !mutateBasicConfigData(parsed.data, prefs)) {
             return rawText;
           }
           return JSON.stringify(parsed);
         }
 
         function patchBasicConfigText(rawText, prefs) {
-          if (!prefs.clean_jd_ads) return rawText;
+          if (!prefs.clean_jd_ads && !prefs.jd_splash_clean) return rawText;
           const rootStart = skipWhitespace(rawText, 0);
           if (rootStart >= rawText.length || rawText.charCodeAt(rootStart) !== 123) {
             return rawText;
           }
           const rootEnd = scanJsonValueEnd(rawText, rootStart);
-          if (rootEnd < 0) return patchBasicConfigFallback(rawText);
+          if (rootEnd < 0) return patchBasicConfigFallback(rawText, prefs);
 
           const topEntries = scanTopObjectPropertyRanges(rawText, rootStart, rootEnd);
-          if (!topEntries) return patchBasicConfigFallback(rawText);
+          if (!topEntries) return patchBasicConfigFallback(rawText, prefs);
 
           let dataEntry = null;
           for (let i = 0; i < topEntries.length; i += 1) {
@@ -1503,26 +1631,26 @@ script-providers:
           }
 
           const dataEntries = scanTopObjectPropertyRanges(rawText, dataEntry.valStart, dataEntry.valEnd);
-          if (!dataEntries) return patchBasicConfigFallback(rawText);
+          if (!dataEntries) return patchBasicConfigFallback(rawText, prefs);
 
           const patches = [];
           const seenKeys = new Set();
           for (let i = 0; i < dataEntries.length; i += 1) {
             const entry = dataEntries[i];
             if (!BASIC_CONFIG_SECTIONS.has(entry.key)) continue;
-            if (seenKeys.has(entry.key)) return patchBasicConfigFallback(rawText);
+            if (seenKeys.has(entry.key)) return patchBasicConfigFallback(rawText, prefs);
             seenKeys.add(entry.key);
             if (rawText.charCodeAt(entry.valStart) !== 123) continue;
             let parsedSection;
             try {
               parsedSection = JSON.parse(rawText.slice(entry.valStart, entry.valEnd));
             } catch (_) {
-              return patchBasicConfigFallback(rawText);
+              return patchBasicConfigFallback(rawText, prefs);
             }
             const before = JSON.stringify(parsedSection);
             const wrap = {};
             wrap[entry.key] = parsedSection;
-            if (mutateBasicConfigData(wrap)) {
+            if (mutateBasicConfigData(wrap, prefs)) {
               const after = JSON.stringify(wrap[entry.key]);
               if (after !== before) {
                 patches.push({ start: entry.valStart, end: entry.valEnd, text: after });
@@ -1543,20 +1671,59 @@ script-providers:
         function cleanStart(doc, ctx) {
           if (!ctx.prefs.jd_splash_clean) return false;
           let changed = false;
-          if (Array.isArray(doc.images) && doc.images.length > 0) {
-            doc.images = [];
+          const arrayKeys = [
+            'images',
+            'imagesV2',
+            'splashImages',
+            'startImages',
+            'adImages',
+            'adList',
+            'splashAd',
+            'data',
+          ];
+          for (let i = 0; i < arrayKeys.length; i += 1) {
+            const ak = arrayKeys[i];
+            if (Array.isArray(doc[ak]) && doc[ak].length > 0) {
+              doc[ak] = [];
+              changed = true;
+            }
+          }
+          const zeroKeys = [
+            'showTimesDaily',
+            'countdown',
+            'fixedDisplayTime',
+            'isNewCarousel',
+            'dynamicDisplay',
+            'firework',
+          ];
+          for (let i = 0; i < zeroKeys.length; i += 1) {
+            const zk = zeroKeys[i];
+            if (Object.prototype.hasOwnProperty.call(doc, zk) && doc[zk] !== 0) {
+              doc[zk] = 0;
+              changed = true;
+            }
+          }
+          const cooldownKeys = ['showStartMins', 'requestStartMins'];
+          for (let i = 0; i < cooldownKeys.length; i += 1) {
+            const ck = cooldownKeys[i];
+            if (
+              Object.prototype.hasOwnProperty.call(doc, ck) &&
+              String(doc[ck]) !== '999999'
+            ) {
+              doc[ck] = typeof doc[ck] === 'number' ? 999999 : '999999';
+              changed = true;
+            }
+          }
+          if (Object.prototype.hasOwnProperty.call(doc, 'callback') && doc.callback !== '') {
+            doc.callback = '';
             changed = true;
           }
-          if (Array.isArray(doc.data) && doc.data.length > 0) {
-            doc.data = [];
-            changed = true;
-          }
-          if (Object.prototype.hasOwnProperty.call(doc, 'showTimesDaily') && doc.showTimesDaily !== 0) {
-            doc.showTimesDaily = 0;
-            changed = true;
-          }
-          if (Object.prototype.hasOwnProperty.call(doc, 'fixedDisplayTime') && doc.fixedDisplayTime !== 0) {
-            doc.fixedDisplayTime = 0;
+          if (
+            Object.prototype.hasOwnProperty.call(doc, 'controlMaterials') &&
+            ((Array.isArray(doc.controlMaterials) && doc.controlMaterials.length > 0) ||
+              (isPlainObject(doc.controlMaterials) && Object.keys(doc.controlMaterials).length > 0))
+          ) {
+            doc.controlMaterials = 'null';
             changed = true;
           }
           return changed;
@@ -2307,6 +2474,7 @@ script-providers:
 
         const ENDPOINT_DISPATCHERS = {
           start: cleanStart,
+          startup: cleanStart,
           welcomeHome: cleanWelcomeHome,
           queryMessagesV1326: cleanQueryMessages,
           accountButtonV714: cleanAccountButton,
@@ -2557,6 +2725,7 @@ script-providers:
           finishOnce({});
         }
       })();
+
   jd-price-cookie: #!replace
     # 仅替换此采集 provider，移除合并配置中可能残留的远程 URL。
     # 仅使用内嵌脚本，防止远程更新覆盖修复。

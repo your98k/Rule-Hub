@@ -169,9 +169,10 @@ check('2. script purity ($request.body & zero cross-client shims)', () => {
 });
 
 /* ── 3. 覆写结构、原生语法与规则合规性 ──────────────────────────────────── */
-check('3. override metadata, 15 args, 31 native rules, 28 mitm hosts', () => {
+check('3. override metadata, 15 args, 35 native rules, 30 mitm hosts, 3 url-rewrites', () => {
   assert.equal(overrideDoc.author, 'your98k');
-  assert.equal(overrideDoc.version, '3.0.0');
+  assert.equal(overrideDoc.version, '3.1.0');
+  assert.equal(overrideDoc.date, '2026-12-25');
   assert.equal(overrideDoc.category, '去广告');
   assert.ok(overrideDoc.desc.length <= 80 && !overrideDoc.desc.includes('\n'));
   assert.equal(overrideDoc['arguments-version'], 1);
@@ -183,9 +184,9 @@ check('3. override metadata, 15 args, 31 native rules, 28 mitm hosts', () => {
       assert.equal(typeof spec.default, 'boolean');
     }
   }
-  assert.equal(overrideDoc.rules.length, 31);
-  assert.equal(overrideDoc.http.mitm.length, 28);
-  assert.equal(overrideDoc.http['url-rewrite'].length, 2);
+  assert.equal(overrideDoc.rules.length, 35);
+  assert.equal(overrideDoc.http.mitm.length, 30);
+  assert.equal(overrideDoc.http['url-rewrite'].length, 3);
   assert.equal(overrideDoc.http['header-rewrite'].length, 7);
   assert.equal(overrideDoc.http.mock.length, 13);
   assert.equal(overrideDoc.http['body-rewrite'].length, 2);
@@ -194,16 +195,55 @@ check('3. override metadata, 15 args, 31 native rules, 28 mitm hosts', () => {
   for (const name of ['jd-pure', 'jd-price-cookie', 'jd-price-title-embed', 'jd-price-detail-notify', 'jd-price-detail-embed-table']) {
     assert.ok(name in overrideDoc['script-providers'], `missing provider ${name}`);
   }
+
+  let tlsFallbackCount = 0;
+  let quicCount = 0;
+  let httpdnsCount = 0;
   for (const r of overrideDoc.rules) {
     assert.equal(
-      /DEST-PORT|REJECT-NO-DROP|extended-matching|PROTOCOL,HTTPS|,DIRECT\b/.test(r),
+      /DEST-PORT|extended-matching|PROTOCOL,HTTPS|,DIRECT\b/.test(r),
       false,
       `non-native or broad rule found: ${r}`
     );
+    assert.equal(
+      r.includes('NOT,((OR,((PROTOCOL,TLS)'),
+      false,
+      `inverted PROTOCOL rule must not exist: ${r}`
+    );
+    if (r.includes('(PROTOCOL,TLS)')) {
+      assert.ok(r.includes(',REJECT-NO-DROP,no-track'), `TLS rule must use REJECT-NO-DROP,no-track: ${r}`);
+      tlsFallbackCount += 1;
+    } else if (r.includes('(PROTOCOL,QUIC)')) {
+      assert.ok(r.includes(',REJECT-NO-DROP,no-track'), `QUIC rule must use REJECT-NO-DROP,no-track: ${r}`);
+      quicCount += 1;
+    } else if (/(?:dns\.jd\.com|httpdns\.jdcloud\.com|101\.124\.19\.122|103\.224\.222\.208|106\.39\.206\.|2402:db40:5100:1011::5)/.test(r)) {
+      assert.ok(r.includes(',REJECT-NO-DROP,'), `HTTPDNS rule must use REJECT-NO-DROP: ${r}`);
+      httpdnsCount += 1;
+    }
     if (/IP-CIDR6?|GEOIP|IP-ASN/.test(r)) {
       assert.ok(r.includes('no-resolve'), `IP rule missing no-resolve: ${r}`);
     }
   }
+  assert.equal(tlsFallbackCount, 5, 'expected 5 PROTOCOL,TLS fallback rules');
+  assert.equal(quicCount, 6, 'expected 6 QUIC rules');
+  assert.equal(httpdnsCount, 8, 'expected 8 HTTPDNS rules');
+  assert.ok(overrideDoc.rules.includes('DOMAIN-SUFFIX,ccc-wt.jd.com,REJECT,pre-matching'));
+  assert.ok(overrideDoc.http.mitm.includes('squnit-api.m.jd.com'));
+  assert.ok(overrideDoc.http.mitm.includes('squnit-api-ai.jd.com'));
+
+  // 回归：mock 正则覆盖 stationPullServiceV1008、widgetV2 及 squnit-api 网关
+  const widgetMock = overrideDoc.http.mock.find((m) => m.match.includes('stationPullService'));
+  assert.ok(widgetMock, 'missing widget/stationPullService mock');
+  const widgetRe = new RegExp(widgetMock.match);
+  assert.ok(widgetRe.test('https://api.m.jd.com/client.action?functionId=stationPullServiceV1008'));
+  assert.ok(widgetRe.test('https://api.m.jd.com/client.action?functionId=widgetV2'));
+  assert.ok(widgetRe.test('https://squnit-api.m.jd.com/client.action?functionId=getWidgetV1'));
+
+  const jdPureScript = overrideDoc.http.script.find((s) => s.name === 'jd-pure' && s.type === 'response' && s.match.includes('basicConfig'));
+  const jdPureRe = new RegExp(jdPureScript.match);
+  assert.ok(jdPureRe.test('https://squnit-api.m.jd.com/client.action?functionId=uniformRecommend9'));
+  assert.ok(jdPureRe.test('https://squnit-api-ai.jd.com/client.action?functionId=startup'));
+
   // uniformRecommend 不得出现在 mock 中
   for (const m of overrideDoc.http.mock) {
     assert.equal(/uniformRecommend/i.test(m.match), false, `uniformRecommend must not be mocked: ${m.match}`);
@@ -343,15 +383,22 @@ check('5. panel HTML, 400 validation, and myjdSetBusiness injection/idempotency'
   assert.equal('lifeInfo' in noEntry.floors[0].data.nodes[0], false);
 });
 
-/* ── 6. basicConfig 原位词法切片（11 模块 + metadata 隔离 + 头清理） ────── */
-check('6. basicConfig surgical patch (11 sections + metadata isolation + header drop)', () => {
+/* ── 6. basicConfig 原位词法切片（14 模块 + 云控开关分离 + metadata 隔离 + 头清理） ── */
+check('6. basicConfig surgical patch (14 sections + Orange-style splash guard + metadata isolation)', () => {
   const mkDoc = (perfVal) => ({
     code: '0',
     data: {
-      JDHttpToolKit: { httpdns: { httpdns: '1', dnsvip: '101.1.1.1' }, dnsvipV6: { dnsvip_v6: '::1' } },
+      JDHttpToolKit: {
+        httpdns: { httpdns: '1', safeIPOpt: '1', socketopt: '1', socketBestIpOpt: '1', dnV: '1', dnsvip: '101.1.1.1' },
+        JDImageHttpDnsConfig: { httpDnsEnable: '1', sniEnable: '1', ipv6Enable: '1' },
+        dnsvipV6: { dnsvip_v6: '::1' },
+        network: { apiAdvancedMode: '1', privacyEnable: '1' },
+      },
       JDFoundationConfig: {
-        NetworkConfig: { encryptTransmission: '1', encryptFailedThreshold: 5 },
+        NetworkConfig: { encryptTransmission: '1', encryptFailedThreshold: 5, encryptDomainList: 'api.m.jd.com', apiAdvancedMode: '1' },
         PhcEngineConfig: { phcEngineConfig: '1' },
+        brUpdateConfig: { appDcbEnable: '1', dcbEnable: '1', dcbWhiteList: ['wareBusiness'], coldStartWhitelist: ['welcomeHome'] },
+        NetSafeConfig: { serviceUnitEnable: 1, serviceUnitFunctionIds: ['search'] },
       },
       JDReact: { JDReactDNS: { switch: '1' } },
       JDCart: { requestEncryption: { isRequestBodyEncrypt: '1' } },
@@ -369,13 +416,19 @@ check('6. basicConfig surgical patch (11 sections + metadata isolation + header 
       JDXView: {
         TejiaTabTip: { config: { disable: false } },
         xviewLaunchReqOptA2: { close: 0 },
+        '15310-preDownload': { value: true },
+        xviewLaunchiosReqOpt: { '8060hit': '1', delayTime: '1.8', close: '0' },
       },
-      JDCronet: { enc_switch: '1', enc_businessTask: ['a'], keepKey: 'yes' },
+      JDCronet: { enc_switch: '1', enc_businessTask: ['a'], wloginConfig: { enable: '1' }, lbsConfig: { enable: '1' }, keepKey: 'yes' },
+      JDAdsCore: { adDegradationConfig: { degraded: '0' } },
+      JDAD: { chainOptimization: { enable: '1' }, customsOptimization: { enable: '1' }, netConfig: { timeout: '10' } },
+      JDDetentionShow: { JDDetentionSwitch: { switch: '1' } },
       keepUnchanged: { hello: 'world' },
     },
     metadata: {
       JDHttpToolKit: { httpdns: { httpdns: 'KEEP_META' } },
       JDCronet: { enc_switch: 'KEEP_META' },
+      JDAdsCore: { adDegradationConfig: { degraded: 'KEEP_META' } },
     },
   });
 
@@ -390,11 +443,24 @@ check('6. basicConfig surgical patch (11 sections + metadata isolation + header 
 
   const p1 = JSON.parse(res1.body);
   assert.equal(p1.data.JDHttpToolKit.httpdns.httpdns, '0');
+  assert.equal(p1.data.JDHttpToolKit.httpdns.safeIPOpt, '0');
+  assert.equal(p1.data.JDHttpToolKit.httpdns.socketopt, '0');
+  assert.equal(p1.data.JDHttpToolKit.httpdns.socketBestIpOpt, '0');
+  assert.equal(p1.data.JDHttpToolKit.httpdns.dnV, '0');
   assert.equal(p1.data.JDHttpToolKit.httpdns.dnsvip, '');
+  assert.equal(p1.data.JDHttpToolKit.JDImageHttpDnsConfig.httpDnsEnable, '0');
   assert.equal(p1.data.JDHttpToolKit.dnsvipV6.dnsvip_v6, '');
+  assert.equal(p1.data.JDHttpToolKit.network.apiAdvancedMode, '0');
   assert.equal(p1.data.JDFoundationConfig.NetworkConfig.encryptTransmission, '0');
   assert.equal(p1.data.JDFoundationConfig.NetworkConfig.encryptFailedThreshold, 1);
+  assert.equal(p1.data.JDFoundationConfig.NetworkConfig.encryptDomainList, '');
+  assert.equal(p1.data.JDFoundationConfig.NetworkConfig.apiAdvancedMode, '0');
   assert.equal(p1.data.JDFoundationConfig.PhcEngineConfig.phcEngineConfig, '0');
+  assert.equal(p1.data.JDFoundationConfig.brUpdateConfig.appDcbEnable, '0');
+  assert.equal(p1.data.JDFoundationConfig.brUpdateConfig.dcbEnable, '0');
+  assert.deepEqual(p1.data.JDFoundationConfig.brUpdateConfig.dcbWhiteList, []);
+  assert.deepEqual(p1.data.JDFoundationConfig.brUpdateConfig.coldStartWhitelist, []);
+  assert.equal(p1.data.JDFoundationConfig.NetSafeConfig.serviceUnitEnable, 0);
   assert.equal(p1.data.JDReact.JDReactDNS.switch, '0');
   assert.equal(p1.data.JDCart.requestEncryption.isRequestBodyEncrypt, '0');
   assert.equal(p1.data.JDSearch.couponEncryptBodySwitcher.shouldOpenEncrypt, '0');
@@ -413,11 +479,20 @@ check('6. basicConfig surgical patch (11 sections + metadata isolation + header 
   assert.equal(p1.data.JDMessage.pushguide.pushDialogStyle4, '0');
   assert.equal(p1.data.JDXView.TejiaTabTip.config.disable, true);
   assert.equal(p1.data.JDXView.xviewLaunchReqOptA2.close, 1);
+  assert.equal(p1.data.JDXView['15310-preDownload'].value, false);
+  assert.equal(p1.data.JDXView.xviewLaunchiosReqOpt.close, '1');
   assert.equal('enc_switch' in p1.data.JDCronet, false);
   assert.equal('enc_businessTask' in p1.data.JDCronet, false);
+  assert.equal(p1.data.JDCronet.wloginConfig.enable, '0');
+  assert.equal(p1.data.JDCronet.lbsConfig.enable, '0');
   assert.equal(p1.data.JDCronet.keepKey, 'yes');
+  assert.equal(p1.data.JDAdsCore.adDegradationConfig.degraded, '1');
+  assert.equal(p1.data.JDAD.chainOptimization.enable, '0');
+  assert.equal(p1.data.JDAD.customsOptimization.enable, '0');
+  assert.equal(p1.data.JDDetentionShow.JDDetentionSwitch.switch, '0');
   assert.equal(p1.metadata.JDHttpToolKit.httpdns.httpdns, 'KEEP_META');
   assert.equal(p1.metadata.JDCronet.enc_switch, 'KEEP_META');
+  assert.equal(p1.metadata.JDAdsCore.adDegradationConfig.degraded, 'KEEP_META');
 
   // 对象形态 TNOtherFloorPerfOptKeys
   const p2 = JSON.parse(
@@ -431,12 +506,27 @@ check('6. basicConfig surgical patch (11 sections + metadata isolation + header 
     keep: true,
   });
 
-  // 关闭总开关时原样放行
+  // 仅开启 jd_splash_clean（clean_jd_ads: false）时，仍执行传输防绕行 + JDAdsCore/JDAD 降级，不碰界面净化段
+  const splashOnly = JSON.parse(
+    runApi({
+      url: 'https://api.m.jd.com/client.action?functionId=basicConfig',
+      rawBody: JSON.stringify(mkDoc({ threeInOneFloorCacheOpt: '1' })),
+      argOverrides: { clean_jd_ads: false, jd_splash_clean: true },
+    }).out.body
+  );
+  assert.equal(splashOnly.data.JDHttpToolKit.httpdns.httpdns, '0');
+  assert.equal(splashOnly.data.JDAdsCore.adDegradationConfig.degraded, '1');
+  assert.equal(splashOnly.data.JDAD.chainOptimization.enable, '0');
+  assert.equal(splashOnly.data.JDDetentionShow.JDDetentionSwitch.switch, '1');
+  assert.equal(splashOnly.data.JDMyJd.recommendPreloadSwitchV15110.value, '1');
+  assert.equal(splashOnly.data.JDXView['15310-preDownload'].value, true);
+
+  // 两个开关都关闭时原样放行
   assertEmpty(
     runApi({
       url: 'https://api.m.jd.com/client.action?functionId=basicConfig',
       rawBody: JSON.stringify(mkDoc({ threeInOneFloorCacheOpt: '1' })),
-      argOverrides: { clean_jd_ads: false },
+      argOverrides: { clean_jd_ads: false, jd_splash_clean: false },
     }).out
   );
 });
@@ -480,15 +570,50 @@ check('7. wareBusiness & asyncWare lexical excision (BottomTipBar + liveInfo)', 
   assert.equal(keepLive.tnOverlayDataMap.liveInfo.label, '直播讲解');
 });
 
-/* ── 8. start 与 welcomeHome ────────────────────────────────────────────── */
-check('8. start & welcomeHome (tabs, mTabId strip, babelChannel persist, futureFloorList)', () => {
+/* ── 8. start / startup 与 welcomeHome ──────────────────────────────────── */
+check('8. start/startup & welcomeHome (cooldown lock, tabs, mTabId strip, babelChannel persist)', () => {
   const startOn = JSON.parse(
     runApi({
       url: 'https://api.m.jd.com/client.action?functionId=start',
-      bodyObj: { images: ['a'], data: ['b'], showTimesDaily: 3, fixedDisplayTime: 5 },
+      bodyObj: {
+        images: [[{ url: 'https://m.360buyimg.com/a.jpg' }]],
+        data: ['b'],
+        showTimesDaily: 4,
+        countdown: 1,
+        fixedDisplayTime: 5,
+        isNewCarousel: 1,
+        dynamicDisplay: 1,
+        firework: 1,
+        showStartMins: '45',
+        requestStartMins: '60',
+        callback: '{"adMaterialId":"123"}',
+        controlMaterials: [{ id: 1 }],
+      },
     }).out.body
   );
-  assert.deepEqual(startOn, { images: [], data: [], showTimesDaily: 0, fixedDisplayTime: 0 });
+  assert.deepEqual(startOn, {
+    images: [],
+    data: [],
+    showTimesDaily: 0,
+    countdown: 0,
+    fixedDisplayTime: 0,
+    isNewCarousel: 0,
+    dynamicDisplay: 0,
+    firework: 0,
+    showStartMins: '999999',
+    requestStartMins: '999999',
+    callback: '',
+    controlMaterials: 'null',
+  });
+
+  const startupOn = JSON.parse(
+    runApi({
+      url: 'https://squnit-api.m.jd.com/client.action?functionId=startup',
+      bodyObj: { images: [1], showStartMins: 30, requestStartMins: 60 },
+    }).out.body
+  );
+  assert.deepEqual(startupOn, { images: [], showStartMins: 999999, requestStartMins: 999999 });
+
   assertEmpty(
     runApi({
       url: 'https://api.m.jd.com/client.action?functionId=start',
@@ -1117,12 +1242,36 @@ check('15. body-rewrite response-jq rules run cleanly on real jq', () => {
   assert.deepEqual(liteOff, { data: { jdLiteAdvertisingVO: { ad: 1 }, keep: 2 } });
 
   const splashSample = JSON.stringify({
-    data: { images: [1], splashAd: {}, showTimesDaily: 5, fixedDisplayTime: 3, keep: 'ok' },
+    data: {
+      images: [1],
+      splashAd: {},
+      showTimesDaily: 5,
+      fixedDisplayTime: 3,
+      countdown: 1,
+      isNewCarousel: 1,
+      showStartMins: '45',
+      requestStartMins: '60',
+      keep: 'ok',
+    },
   });
   const splashOn = JSON.parse(execFileSync('jq', ['-c', extractJq(splashRule, 'true')], { input: splashSample, encoding: 'utf8' }));
-  assert.deepEqual(splashOn, { data: { showTimesDaily: 0, fixedDisplayTime: 0, keep: 'ok' } });
+  assert.deepEqual(splashOn, {
+    data: {
+      showTimesDaily: 0,
+      fixedDisplayTime: 0,
+      countdown: 0,
+      isNewCarousel: 0,
+      showStartMins: '999999',
+      requestStartMins: '999999',
+      keep: 'ok',
+    },
+  });
   const splashOff = JSON.parse(execFileSync('jq', ['-c', extractJq(splashRule, 'false')], { input: splashSample, encoding: 'utf8' }));
   assert.equal(splashOff.data.showTimesDaily, 5);
+
+  const nonSplashSample = JSON.stringify({ code: 200, message: '请求成功', data: { deviceLevel: 2 } });
+  const nonSplashOut = JSON.parse(execFileSync('jq', ['-c', extractJq(splashRule, 'true')], { input: nonSplashSample, encoding: 'utf8' }));
+  assert.deepEqual(nonSplashOut, { code: 200, message: '请求成功', data: { deviceLevel: 2 } });
 });
 
 console.log(`\n全部 ${passed} 组京东测试通过 ✅`);

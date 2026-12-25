@@ -61,7 +61,7 @@
     {
       label: '开屏、直播与总控',
       items: [
-        { key: 'jd_splash_clean', title: '剥离启动页开屏广告素材', desc: '清空旧版启动接口广告图集并把展示次数与时长归零' },
+        { key: 'jd_splash_clean', title: '剥离启动页开屏广告素材', desc: '接管 basicConfig 广告核心降级与防绕行云控，清空开屏图文/视频素材并将冷却周期拉长至极大值' },
         { key: 'jd_live_layer', title: '隐藏商品页直播讲解挂件', desc: '原位剔除带「直播讲解」字样的 liveInfo 节点' },
         { key: 'clean_jd_ads', title: '启用核心接口响应净化', desc: '关闭后仅保留独立开关对应的最小处理，其余接口原样放行' },
       ],
@@ -89,6 +89,9 @@
     'JDMessage',
     'JDXView',
     'JDCronet',
+    'JDAdsCore',
+    'JDAD',
+    'JDDetentionShow',
   ]);
 
   const SPONSORED_HOST_RE = /(?:jzt|img-x|c-nfa|cm|bdsp(?:-x)?|dsp-x)\.jd\.com|ad\.3\.cn/i;
@@ -968,23 +971,46 @@
     return out;
   }
 
-  function mutateBasicConfigData(d) {
+  function mutateBasicConfigData(d, prefs) {
     if (!isPlainObject(d)) return false;
+    const enableClean = !prefs || prefs.clean_jd_ads !== false;
+    const enableSplash = !prefs || prefs.jd_splash_clean !== false;
+    if (!enableClean && !enableSplash) return false;
     let changed = false;
 
+    // 1. 传输防绕行总控（clean_jd_ads 或 jd_splash_clean 任一开启即生效）
     if (isPlainObject(d.JDHttpToolKit)) {
       if (isPlainObject(d.JDHttpToolKit.httpdns)) {
-        if (d.JDHttpToolKit.httpdns.httpdns !== '0') {
-          d.JDHttpToolKit.httpdns.httpdns = '0';
+        const hd = d.JDHttpToolKit.httpdns;
+        const zeroKeys = ['httpdns', 'safeIPOpt', 'socketopt', 'socketBestIpOpt', 'dnV'];
+        for (let i = 0; i < zeroKeys.length; i += 1) {
+          const zk = zeroKeys[i];
+          if (Object.prototype.hasOwnProperty.call(hd, zk) && hd[zk] !== '0') {
+            hd[zk] = '0';
+            changed = true;
+          }
+        }
+        if (hd.dnsvip !== '') {
+          hd.dnsvip = '';
           changed = true;
         }
-        if (d.JDHttpToolKit.httpdns.dnsvip !== '') {
-          d.JDHttpToolKit.httpdns.dnsvip = '';
+      }
+      if (isPlainObject(d.JDHttpToolKit.JDImageHttpDnsConfig)) {
+        if (d.JDHttpToolKit.JDImageHttpDnsConfig.httpDnsEnable !== '0') {
+          d.JDHttpToolKit.JDImageHttpDnsConfig.httpDnsEnable = '0';
           changed = true;
         }
       }
       if (isPlainObject(d.JDHttpToolKit.dnsvipV6) && d.JDHttpToolKit.dnsvipV6.dnsvip_v6 !== '') {
         d.JDHttpToolKit.dnsvipV6.dnsvip_v6 = '';
+        changed = true;
+      }
+      if (
+        isPlainObject(d.JDHttpToolKit.network) &&
+        Object.prototype.hasOwnProperty.call(d.JDHttpToolKit.network, 'apiAdvancedMode') &&
+        d.JDHttpToolKit.network.apiAdvancedMode !== '0'
+      ) {
+        d.JDHttpToolKit.network.apiAdvancedMode = '0';
         changed = true;
       }
     }
@@ -1000,6 +1026,20 @@
           nc.encryptFailedThreshold = 1;
           changed = true;
         }
+        if (
+          Object.prototype.hasOwnProperty.call(nc, 'encryptDomainList') &&
+          nc.encryptDomainList !== ''
+        ) {
+          nc.encryptDomainList = '';
+          changed = true;
+        }
+        if (
+          Object.prototype.hasOwnProperty.call(nc, 'apiAdvancedMode') &&
+          nc.apiAdvancedMode !== '0'
+        ) {
+          nc.apiAdvancedMode = '0';
+          changed = true;
+        }
       }
       if (isPlainObject(d.JDFoundationConfig.PhcEngineConfig)) {
         if (d.JDFoundationConfig.PhcEngineConfig.phcEngineConfig !== '0') {
@@ -1007,7 +1047,73 @@
           changed = true;
         }
       }
+      if (isPlainObject(d.JDFoundationConfig.brUpdateConfig)) {
+        const br = d.JDFoundationConfig.brUpdateConfig;
+        if (Object.prototype.hasOwnProperty.call(br, 'appDcbEnable') && br.appDcbEnable !== '0') {
+          br.appDcbEnable = '0';
+          changed = true;
+        }
+        if (Object.prototype.hasOwnProperty.call(br, 'dcbEnable') && br.dcbEnable !== '0') {
+          br.dcbEnable = '0';
+          changed = true;
+        }
+        if (Array.isArray(br.dcbWhiteList) && br.dcbWhiteList.length > 0) {
+          br.dcbWhiteList = [];
+          changed = true;
+        }
+        if (Array.isArray(br.coldStartWhitelist) && br.coldStartWhitelist.length > 0) {
+          br.coldStartWhitelist = [];
+          changed = true;
+        }
+      }
+      if (
+        isPlainObject(d.JDFoundationConfig.NetSafeConfig) &&
+        Object.prototype.hasOwnProperty.call(
+          d.JDFoundationConfig.NetSafeConfig,
+          'serviceUnitEnable'
+        ) &&
+        d.JDFoundationConfig.NetSafeConfig.serviceUnitEnable !== 0
+      ) {
+        d.JDFoundationConfig.NetSafeConfig.serviceUnitEnable = 0;
+        changed = true;
+      }
     }
+
+    if (isPlainObject(d.JDCronet)) {
+      if (removeKeys(d.JDCronet, ['enc_switch', 'enc_businessTask'])) {
+        changed = true;
+      }
+      if (isPlainObject(d.JDCronet.wloginConfig) && d.JDCronet.wloginConfig.enable !== '0') {
+        d.JDCronet.wloginConfig.enable = '0';
+        changed = true;
+      }
+      if (isPlainObject(d.JDCronet.lbsConfig) && d.JDCronet.lbsConfig.enable !== '0') {
+        d.JDCronet.lbsConfig.enable = '0';
+        changed = true;
+      }
+    }
+
+    // 2. 京东版类 Orange 广告/开屏核心云控总开关（jd_splash_clean 或 clean_jd_ads 任一开启即生效）
+    if (isPlainObject(d.JDAdsCore) && isPlainObject(d.JDAdsCore.adDegradationConfig)) {
+      if (d.JDAdsCore.adDegradationConfig.degraded !== '1') {
+        d.JDAdsCore.adDegradationConfig.degraded = '1';
+        changed = true;
+      }
+    }
+
+    if (isPlainObject(d.JDAD)) {
+      if (isPlainObject(d.JDAD.chainOptimization) && d.JDAD.chainOptimization.enable !== '0') {
+        d.JDAD.chainOptimization.enable = '0';
+        changed = true;
+      }
+      if (isPlainObject(d.JDAD.customsOptimization) && d.JDAD.customsOptimization.enable !== '0') {
+        d.JDAD.customsOptimization.enable = '0';
+        changed = true;
+      }
+    }
+
+    // 3. 其余界面净化云控段（仅当 clean_jd_ads 为 true 时生效）
+    if (!enableClean) return changed;
 
     if (isPlainObject(d.JDReact) && isPlainObject(d.JDReact.JDReactDNS)) {
       if (d.JDReact.JDReactDNS.switch !== '0') {
@@ -1117,10 +1223,25 @@
           changed = true;
         }
       }
+      if (
+        isPlainObject(d.JDXView['15310-preDownload']) &&
+        d.JDXView['15310-preDownload'].value !== false
+      ) {
+        d.JDXView['15310-preDownload'].value = false;
+        changed = true;
+      }
+      if (
+        isPlainObject(d.JDXView.xviewLaunchiosReqOpt) &&
+        d.JDXView.xviewLaunchiosReqOpt.close !== '1'
+      ) {
+        d.JDXView.xviewLaunchiosReqOpt.close = '1';
+        changed = true;
+      }
     }
 
-    if (isPlainObject(d.JDCronet)) {
-      if (removeKeys(d.JDCronet, ['enc_switch', 'enc_businessTask'])) {
+    if (isPlainObject(d.JDDetentionShow) && isPlainObject(d.JDDetentionShow.JDDetentionSwitch)) {
+      if (d.JDDetentionShow.JDDetentionSwitch.switch !== '0') {
+        d.JDDetentionShow.JDDetentionSwitch.switch = '0';
         changed = true;
       }
     }
@@ -1128,30 +1249,30 @@
     return changed;
   }
 
-  function patchBasicConfigFallback(rawText) {
+  function patchBasicConfigFallback(rawText, prefs) {
     let parsed;
     try {
       parsed = JSON.parse(rawText);
     } catch (_) {
       return rawText;
     }
-    if (!isPlainObject(parsed) || !mutateBasicConfigData(parsed.data)) {
+    if (!isPlainObject(parsed) || !mutateBasicConfigData(parsed.data, prefs)) {
       return rawText;
     }
     return JSON.stringify(parsed);
   }
 
   function patchBasicConfigText(rawText, prefs) {
-    if (!prefs.clean_jd_ads) return rawText;
+    if (!prefs.clean_jd_ads && !prefs.jd_splash_clean) return rawText;
     const rootStart = skipWhitespace(rawText, 0);
     if (rootStart >= rawText.length || rawText.charCodeAt(rootStart) !== 123) {
       return rawText;
     }
     const rootEnd = scanJsonValueEnd(rawText, rootStart);
-    if (rootEnd < 0) return patchBasicConfigFallback(rawText);
+    if (rootEnd < 0) return patchBasicConfigFallback(rawText, prefs);
 
     const topEntries = scanTopObjectPropertyRanges(rawText, rootStart, rootEnd);
-    if (!topEntries) return patchBasicConfigFallback(rawText);
+    if (!topEntries) return patchBasicConfigFallback(rawText, prefs);
 
     let dataEntry = null;
     for (let i = 0; i < topEntries.length; i += 1) {
@@ -1165,26 +1286,26 @@
     }
 
     const dataEntries = scanTopObjectPropertyRanges(rawText, dataEntry.valStart, dataEntry.valEnd);
-    if (!dataEntries) return patchBasicConfigFallback(rawText);
+    if (!dataEntries) return patchBasicConfigFallback(rawText, prefs);
 
     const patches = [];
     const seenKeys = new Set();
     for (let i = 0; i < dataEntries.length; i += 1) {
       const entry = dataEntries[i];
       if (!BASIC_CONFIG_SECTIONS.has(entry.key)) continue;
-      if (seenKeys.has(entry.key)) return patchBasicConfigFallback(rawText);
+      if (seenKeys.has(entry.key)) return patchBasicConfigFallback(rawText, prefs);
       seenKeys.add(entry.key);
       if (rawText.charCodeAt(entry.valStart) !== 123) continue;
       let parsedSection;
       try {
         parsedSection = JSON.parse(rawText.slice(entry.valStart, entry.valEnd));
       } catch (_) {
-        return patchBasicConfigFallback(rawText);
+        return patchBasicConfigFallback(rawText, prefs);
       }
       const before = JSON.stringify(parsedSection);
       const wrap = {};
       wrap[entry.key] = parsedSection;
-      if (mutateBasicConfigData(wrap)) {
+      if (mutateBasicConfigData(wrap, prefs)) {
         const after = JSON.stringify(wrap[entry.key]);
         if (after !== before) {
           patches.push({ start: entry.valStart, end: entry.valEnd, text: after });
@@ -1205,20 +1326,59 @@
   function cleanStart(doc, ctx) {
     if (!ctx.prefs.jd_splash_clean) return false;
     let changed = false;
-    if (Array.isArray(doc.images) && doc.images.length > 0) {
-      doc.images = [];
+    const arrayKeys = [
+      'images',
+      'imagesV2',
+      'splashImages',
+      'startImages',
+      'adImages',
+      'adList',
+      'splashAd',
+      'data',
+    ];
+    for (let i = 0; i < arrayKeys.length; i += 1) {
+      const ak = arrayKeys[i];
+      if (Array.isArray(doc[ak]) && doc[ak].length > 0) {
+        doc[ak] = [];
+        changed = true;
+      }
+    }
+    const zeroKeys = [
+      'showTimesDaily',
+      'countdown',
+      'fixedDisplayTime',
+      'isNewCarousel',
+      'dynamicDisplay',
+      'firework',
+    ];
+    for (let i = 0; i < zeroKeys.length; i += 1) {
+      const zk = zeroKeys[i];
+      if (Object.prototype.hasOwnProperty.call(doc, zk) && doc[zk] !== 0) {
+        doc[zk] = 0;
+        changed = true;
+      }
+    }
+    const cooldownKeys = ['showStartMins', 'requestStartMins'];
+    for (let i = 0; i < cooldownKeys.length; i += 1) {
+      const ck = cooldownKeys[i];
+      if (
+        Object.prototype.hasOwnProperty.call(doc, ck) &&
+        String(doc[ck]) !== '999999'
+      ) {
+        doc[ck] = typeof doc[ck] === 'number' ? 999999 : '999999';
+        changed = true;
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(doc, 'callback') && doc.callback !== '') {
+      doc.callback = '';
       changed = true;
     }
-    if (Array.isArray(doc.data) && doc.data.length > 0) {
-      doc.data = [];
-      changed = true;
-    }
-    if (Object.prototype.hasOwnProperty.call(doc, 'showTimesDaily') && doc.showTimesDaily !== 0) {
-      doc.showTimesDaily = 0;
-      changed = true;
-    }
-    if (Object.prototype.hasOwnProperty.call(doc, 'fixedDisplayTime') && doc.fixedDisplayTime !== 0) {
-      doc.fixedDisplayTime = 0;
+    if (
+      Object.prototype.hasOwnProperty.call(doc, 'controlMaterials') &&
+      ((Array.isArray(doc.controlMaterials) && doc.controlMaterials.length > 0) ||
+        (isPlainObject(doc.controlMaterials) && Object.keys(doc.controlMaterials).length > 0))
+    ) {
+      doc.controlMaterials = 'null';
       changed = true;
     }
     return changed;
@@ -1969,6 +2129,7 @@
 
   const ENDPOINT_DISPATCHERS = {
     start: cleanStart,
+    startup: cleanStart,
     welcomeHome: cleanWelcomeHome,
     queryMessagesV1326: cleanQueryMessages,
     accountButtonV714: cleanAccountButton,
