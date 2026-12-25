@@ -1,15 +1,20 @@
 name: '菜鸟'
-desc: '菜鸟开屏、首页瀑布流、搜索热词、寄件券、我的页与发现页去广告，含 QUIC/直连 IP/AMDC 与广告 SDK 拦截，需 MitM。'
+desc: '菜鸟全场景去广告：开屏/云控/竞价禁用、首页横幅与瀑布流、我的页、发现页与寄件/订单推广净化，含 QUIC/直连 IP/AMDC 防绕过，需 MitM。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id951610982'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/cainiaoguoguo.png'
 category: '去广告'
-date: '2026-12-23'
-version: '2.2.2'
+date: '2026-12-25'
+version: '2.3.0'
 
 arguments-version: 1
 arguments:
+  clean_splash_ads:
+    type: switch
+    title: '拦截开屏广告、聚合竞价与弹窗推广'
+    description: '接管 Orange 云控禁用穿山甲/优量汇，并在 pit 553/1789/1802/2643 下发禁播与关闭竞价标记，拦截首页全屏弹窗与膨胀红包进度；整包保留设置页（pitId 1329 / materialId 39017）与身份码等正常资源位。若提示加载异常可关闭。'
+    default: true
   clean_home_feeds:
     type: switch
     title: '屏蔽首页底部瀑布流广告'
@@ -17,43 +22,46 @@ arguments:
     default: true
   clean_home_search:
     type: switch
-    title: '净化首页搜索词与运营模块'
-    description: '清空首页搜索框底纹推广词与运营活动列表（兼容 2025 新旧首页）；若需查看首页活动入口请关闭。'
+    title: '净化首页横幅、搜索词与营销图标'
+    description: '移除首页活动横幅（如旧衣回收/新人礼 banner_area_2025），清空搜索底纹推广词、图标气泡与首页弹窗（modalList），还原裹酱静态图标并清空底栏营销入口；若需活动入口请关闭。'
     default: true
   clean_mine_discovery:
     type: switch
     title: '精简我的页与发现页推广'
-    description: '移除我的页横幅、活动、VIP 区块及发现页固定资源卡片；关闭后保留原推广区块。'
+    description: '移除我的页「热门活动」、超时补贴横幅、钱包绿色回收卡片及会员推广卡片/气泡（保留简洁会员卡头），并清空发现页固定资源位 780001；关闭后保留原推广区块。'
     default: true
-  clean_splash_ads:
+  clean_send_order:
     type: switch
-    title: '拦截通用推广资源与开屏投放'
-    description: '非设置页资源（pitId 1329 / materialId 39017）的通用推广与开屏投放均清空响应数据；若提示加载异常可关闭。'
+    title: '净化寄件页、详情页与订单推广'
+    description: '过滤寄件与详情页黑名单广告位、寄件策略横幅与角标、国际寄件营销标签、H5 寄件页 AI/营销模块及订单列表旧衣/旧物回收提示（不影响正常寄件）；关闭后原样放行。'
     default: true
   ad_sdk_policy:
     type: select
     title: '第三方广告 SDK 与上报拦截策略'
-    description: '菜鸟内嵌优量汇/穿山甲开屏及信息流广告域与曝光上报的处理方式；默认静默丢弃减少重试，若影响激励任务可改直连。'
+    description: '菜鸟内嵌优量汇/穿山甲开屏及信息流广告域与曝光上报的处理方式；默认静默丢弃减少重试，若需立即拒绝避免超时降级可选「明确拒绝不降级」，若影响激励任务可改直连。'
     default: 'REJECT-DROP'
     options:
       - value: 'REJECT-DROP'
         label: '静默丢弃（推荐）'
+      - value: 'REJECT-NO-DROP'
+        label: '明确拒绝不降级'
       - value: 'REJECT'
         label: '立即拒绝'
       - value: 'DIRECT'
         label: '直连放行'
 
 rules:
-  # 强制菜鸟 MTOP 回落标准域名 TCP/HTTPS：仅拦截 cainiao.com 及阿里/菜鸟 MTOP/AMDC 网段的无域名 QUIC/UDP 443，再拦截已知 Anycast VIP 的无域名直连 IP 80/443，避免全局误伤抖音等其他 App
-  - 'AND,((DOMAIN-SUFFIX,cainiao.com),(PROTOCOL,QUIC)),REJECT,no-track'
-  - 'AND,((DOMAIN-SUFFIX,cainiao.com),(NETWORK,UDP),(DST-PORT,443)),REJECT,no-track'
-  - 'AND,((OR,((PROTOCOL,QUIC),(NETWORK,UDP))),(DST-PORT,443),(NOT,((DOMAIN-REGEX,.))),(OR,((IP-CIDR,203.119.128.0/17,no-resolve),(IP-CIDR,59.82.0.0/16,no-resolve),(IP-CIDR,47.246.0.0/16,no-resolve),(IP-CIDR6,2401:b180::/32,no-resolve),(IP-CIDR6,2408:4001:f00::/40,no-resolve),(IP-CIDR6,2408:4003:1f40::/48,no-resolve)))),REJECT,no-track'
+  # 强制菜鸟 MTOP 与 Orange 云控回落标准域名 TCP/HTTPS：使用 REJECT-NO-DROP 避免 Stash 5.1+ 重试风暴自动降级为静默丢弃
+  - 'AND,((DOMAIN-SUFFIX,cainiao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP,no-track'
+  - 'AND,((DOMAIN-SUFFIX,cainiao.com),(NETWORK,UDP),(DST-PORT,443)),REJECT-NO-DROP,no-track'
+  - 'AND,((DOMAIN,dorangesource.alicdn.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track'
+  - 'AND,((OR,((PROTOCOL,QUIC),(NETWORK,UDP))),(DST-PORT,443),(NOT,((DOMAIN-REGEX,.))),(OR,((IP-CIDR,203.119.128.0/17,no-resolve),(IP-CIDR,59.82.0.0/16,no-resolve),(IP-CIDR,47.246.0.0/16,no-resolve),(IP-CIDR6,2401:b180::/32,no-resolve),(IP-CIDR6,2408:4001:f00::/40,no-resolve),(IP-CIDR6,2408:4003:1f40::/48,no-resolve)))),REJECT-NO-DROP,no-track'
   # 拦截菜鸟 MTOP 共享 Anycast VIP 的无域名直连 IP TCP 80/443（迫使 NetworkSDK 回落带 SNI 的域名 HTTPS）
-  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR6,2408:4001:f00::1019/128,no-resolve),(IP-CIDR6,2408:4001:f10::2ec/128,no-resolve),(IP-CIDR6,2408:4001:f00::10c0/128,no-resolve),(IP-CIDR6,2408:4001:f00::1172/128,no-resolve),(IP-CIDR6,2408:4001:f10::352/128,no-resolve),(IP-CIDR6,2408:4001:f10::36d/128,no-resolve)))),REJECT,no-track'
-  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,203.119.204.170/32,no-resolve),(IP-CIDR,203.119.238.19/32,no-resolve),(IP-CIDR,203.119.252.75/32,no-resolve),(IP-CIDR,203.119.252.113/32,no-resolve),(IP-CIDR,203.119.204.63/32,no-resolve),(IP-CIDR,203.119.212.57/32,no-resolve),(IP-CIDR,203.119.213.150/32,no-resolve),(IP-CIDR,59.82.132.251/32,no-resolve),(IP-CIDR,47.246.72.18/32,no-resolve),(IP-CIDR,47.246.136.200/32,no-resolve),(IP-CIDR,47.246.137.120/32,no-resolve),(IP-CIDR,47.246.174.48/32,no-resolve)))),REJECT,no-track'
-  # 拦截菜鸟明文 HTTP 80 AMDC 调度（配合 force-http-engine 按 UA 精准匹配，不对 amdc.m.taobao.com 做 MitM；并拦截无域名直连 IPv6 AMDC 防绕过，其他阿里系 App 回落域名请求不受影响）
-  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR6,2401:b180:7003::49/128,no-resolve),(IP-CIDR6,2401:b180:7003::13e/128,no-resolve),(IP-CIDR6,2401:b180:7003::14f/128,no-resolve),(IP-CIDR6,2401:b180:91f0::124/128,no-resolve),(IP-CIDR6,2401:b180:91f0::1e2/128,no-resolve),(IP-CIDR6,2401:b180:91f0::29b/128,no-resolve),(IP-CIDR6,2408:4001:f00::1f7/128,no-resolve),(IP-CIDR6,2408:4001:f10::77/128,no-resolve),(IP-CIDR6,2408:4003:1f40::11b/128,no-resolve),(IP-CIDR6,2408:4003:1f40::126/128,no-resolve),(IP-CIDR6,2408:4003:1f40::1b2/128,no-resolve)))),REJECT,no-track'
-  - 'AND,((URL-REGEX,^http://.+/amdc/mobileDispatch),(USER-AGENT,Cainiao4iPhone*)),REJECT,no-track'
+  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR6,2408:4001:f00::1019/128,no-resolve),(IP-CIDR6,2408:4001:f10::2ec/128,no-resolve),(IP-CIDR6,2408:4001:f00::10c0/128,no-resolve),(IP-CIDR6,2408:4001:f00::1172/128,no-resolve),(IP-CIDR6,2408:4001:f10::352/128,no-resolve),(IP-CIDR6,2408:4001:f10::36d/128,no-resolve)))),REJECT-NO-DROP,no-track'
+  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR,203.119.204.170/32,no-resolve),(IP-CIDR,203.119.238.19/32,no-resolve),(IP-CIDR,203.119.252.75/32,no-resolve),(IP-CIDR,203.119.252.113/32,no-resolve),(IP-CIDR,203.119.204.63/32,no-resolve),(IP-CIDR,203.119.212.57/32,no-resolve),(IP-CIDR,203.119.213.150/32,no-resolve),(IP-CIDR,59.82.132.251/32,no-resolve),(IP-CIDR,47.246.72.18/32,no-resolve),(IP-CIDR,47.246.136.200/32,no-resolve),(IP-CIDR,47.246.137.120/32,no-resolve),(IP-CIDR,47.246.174.48/32,no-resolve)))),REJECT-NO-DROP,no-track'
+  # 拦截菜鸟明文 HTTP 80 AMDC 调度（配合 force-http-engine 按 UA 精准匹配，不对 amdc.m.taobao.com 做 MitM；并拦截无域名直连 IPv6 AMDC 防绕过，保护淘宝/支付宝等其他阿里系 App）
+  - 'AND,((NOT,((DOMAIN-REGEX,.))),(OR,((DST-PORT,443),(DST-PORT,80))),(OR,((IP-CIDR6,2401:b180:7003::49/128,no-resolve),(IP-CIDR6,2401:b180:7003::13e/128,no-resolve),(IP-CIDR6,2401:b180:7003::14f/128,no-resolve),(IP-CIDR6,2401:b180:91f0::124/128,no-resolve),(IP-CIDR6,2401:b180:91f0::1e2/128,no-resolve),(IP-CIDR6,2401:b180:91f0::29b/128,no-resolve),(IP-CIDR6,2408:4001:f00::1f7/128,no-resolve),(IP-CIDR6,2408:4001:f10::77/128,no-resolve),(IP-CIDR6,2408:4003:1f40::11b/128,no-resolve),(IP-CIDR6,2408:4003:1f40::126/128,no-resolve),(IP-CIDR6,2408:4003:1f40::1b2/128,no-resolve)))),REJECT-NO-DROP,no-track'
+  - 'AND,((URL-REGEX,^http://.+/amdc/mobileDispatch),(USER-AGENT,Cainiao4iPhone*)),REJECT-NO-DROP,no-track'
   # 菜鸟内嵌腾讯优量汇（GDT）开屏广告域
   - 'DOMAIN-SUFFIX,gdt.qq.com,${args.ad_sdk_policy},no-track'
   - 'DOMAIN-SUFFIX,e.qq.com,${args.ad_sdk_policy},no-track'
@@ -71,6 +79,7 @@ rules:
   - 'DOMAIN-SUFFIX,1rtb.net,${args.ad_sdk_policy},no-track'
   - 'DOMAIN-SUFFIX,ubixioe.com,${args.ad_sdk_policy},no-track'
   - 'DOMAIN-SUFFIX,iytcdn.com,${args.ad_sdk_policy},no-track'
+  - 'DOMAIN,unet.ucweb.com,${args.ad_sdk_policy},no-track'
   # 菜鸟广告曝光/点击上报与监控日志
   - 'DOMAIN,netflow-reply-mtop.cainiao.com,${args.ad_sdk_policy},no-track'
   - 'DOMAIN,nbnetflow-reply-log.cn-wulanchabu.log.aliyuncs.com,${args.ad_sdk_policy},no-track'
@@ -92,36 +101,467 @@ http:
     - 'cn-acs.m.cainiao.com'
     - 'e2e-mtop.cainiao.com'
     - 'longquan-mtop.cainiao.com'
+    - 'home-bff-mtop.cainiao.com'
+    - 'nbpushcenter-mtop.cainiao.com'
+    - 'cnactivitycenter-mtop.cainiao.com'
+    - 'cn-lde-mtop.cainiao.com'
+    - 'page.cainiao.com'
+    - 'dorangesource.alicdn.com'
 
   url-rewrite:
     # 精准拦截菜鸟内嵌优量汇 SDK 的 DNSPod HTTPDNS（id=6192），不影响其他应用
     - '^http://119\.29\.29\.98/d\?(?:.*&)?id=6192(?:&|$) - reject'
 
   header-rewrite:
-    # 删除 alt-svc 响应头，防止 MTOP 在 HTTPS 握手后再次升级为 HTTP/3（QUIC）
-    - '^https://(?:netflow-mtop|nbcps-mtop|cn-acs\.m|e2e-mtop|longquan-mtop)\.cainiao\.com/ response-del alt-svc'
-
-  mock:
-    # 旧版客户端把搜索词/寄件券放 cn-acs 域名；新版（8.11+）改到 netflow-mtop 的 show/index/mshow.cn，由下方 body-rewrite 统一清空
-    - match: '^https://cn-acs\.m\.cainiao\.com/gw/mtop\.cainiao\.(?:adkeyword\.get\.cn|guoguo\.nbnetflow\.ads\.m?show)'
-      status-code: 200
-      headers:
-        Content-Type: 'application/json;charset=UTF-8'
-        x-retcode: 'SUCCESS'
-      text: '{"data":{"result":[]},"ret":["SUCCESS::调用成功"]}'
+    # 统一降级为 gzip 并剥离字典压缩头，避免 zstd/共享字典响应绕过 body-rewrite
+    - '^https://(?:netflow-mtop|nbcps-mtop|cn-acs\.m|e2e-mtop|longquan-mtop|home-bff-mtop|nbpushcenter-mtop|cnactivitycenter-mtop|cn-lde-mtop)\.cainiao\.com/gw/ request-replace accept-encoding gzip'
+    - '^https://(?:netflow-mtop|nbcps-mtop|cn-acs\.m|e2e-mtop|longquan-mtop|home-bff-mtop|nbpushcenter-mtop|cnactivitycenter-mtop|cn-lde-mtop)\.cainiao\.com/gw/ request-del available-dictionary'
+    - '^https://(?:netflow-mtop|nbcps-mtop|cn-acs\.m|e2e-mtop|longquan-mtop|home-bff-mtop|nbpushcenter-mtop|cnactivitycenter-mtop|cn-lde-mtop)\.cainiao\.com/gw/ request-del x-zstd'
+    # 删除 alt-svc 响应头，防止 MTOP、H5 与 Orange 云控在握手后升级 HTTP/3（QUIC）
+    - '^https://(?:netflow-mtop|nbcps-mtop|cn-acs\.m|e2e-mtop|longquan-mtop|home-bff-mtop|nbpushcenter-mtop|cnactivitycenter-mtop|cn-lde-mtop|page)\.cainiao\.com/ response-del alt-svc'
+    - '^https://dorangesource\.alicdn\.com/ response-del alt-svc'
 
   body-rewrite:
-    # 首页底部瀑布流组件（nbcps）：开启开关时改写为官方隐藏标识，关闭时原样放行（真实 URL 形如 /fetch.cn/1.0?rnd=…，以前缀匹配）
+    # 1. 首页底部瀑布流组件（nbcps）：开启时改写为官方隐藏标识，关闭时原样放行
     - '^https://nbcps-mtop\.cainiao\.com/gw/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn response-jq if (${args.clean_home_feeds} and type == "object") then .data = {"component":{"properties":{"visible":"false"},"type":"nbcps"}} else . end'
-    # 首页：兼容旧版对象结构（operationList / mainSearch）及 2025 新版数组结构（search_2025 搜索推广词）
-    - '^https://(?:cn-acs\.m|e2e-mtop)\.cainiao\.com/gw/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(?:/\d+\.\d+)?(?:\?|$) response-jq if (${args.clean_home_search} and type == "object" and (.data | type) == "object") then if (.data.data | type) == "object" and (.data.data.data | type) == "object" then .data.data.data |= (del(.operationList) | if (.mainSearch | type) == "object" and (.mainSearch.bizData | type) == "object" then .mainSearch.bizData |= del(.searchContents) else . end) elif (.data.data | type) == "array" then .data.data |= map(if (type == "object" and (.config | type) == "object" and .config.type == "search_2025" and (.data | type) == "object" and (.data.search | type) == "object" and (.data.search.data | type) == "object" and (.data.search.data.data | type) == "object") then .data.search.data.data.items = [] else . end) else . end else . end'
-    # 我的页：移除横幅、活动、VIP 区块
-    - '^https://e2e-mtop\.cainiao\.com/gw/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch\.cn(?:/\d+\.\d+)?(?:\?|$) response-jq if (${args.clean_mine_discovery} and type == "object" and (.data | type) == "object" and (.data.data | type) == "object") then .data.data |= del(.banner, .activity, .vip) else . end'
-    # 发现页：清空固定资源位 780001
+    # 2. 菜鸟全量广告位网关（netflow-mtop 与旧版 cn-acs.m）：按 .api 分流，主动向客户端下发开屏禁播（553 forbidSplashAdInfo / 1802 isForbid）与竞价关闭（1789 / 2643），整包保留设置页（1329 / 39017）与身份码等正常槽位
+    - '^https://(?:netflow-mtop|cn-acs\.m)\.cainiao\.com/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads response-jq def pit_of: if ((.pitId? // "") | tostring) != "" then (.pitId | tostring) elif (.adUtArgs? | type) == "string" then (.adUtArgs | split("#")[0]) else "" end; def is_ad: (.pitTypeName? == "bannerDTO") or ((.reportId? // "") | tostring | startswith("guo_ld_banner")) or ((.materialContentMapper? | type) == "object" and (.materialContentMapper | (.bizType? == "popup" or .subBizType? == "couponPopup" or .subBizType? == "venueMultiPool" or .showType? == "checkboxSelectAlert" or (.alertMode? != null and .alertMode? != false and .alertMode? != "") or .activityId? == "feedsRedPacketActivity" or ((.bannerAdsLogo? // "") | tostring) != "" or ((.dialogMainTitle? // "") | tostring) != "" or .eventName? == "guojiang" or ((.showInfo? | type) == "object" and (.showInfo | (.rewardFloat? != null or .rewardBottomFloatBar? != null or .homeTopFloat? != null))) or ([.title?, .subTitle?, .text?, .desc?, .tip?, .bubbleText?, .toast?] | map(select(. != null) | tostring) | join(" ") | test("新人送裹酱|送裹酱|领取裹酱|领裹酱|裹酱待领取|[+][0-9]+裹酱|今日过期"))))); def forbid_splash: (map(select(type == "object" and (.materialContentMapper? | type) == "object" and ((.materialContentMapper.forbidSplashAdInfo? | type) == "object" or .materialContentMapper.adxContentTag? == "invalid_preloaded_ads")) | if (.materialContentMapper.forbidSplashAdInfo? | type) == "object" then .materialContentMapper.forbidSplashAdInfo.forbid = "true" else . end)) as $kept | if ($kept | any((.materialContentMapper.forbidSplashAdInfo? | type) == "object")) then $kept else $kept + [{"id":"69791","pitId":"553","materialContentMapper":{"forbidSplashAdInfo":{"reason":null,"forbid":"true","class":"com.cainiao.adx.api.domain.response.ForbidSplashAdInfo"}}}] end; def clean_slot($k; $bl): if $k == "1329" then . elif $k == "553" then forbid_splash elif $k == "1789" then map(if (type == "object" and (.materialContentMapper? | type) == "object") then .materialContentMapper.biddingSwitch = "false" else . end) elif $k == "1802" then map(if (type == "object" and (.materialContentMapper? | type) == "object") then .materialContentMapper.isForbid = "true" else . end) elif $k == "2643" then map(if (type == "object" and (.materialContentMapper? | type) == "object") then .materialContentMapper.clientBiddingEnabled = "false" else . end) elif $bl[$k] then [] else map(select((type != "object") or ((pit_of) == "1329") or (((.materialId? // "") | tostring) == "39017") or (((pit_of) as $p | ($bl[$p] | not)) and (is_ad | not)))) end; if type != "object" then . elif ((.api? // "") | tostring | startswith("mtop.cainiao.guoguo.nbnetflow.ads.index")) then (if ${args.clean_home_feeds} then .data = {"result":[]} else . end) elif (${args.clean_splash_ads} and (.data? | type) == "object") then ("10,52,177,328,366,469,481,498,615,618,894,899,1018,1028,1137,1332,1371,1372,1431,1498,1555,1562,1788,1827,1893,2090,2114,2117,2163,2189,2190,2279,2351,2373,2415,2466,2467,2468,2485,2491,2506,2575,2621,2714,2719,2721,2756,2781" | split(",") | map({(.): true}) | add) as $bl | if (.data.result? | type) == "array" then (if (.data.result | length) > 0 then ((.data.result[0] | pit_of) as $p0 | if ($p0 == "1329" or ((.data.result[0].materialId? // "") | tostring) == "39017") then . else .data.result |= clean_slot($p0; $bl) end) else . end) else .data |= with_entries((.key | split("#")[0]) as $slot | if (.value | type) == "array" then .value |= clean_slot($slot; $bl) else . end) end else . end'
+    # 3. 首页与我的页统一处理（覆盖 page.fetch 与 page.fetch.cn 及 /1.0/）：首页 2025 数组移除 todo/banner_area_2025 横幅与 newcomer、清搜索词与气泡并还原裹酱静态图标；旧版对象清 modalList/searchContents/operationList；我的页（含 header 与 order）覆写空 activity 与 banner 以覆盖 H5 localStorage 缓存，移除钱包绿色回收入口并清空会员推广卡/气泡（保留简洁会员卡头）
+    - '^https://(?:cn-acs\.m|e2e-mtop)\.cainiao\.com/gw/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(?:\.cn)?/ response-jq def clean_gjjf: if (type == "object" and (.materialContentMapper? | type) == "object" and ((((.materialContentMapper.key? // "") | tostring | ascii_downcase) == "gjjf") or ((.materialContentMapper.title? // "") | tostring | test("^裹酱(积分)?$")))) then .materialContentMapper |= (del(.lottieUrl, .apngUrl, .dynamicIcon, .gifUrl) | if has("imageUrl") then .imageUrl = "https://gw.alicdn.com/imgextra/i4/O1CN01qBWzQQ1uGAruk8xYt_!!6000000006009-2-tps-136-136.png" else . end | if has("icon") then .icon = "https://gw.alicdn.com/imgextra/i4/O1CN01qBWzQQ1uGAruk8xYt_!!6000000006009-2-tps-136-136.png" else . end) else . end; if (type == "object" and (.data? | type) == "object") then if (.data.data? | type) == "array" then (if ${args.clean_home_search} then .data.data |= (map(select(type != "object" or ((.key? // "") != "todo" and (.key? // "") != "newcomer" and (.config?.type? // "") != "banner_area_2025" and (.config?.type? // "") != "new_user_award_2025"))) | map(if (type == "object" and ((.key? == "header") or (.config?.type? == "search_2025")) and (.data?.search?.data?.data?.items? | type) == "array") then .data.search.data.data.items = [] elif (type == "object" and ((.key? == "app") or (.config?.type? == "icons_2025")) and (.data? | type) == "object") then (if (.data.bubble?.data?.data?.items? | type) == "array" then .data.bubble.data.data.items = [] else . end | if (.data.icon?.data?.data?.items? | type) == "array" then .data.icon.data.data.items |= map(clean_gjjf) else . end) else . end)) else . end) elif (.data.data? | type) == "object" then .data.data |= ((if ${args.clean_home_search} then ((if (.modalList?.data?.data?.items? | type) == "array" then .modalList.data.data.items = [] else . end) | (if (.data? | type) == "object" then .data |= ((if (.mainSearch?.bizData?.searchContents? | type) == "array" then .mainSearch.bizData.searchContents = [] else . end) | (if (.operationList? | type) == "array" then .operationList |= (map(select(type != "object" or ((.type? // "") != "icons" and (.type? // "") != "new_user_award"))) | map(if (type == "object" and .type? == "kingkong" and (.bizData?.items? | type) == "array") then .bizData.items |= map(if type == "object" then del(.bubbleText, .bubbleAdUtArgs) else . end) else . end)) else . end)) else . end)) else . end) | (if (${args.clean_mine_discovery} and has("header") and has("order")) then ((.activity = {"data":{}} | .banner = {"data":{"data":{"items":[]}}}) | (if (.wallet?.data?.data? | type) == "object" then .wallet.data.data |= del(.green) else . end) | (if (.vip?.data?.data? | type) == "object" then .vip.data.data |= ((if (.cardShowItems? | type) == "array" then .cardShowItems = [] else . end) | (if (.memberGrowthValueBubbles? | type) == "array" then .memberGrowthValueBubbles = [] else . end)) else . end)) else . end)) else . end else . end'
+    # 4. 发现页：清空固定资源位 780001
     - '^https://longquan-mtop\.cainiao\.com/gw/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn response-jq if (${args.clean_mine_discovery} and type == "object" and (.data | type) == "object" and (.data.result | type) == "object" and (.data.result.placeContentMap | type) == "object" and (.data.result.placeContentMap["780001"] | type) == "object") then .data.result.placeContentMap["780001"] |= del(.contentList) else . end'
-    # 菜鸟 8.11 实测（2026-12-15 抓包验证）：以下接口都在 netflow-mtop 上，以前缀一次命中，再按响应内 .api 分流
-    #   .ads.show.cn（/1.0 POST 开屏 RTB、/1.1?type=originaljson）→ data:{}；.ads.batch.show.v2.cn → data:{}
-    #   .ads.index.cn（首页下方瀑布流，appName=homepage）→ data:{"result":[]}
-    #   .ads.mshow.cn（首页组件/猜你喜欢槽位，data 为「槽位号→广告数组」的 map）→ data:{}
-    # 设置页资源（pitId 1329 / materialId 39017，实测 adUtArgs 形如 1329#29590#39017#…）整包保留
-    - '^https://netflow-mtop\.cainiao\.com/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads response-jq if (type == "object") then if ((.api? // "") | tostring | startswith("mtop.cainiao.guoguo.nbnetflow.ads.index")) then (if ${args.clean_home_feeds} then .data = {"result":[]} else . end) elif (${args.clean_splash_ads} and ((.data?.result?[0]?.materialId? // "") | tostring) != "39017" and ((.data?.result?[0]?.pitId? // "") | tostring) != "1329") then .data = {} else . end else . end'
+    # 5. 首页辅助营销接口（搜索热词/底部运营区/活动标题/校园入口气泡/底栏营销角标）
+    - '^https://(?:home-bff-mtop|cn-acs\.m)\.cainiao\.com/gw/mtop\.cainiao\.(?:adkeyword\.get\.cn|tdbuyer\.agent\.activity\.title\.config\.cn|app\.home\.v90\.bottom\.area|school\.homedelivery\.app\.home\.entry\.bubble\.cn|app\.home\.tabbar\.marketing\.get\.cn) response-jq if (${args.clean_home_search} and type == "object") then ((.api? // "") | tostring) as $a | if ($a | startswith("mtop.cainiao.adkeyword.get")) then .data = {"result":{"adHotKeywords":[]}} elif ($a | startswith("mtop.cainiao.app.home.v90.bottom.area")) then .data = {"operation_bottom_list":[]} elif ($a | startswith("mtop.cainiao.app.home.tabbar.marketing.get")) then .data = {} else .data = {"data":[]} end else . end'
+    # 6. 首页全屏弹窗与膨胀红包进度
+    - '^https://(?:nbpushcenter-mtop\.cainiao\.com/gw/mtop\.cainiao\.nbpushcenter\.package\.homepage\.pop\.cn|cnactivitycenter-mtop\.cainiao\.com/gw/mtop\.cnactivitycenter\.feedsactivity\.queryexpandprogress\.cn) response-jq if (${args.clean_splash_ads} and type == "object") then .data = {} else . end'
+    # 7. 寄件与详情页黑名单广告位（保留 2834，清理 1781 标签角标）
+    - '^https://cn-acs\.m\.cainiao\.com/gw/mtop\.cainiao\.guoguo\.tdwxgateway\.ads\.show\.cn response-jq def pit_of: if ((.pitId? // "") | tostring) != "" then (.pitId | tostring) elif (.adUtArgs? | type) == "string" then (.adUtArgs | split("#")[0]) else "" end; def is_ad: (.pitTypeName? == "bannerDTO") or ((.reportId? // "") | tostring | startswith("guo_ld_banner")) or ((.materialContentMapper? | type) == "object" and (.materialContentMapper | (.bizType? == "popup" or .subBizType? == "couponPopup" or .subBizType? == "venueMultiPool" or .showType? == "checkboxSelectAlert" or (.alertMode? != null and .alertMode? != false and .alertMode? != "") or .activityId? == "feedsRedPacketActivity" or ((.bannerAdsLogo? // "") | tostring) != "" or ((.dialogMainTitle? // "") | tostring) != "" or .eventName? == "guojiang" or ((.showInfo? | type) == "object" and (.showInfo | (.rewardFloat? != null or .rewardBottomFloatBar? != null or .homeTopFloat? != null))) or ([.title?, .subTitle?, .text?, .desc?, .tip?, .bubbleText?, .toast?] | map(select(. != null) | tostring) | join(" ") | test("新人送裹酱|送裹酱|领取裹酱|领裹酱|裹酱待领取|[+][0-9]+裹酱|今日过期"))))); if (${args.clean_send_order} and type == "object" and (.data?.result? | type) == "array" and (.data.result | length) > 0) then ("629,1852,1933,1938,2069,2656,2660,2740,2748,2787,2788,2794,2823,2832,2833" | split(",") | map({(.): true}) | add) as $bl | (.data.result[0] | pit_of) as $p0 | if $p0 == "2834" then . elif $p0 == "1781" then .data.result |= map(if (type == "object" and (.materialContentMapper? | type) == "object" and ((.materialContentMapper.tagName? // "") != "")) then .materialContentMapper.tagName = "" else . end) elif $bl[$p0] then .data.result = [] else .data.result |= map(select((type != "object") or (((pit_of) as $p | ($bl[$p] | not)) and (is_ad | not)))) end else . end'
+    # 8. 寄件页策略组件（隐藏顶部/中部横幅与广告坑位、关闭角标与新人折扣提示）
+    - '^https://cn-acs\.m\.cainiao\.com/gw/mtop\.cainiao\.tdbuyer\.cvr\.user\.strategy\.cn response-jq if (${args.clean_send_order} and type == "object" and (.data?.components? | type) == "array") then .data.components |= map(if type != "object" then . elif (.key? == "topBanner" or .key? == "middleBanner") then .visible = "hidden" elif .key? == "pit" then (.visible = "hidden" | if (.config? | type) == "object" then .config |= with_entries(if (.value | type) == "object" then .value.visible = "hidden" else . end) else . end) elif (.key? == "serviceItem" and (.config? | type) == "object") then .config.exaltedCornerTag = "hide" elif (.key? == "estimateBar" and (.config? | type) == "object") then .config |= del(.strategy) elif (.key? == "discount" and (.config? | type) == "object") then .config.newbieDiscount = false else . end) else . end'
+    # 9. 寄件页折扣横幅文案
+    - '^https://cn-acs\.m\.cainiao\.com/gw/mtop\.cainiao\.tdservicedisplay\.service\.list\.discount\.cn response-jq if (${args.clean_send_order} and type == "object" and (.data? | type) == "object") then .data |= ((if (.middleBannerTextList? | type) == "array" then .middleBannerTextList = [] else . end) | (if (.middleBannerContentType? // "") != "" then .middleBannerContentType = "" else . end) | (if (.couponTipText? // "") != "" then .couponTipText = "" else . end)) else . end'
+    # 10. 国际寄件服务营销角标
+    - '^https://cn-acs\.m\.cainiao\.com/gw/mtop\.cainiao\.tdbuyer\.cusmer\.group\.international\.get\.global\.cn response-jq if (${args.clean_send_order} and type == "object" and (.data?.result? | type) == "array") then .data.result |= map(if (type == "object" and (.subSendServiceMap? | type) == "object") then .subSendServiceMap |= with_entries(if (.value | type) == "array" then .value |= map(if (type == "object" and ((.tag? // "") != "")) then .tag = "" else . end) else . end) else . end) else . end'
+    # 11. 订单详情旧物/旧衣回收营销标签
+    - '^https://cn-lde-mtop\.cainiao\.com/gw/mtop\.cainiao\.lde\.detail\.ordercode\.mailno\.rescode\.get\.cn response-jq if (${args.clean_send_order} and type == "object" and (.data?.uiProtocolData?.body? | type) == "array") then .data.uiProtocolData.body |= map(if (type == "object" and (.group? | type) == "array") then .group |= map(if (type == "object" and (.data?.labelText? | type) == "object" and ((.data.labelText | tojson) | test("旧物回收|旧衣回收|cainiao-huishou"))) then .data |= del(.labelText) else . end) else . end) else . end'
+    # 12. H5 寄件页 AI 入口、悬浮挂件与营销角标样式隐藏（替换串无空格）
+    - '^https://page\.cainiao\.com/mcn/union-post(?:/index\.html)?(?:\?|$) response-replace-regex </head> <style>[class*="portal-ai-entry-container"],[class*="portal-marketing-tiles"],[class*="ai-send-float"],[class*="right-corner-tag-hot"]{display:none!important}</style></head>'
+
+  script:
+    - name: 'cainiao-orange'
+      match: '^https?://dorangesource\.alicdn\.com/cncfg_[a-z]+\.json(?:\?|$)'
+      type: 'request'
+      require-body: false
+      argument: 'clean_splash_ads=${args.clean_splash_ads|json}'
+      timeout: 10
+    - name: 'cainiao-orange'
+      match: '^https?://dorangesource\.alicdn\.com/im[A-Za-z0-9_-]+\.json(?:\?|$)'
+      type: 'response'
+      require-body: true
+      max-size: 2097152
+      argument: 'clean_splash_ads=${args.clean_splash_ads|json}'
+      timeout: 10
+
+# 自动更新：Stash 每 24h 从 Script/CaiNiaoOrange.js 拉取；payload 仅作离线兜底。
+script-providers:
+  cainiao-orange:
+    url: 'https://raw.githubusercontent.com/your98k/Rule-Hub/main/Script/CaiNiaoOrange.js'
+    interval: 86400
+    payload: |
+      /**
+       * CaiNiaoOrange.js — Rule-Hub 菜鸟 Stash 原生 Orange 云控接管脚本
+       * 作者：your98k（https://github.com/your98k/Rule-Hub）
+       * 说明：仅针对菜鸟 appKey（23050476），在响应阶段改写 dorangesource 索引并写入
+       *       专属虚拟资源名（cncfg_*.json）与 RFC 1321 MD5 校验值，在请求阶段本地下发
+       *       禁用开屏聚合 SDK 与营销弹窗的云控配置。
+       */
+      (() => {
+        'use strict';
+
+        const CN_APP_KEY = '23050476';
+        const META_STORE_KEY = 'rulehub.cainiao.orange.v1';
+        const FALLBACK_VERSION = '2120261225120000000';
+        const FIXED_CREATE_TIME = '1711418746773';
+        const MAX_INT64_STR = '9223372036854775807';
+        const VERSION_BUMP_DELTA = 98000;
+
+        const NS_TO_FILE = Object.freeze({
+          launch_splash: 'cncfg_splash.json',
+          HomeBirdMarketing: 'cncfg_hbm.json',
+          accs: 'cncfg_accs.json',
+        });
+
+        const FILE_TO_NS = Object.freeze({
+          'cncfg_splash.json': 'launch_splash',
+          'cncfg_hbm.json': 'HomeBirdMarketing',
+          'cncfg_accs.json': 'accs',
+        });
+
+        const ORANGE_OVERRIDES = Object.freeze({
+          launch_splash: {
+            RTB_timeout_in_millisecond: '0',
+            ad_shake_range: '999',
+            ad_slide_distance: '9999',
+            block_ads_user_ids: '[]',
+            block_splash_ads_by_call_app_values: '[]',
+            dismiss_button_position: '2',
+            dual_side_trigger_angle_threshold_x: '999',
+            dual_side_trigger_angle_threshold_y: '999',
+            dual_side_trigger_angle_threshold_z: '999',
+            fullscreen_slide_horizontal_distance: '9999',
+            fullscreen_slide_right_distance: '9999',
+            fullscreen_slide_up_distance: '9999',
+            ignores_axis_z: 'true',
+            is_4G_5G_download_video_enabled: 'false',
+            is_csj_sdk_enabled: 'false',
+            is_ylh_sdk_enabled: 'false',
+            little_handle: '{"enabled":false}',
+            min_free_disk_space_ratio_download_video: '1',
+            min_interval_between_two_shows: '999999999',
+            min_interval_between_two_shows_by_request: 'true',
+            stealth_jump_monitor_enabled: 'false',
+            trigger_angle_threshold_x: '999',
+            trigger_angle_threshold_y: '999',
+            trigger_angle_threshold_z: '999',
+          },
+          HomeBirdMarketing: {
+            double11HRG: '{"hasActivity":false}',
+            useVolans: 'false',
+          },
+          accs: {
+            network_policy_max_expire_seconds: '1',
+          },
+        });
+
+        const MD5_SHIFTS = [
+          7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+          5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+          4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+          6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+        ];
+
+        const MD5_CONSTS = (() => {
+          const table = new Uint32Array(64);
+          for (let idx = 0; idx < 64; idx += 1) {
+            table[idx] = Math.floor(Math.abs(Math.sin(idx + 1)) * 0x100000000) >>> 0;
+          }
+          return table;
+        })();
+
+        function encodeUtf8Bytes(str) {
+          const bytes = [];
+          for (let i = 0; i < str.length; i += 1) {
+            let code = str.charCodeAt(i);
+            if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+              const low = str.charCodeAt(i + 1);
+              if (low >= 0xdc00 && low <= 0xdfff) {
+                code = 0x10000 + ((code - 0xd800) << 10) + (low - 0xdc00);
+                i += 1;
+              }
+            }
+            if (code <= 0x7f) {
+              bytes.push(code);
+            } else if (code <= 0x7ff) {
+              bytes.push(0xc0 | (code >>> 6), 0x80 | (code & 0x3f));
+            } else if (code <= 0xffff) {
+              bytes.push(
+                0xe0 | (code >>> 12),
+                0x80 | ((code >>> 6) & 0x3f),
+                0x80 | (code & 0x3f)
+              );
+            } else {
+              bytes.push(
+                0xf0 | (code >>> 18),
+                0x80 | ((code >>> 12) & 0x3f),
+                0x80 | ((code >>> 6) & 0x3f),
+                0x80 | (code & 0x3f)
+              );
+            }
+          }
+          return bytes;
+        }
+
+        function rotl32(val, shift) {
+          return ((val << shift) | (val >>> (32 - shift))) >>> 0;
+        }
+
+        function wordToHexLE(word) {
+          let out = '';
+          for (let lane = 0; lane < 4; lane += 1) {
+            const byte = (word >>> (lane * 8)) & 0xff;
+            out += byte.toString(16).padStart(2, '0');
+          }
+          return out;
+        }
+
+        function calcMd5Hex(inputText) {
+          const raw = encodeUtf8Bytes(inputText);
+          const bitLen = raw.length * 8;
+          raw.push(0x80);
+          while (raw.length % 64 !== 56) {
+            raw.push(0);
+          }
+          const lowBits = bitLen >>> 0;
+          const highBits = Math.floor(bitLen / 0x100000000) >>> 0;
+          for (let b = 0; b < 4; b += 1) raw.push((lowBits >>> (b * 8)) & 0xff);
+          for (let b = 0; b < 4; b += 1) raw.push((highBits >>> (b * 8)) & 0xff);
+
+          let h0 = 0x67452301;
+          let h1 = 0xefcdab89;
+          let h2 = 0x98badcfe;
+          let h3 = 0x10325476;
+          const block = new Uint32Array(16);
+
+          for (let offset = 0; offset < raw.length; offset += 64) {
+            for (let w = 0; w < 16; w += 1) {
+              const p = offset + w * 4;
+              block[w] =
+                (raw[p] | (raw[p + 1] << 8) | (raw[p + 2] << 16) | (raw[p + 3] << 24)) >>> 0;
+            }
+            let a = h0;
+            let b = h1;
+            let c = h2;
+            let d = h3;
+            for (let step = 0; step < 64; step += 1) {
+              let f = 0;
+              let g = 0;
+              if (step < 16) {
+                f = (b & c) | (~b & d);
+                g = step;
+              } else if (step < 32) {
+                f = (d & b) | (~d & c);
+                g = (5 * step + 1) % 16;
+              } else if (step < 48) {
+                f = b ^ c ^ d;
+                g = (3 * step + 5) % 16;
+              } else {
+                f = c ^ (b | ~d);
+                g = (7 * step) % 16;
+              }
+              const mix = (a + f + MD5_CONSTS[step] + block[g]) >>> 0;
+              const nextB = (b + rotl32(mix, MD5_SHIFTS[step])) >>> 0;
+              a = d;
+              d = c;
+              c = b;
+              b = nextB;
+            }
+            h0 = (h0 + a) >>> 0;
+            h1 = (h1 + b) >>> 0;
+            h2 = (h2 + c) >>> 0;
+            h3 = (h3 + d) >>> 0;
+          }
+          return wordToHexLE(h0) + wordToHexLE(h1) + wordToHexLE(h2) + wordToHexLE(h3);
+        }
+
+        function isEnabledFromArgs() {
+          if (typeof $argument === 'undefined' || $argument === null || $argument === '') {
+            return true;
+          }
+          if (typeof $argument === 'object') {
+            const val = $argument.clean_splash_ads;
+            return val === undefined ? true : !(val === false || String(val).toLowerCase() === 'false' || String(val) === '0');
+          }
+          const raw = String($argument).trim();
+          if (!raw) return true;
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && 'clean_splash_ads' in parsed) {
+              const v = parsed.clean_splash_ads;
+              return !(v === false || String(v).toLowerCase() === 'false' || String(v) === '0');
+            }
+          } catch (_) {
+            // 非 JSON 时按 query 键值解析
+          }
+          for (const pair of raw.split('&')) {
+            const idx = pair.indexOf('=');
+            if (idx < 1) continue;
+            const key = decodeURIComponent(pair.slice(0, idx).trim());
+            if (key === 'clean_splash_ads') {
+              const val = decodeURIComponent(pair.slice(idx + 1).trim()).toLowerCase();
+              return !(val === 'false' || val === '0' || val === 'no');
+            }
+          }
+          return true;
+        }
+
+        function addDigitString(numStr, delta) {
+          let carry = delta;
+          const out = [];
+          for (let i = numStr.length - 1; i >= 0; i -= 1) {
+            const sum = (numStr.charCodeAt(i) - 48) + carry;
+            out.push(String(sum % 10));
+            carry = Math.floor(sum / 10);
+          }
+          while (carry > 0) {
+            out.push(String(carry % 10));
+            carry = Math.floor(carry / 10);
+          }
+          return out.reverse().join('');
+        }
+
+        function isWithinInt64(numStr) {
+          const trimmed = numStr.replace(/^0+/, '') || '0';
+          if (trimmed.length !== MAX_INT64_STR.length) {
+            return trimmed.length < MAX_INT64_STR.length;
+          }
+          return trimmed <= MAX_INT64_STR;
+        }
+
+        function resolveBumpedVersion(rawVersion) {
+          const base = rawVersion === undefined || rawVersion === null ? '' : String(rawVersion).trim();
+          if (!/^\d+$/.test(base)) {
+            return FALLBACK_VERSION;
+          }
+          const bumped = addDigitString(base, VERSION_BUMP_DELTA);
+          return isWithinInt64(bumped) ? bumped : base;
+        }
+
+        function buildConfigJson(nsName, fileName, version, loadLevel) {
+          const content = ORANGE_OVERRIDES[nsName];
+          if (!content) return null;
+          return JSON.stringify({
+            appKey: CN_APP_KEY,
+            appVersion: '*',
+            content: content,
+            createTime: FIXED_CREATE_TIME,
+            id: calcMd5Hex(nsName),
+            loadLevel: loadLevel || 'HIGH',
+            name: nsName,
+            resourceId: fileName,
+            type: 'STANDARD',
+            version: String(version || FALLBACK_VERSION),
+          });
+        }
+
+        function readMetaMap() {
+          try {
+            const saved = $persistentStore.read(META_STORE_KEY);
+            if (!saved) return {};
+            const parsed = JSON.parse(saved);
+            return parsed && typeof parsed === 'object' ? parsed : {};
+          } catch (_) {
+            return {};
+          }
+        }
+
+        function handleVirtualConfigRequest(url) {
+          const match = url.match(/\/(cncfg_[a-z]+\.json)(?:\?|$)/i);
+          if (!match || !match[1]) {
+            $done({});
+            return;
+          }
+          const fileName = match[1].toLowerCase();
+          const meta = readMetaMap()[fileName];
+          const nsName = (meta && meta.ns) || FILE_TO_NS[fileName];
+          if (!nsName) {
+            $done({});
+            return;
+          }
+          const ver = (meta && meta.ver) || FALLBACK_VERSION;
+          const level = (meta && meta.level) || 'HIGH';
+          const body = buildConfigJson(nsName, fileName, ver, level);
+          if (!body) {
+            $done({});
+            return;
+          }
+          $done({
+            response: {
+              status: 200,
+              headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Cache-Control': 'no-store',
+              },
+              body: body,
+            },
+          });
+        }
+
+        function handleIndexResponse(rawBody) {
+          let doc;
+          try {
+            doc = JSON.parse(rawBody);
+          } catch (_) {
+            $done({});
+            return;
+          }
+          if (
+            !doc ||
+            typeof doc !== 'object' ||
+            String(doc.appKey || '') !== CN_APP_KEY ||
+            !Array.isArray(doc.mergedNamespaces)
+          ) {
+            $done({});
+            return;
+          }
+
+          const meta = readMetaMap();
+          let changed = false;
+
+          for (let i = 0; i < doc.mergedNamespaces.length; i += 1) {
+            const entry = doc.mergedNamespaces[i];
+            if (!entry || typeof entry !== 'object') continue;
+            const fileName = NS_TO_FILE[entry.name];
+            if (!fileName) continue;
+
+            const ver = resolveBumpedVersion(entry.version);
+            entry.version = ver;
+            entry.loadLevel = 'HIGH';
+            entry.highLazy = 0;
+            const level = entry.loadLevel;
+            const payload = buildConfigJson(entry.name, fileName, ver, level);
+            if (!payload) continue;
+
+            const digest = calcMd5Hex(payload);
+            entry.resourceId = fileName;
+            entry.md5 = digest;
+            meta[fileName] = { ns: entry.name, ver: ver, level: level };
+
+            if (Array.isArray(entry.candidates)) {
+              for (let j = 0; j < entry.candidates.length; j += 1) {
+                const cand = entry.candidates[j];
+                if (!cand || typeof cand !== 'object') continue;
+                cand.resourceId = fileName;
+                cand.version = ver;
+                cand.md5 = digest;
+              }
+            }
+            changed = true;
+          }
+
+          if (!changed) {
+            $done({});
+            return;
+          }
+          try {
+            $persistentStore.write(JSON.stringify(meta), META_STORE_KEY);
+          } catch (_) {
+            // 忽略持久化异常，继续返回改写后的索引
+          }
+          $done({ body: JSON.stringify(doc) });
+        }
+
+        try {
+          if (!isEnabledFromArgs()) {
+            $done({});
+            return;
+          }
+          const url = typeof $request !== 'undefined' && $request && $request.url ? String($request.url) : '';
+          if (!url) {
+            $done({});
+            return;
+          }
+          if (typeof $response === 'undefined') {
+            handleVirtualConfigRequest(url);
+            return;
+          }
+          const body = $response && typeof $response.body === 'string' ? $response.body : '';
+          if (!body) {
+            $done({});
+            return;
+          }
+          handleIndexResponse(body);
+        } catch (err) {
+          console.log('[CaiNiaoOrange] 异常：' + String(err && err.message ? err.message : err));
+          $done({});
+        }
+      })();

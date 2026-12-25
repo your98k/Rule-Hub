@@ -19,7 +19,7 @@ Stash →「覆写」→「＋」→「从 URL 下载」，粘贴下表的 Raw �
 
 | 覆写 | 要求 | 说明 | Raw | CDN |
 | :--- | :--- | :--- | :---: | :---: |
-| 菜鸟去广告 | Stash 3.7+ | 开屏/瀑布流/热词/寄件券等去广告，5 项参数 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/CaiNiao.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/CaiNiao.stoverride) |
+| 菜鸟去广告 | Stash 5.1+ | 全场景去广告 + Orange 云控接管禁用开屏聚合 SDK，6 项参数（首次需清缓存冷启 2 次） | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/CaiNiao.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/CaiNiao.stoverride) |
 | HTTPDNS 防绕行 | Stash 3.7+ | 拦截 HTTPDNS 绕过分流，3 项参数 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/HTTPDNSGuard.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/HTTPDNSGuard.stoverride) |
 | Porntube VIP 解锁 | Stash 3.7+ | VIP 解锁+去广告，内嵌播放器按钮 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/Porntube.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/Porntube.stoverride) |
 | YouTube 去广告增强版 | Stash 3.7+ | 去广告 + 字幕/歌词翻译等 12 项参数 | [链接](https://raw.githubusercontent.com/your98k/Rule-Hub/main/Stash/YouTube-ADBlock-Enhanced.stoverride) | [链接](https://cdn.jsdelivr.net/gh/your98k/Rule-Hub@main/Stash/YouTube-ADBlock-Enhanced.stoverride) |
@@ -65,6 +65,7 @@ Stash →「覆写」→「＋」→「从 URL 下载」，粘贴下表的 Raw �
 - **DNS 防泄漏**：先在参数里填「DNS 出口」（配置里存在的节点或策略组名），详见 [新手教程](docs/DNSLeakGuard-新手教程.md) / [设置与验证](docs/DNSLeakGuard.md)。
 - **京东**：已整合京东与京东外卖全场景净化（勿再叠加 `JingdongWaimai.stoverride`）；可在「我的 → 设置 → 去广告设置」开关，底栏「东东」在「设置 → 通用 → APP底部AI入口」关闭；首次若留缓存请开覆写重装冷启一次；比价保持「获取慢慢买 Cookie」开启，到慢慢买 App「我的」页刷新一次。
 - **腾讯视频**：首次使用需卸载重装 App，并冷启动 2–3 次。
+- **菜鸟**：以 Stash 原生规则（`REJECT-NO-DROP` 防绕过）+ `header-rewrite` + 13 条 `body-rewrite` 为主体，内嵌 `CaiNiaoOrange.js` 接管菜鸟 `appKey 23050476` 云控（禁用穿山甲/优量汇），6 项参数。首次启用/更新请在菜鸟「我的 → 设置 → 清除缓存」后冷启 2 次；开启「屏蔽首页底部瀑布流广告」时 8.11+ 客户端会将空瀑布流原生渲染为「加载竟然失败了」占位卡（不影响查包裹），介意可关该开关。
 - **优酷视频**：首次启用需卸载重装 App，进首页等 3–5 秒后冷启动至少 2 次。
 - **iRingo Location**：固定用 v4.3.2（新版已删定位改写，原版空跑）。
 - **广告拦截整合版**：已合并旧的「纯净广告过滤」「广告联盟拦截」，旧文件已删，旧链接不要再用。
