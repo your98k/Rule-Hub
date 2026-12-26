@@ -169,14 +169,15 @@ check('2. script purity ($request.body & zero cross-client shims)', () => {
 });
 
 /* ── 3. 覆写结构、原生语法与规则合规性 ──────────────────────────────────── */
-check('3. override metadata, 15 args, 35 native rules, 30 mitm hosts, 3 url-rewrites', () => {
+check('3. override metadata, 14 args, 32 native rules, 28 mitm hosts, 3 url-rewrites', () => {
   assert.equal(overrideDoc.author, 'your98k');
-  assert.equal(overrideDoc.version, '3.1.0');
-  assert.equal(overrideDoc.date, '2026-12-25');
+  assert.equal(overrideDoc.version, '3.1.1');
+  assert.equal(overrideDoc.date, '2026-12-26');
   assert.equal(overrideDoc.category, '去广告');
   assert.ok(overrideDoc.desc.length <= 80 && !overrideDoc.desc.includes('\n'));
   assert.equal(overrideDoc['arguments-version'], 1);
-  assert.equal(Object.keys(overrideDoc.arguments).length, 15);
+  assert.equal(Object.keys(overrideDoc.arguments).length, 14);
+  assert.equal('jdprice_title_embed' in overrideDoc.arguments, false);
   for (const [k, spec] of Object.entries(overrideDoc.arguments)) {
     assert.ok(spec.description && spec.description.trim().length > 0, `${k} needs description`);
     if (spec.type === 'switch') {
@@ -184,17 +185,19 @@ check('3. override metadata, 15 args, 35 native rules, 30 mitm hosts, 3 url-rewr
       assert.equal(typeof spec.default, 'boolean');
     }
   }
-  assert.equal(overrideDoc.rules.length, 35);
-  assert.equal(overrideDoc.http.mitm.length, 30);
+  assert.equal(overrideDoc.rules.length, 32);
+  assert.equal(overrideDoc.http.mitm.length, 28);
   assert.equal(overrideDoc.http['url-rewrite'].length, 3);
   assert.equal(overrideDoc.http['header-rewrite'].length, 7);
   assert.equal(overrideDoc.http.mock.length, 13);
   assert.equal(overrideDoc.http['body-rewrite'].length, 2);
-  assert.equal(overrideDoc.http.script.length, 7);
+  assert.equal(overrideDoc.http.script.length, 6);
   assert.equal('jd-remove-ads' in overrideDoc['script-providers'], false);
-  for (const name of ['jd-pure', 'jd-price-cookie', 'jd-price-title-embed', 'jd-price-detail-notify', 'jd-price-detail-embed-table']) {
-    assert.ok(name in overrideDoc['script-providers'], `missing provider ${name}`);
-  }
+  assert.equal('jd-price-title-embed' in overrideDoc['script-providers'], false);
+  assert.deepEqual(
+    Object.keys(overrideDoc['script-providers']),
+    ['jd-pure', 'jd-price-cookie', 'jd-price-detail-notify', 'jd-price-detail-embed-table']
+  );
 
   let tlsFallbackCount = 0;
   let quicCount = 0;
@@ -212,6 +215,15 @@ check('3. override metadata, 15 args, 35 native rules, 30 mitm hosts, 3 url-rewr
     );
     if (r.includes('(PROTOCOL,TLS)')) {
       assert.ok(r.includes(',REJECT-NO-DROP,no-track'), `TLS rule must use REJECT-NO-DROP,no-track: ${r}`);
+      assert.ok(
+        /(?:DOMAIN,api\.m\.jd\.com|DOMAIN,beta-api\.m\.jd\.com)/.test(r),
+        `unexpected PROTOCOL,TLS host: ${r}`
+      );
+      assert.equal(
+        /(?:api-ai\.jd\.com|squnit-api-ai\.jd\.com|squnit-api\.m\.jd\.com)/.test(r),
+        false,
+        `streaming search gateway must not be rejected over PROTOCOL,TLS: ${r}`
+      );
       tlsFallbackCount += 1;
     } else if (r.includes('(PROTOCOL,QUIC)')) {
       assert.ok(r.includes(',REJECT-NO-DROP,no-track'), `QUIC rule must use REJECT-NO-DROP,no-track: ${r}`);
@@ -224,12 +236,13 @@ check('3. override metadata, 15 args, 35 native rules, 30 mitm hosts, 3 url-rewr
       assert.ok(r.includes('no-resolve'), `IP rule missing no-resolve: ${r}`);
     }
   }
-  assert.equal(tlsFallbackCount, 5, 'expected 5 PROTOCOL,TLS fallback rules');
+  assert.equal(tlsFallbackCount, 2, 'expected 2 PROTOCOL,TLS fallback rules');
   assert.equal(quicCount, 6, 'expected 6 QUIC rules');
   assert.equal(httpdnsCount, 8, 'expected 8 HTTPDNS rules');
   assert.ok(overrideDoc.rules.includes('DOMAIN-SUFFIX,ccc-wt.jd.com,REJECT,pre-matching'));
   assert.ok(overrideDoc.http.mitm.includes('squnit-api.m.jd.com'));
-  assert.ok(overrideDoc.http.mitm.includes('squnit-api-ai.jd.com'));
+  assert.equal(overrideDoc.http.mitm.includes('api-ai.jd.com'), false);
+  assert.equal(overrideDoc.http.mitm.includes('squnit-api-ai.jd.com'), false);
 
   // 回归：mock 正则覆盖 stationPullServiceV1008、widgetV2 及 squnit-api 网关
   const widgetMock = overrideDoc.http.mock.find((m) => m.match.includes('stationPullService'));
@@ -242,7 +255,8 @@ check('3. override metadata, 15 args, 35 native rules, 30 mitm hosts, 3 url-rewr
   const jdPureScript = overrideDoc.http.script.find((s) => s.name === 'jd-pure' && s.type === 'response' && s.match.includes('basicConfig'));
   const jdPureRe = new RegExp(jdPureScript.match);
   assert.ok(jdPureRe.test('https://squnit-api.m.jd.com/client.action?functionId=uniformRecommend9'));
-  assert.ok(jdPureRe.test('https://squnit-api-ai.jd.com/client.action?functionId=startup'));
+  assert.ok(jdPureRe.test('https://squnit-api.m.jd.com/client.action?functionId=startup'));
+  assert.equal(jdPureRe.test('https://api-ai.jd.com/client.action?functionId=search'), false);
 
   // uniformRecommend 不得出现在 mock 中
   for (const m of overrideDoc.http.mock) {

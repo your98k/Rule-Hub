@@ -1,12 +1,12 @@
 name: '京东'
-desc: '京东与京东外卖全场景去广告、云控开屏总控、私有TLS回落、App内面板与慢慢买比价，15项参数，需Stash 5.1+与MitM。'
+desc: '京东与京东外卖全场景去广告、云控开屏总控、私有TLS回落、App内面板与慢慢买比价，14项参数，需Stash 5.1+与MitM。'
 author: 'your98k'
 homepage: 'https://github.com/your98k/Rule-Hub'
 openUrl: 'https://apps.apple.com/app/id414245413'
 icon: 'https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/03CNSoft/jingdong.png'
 category: '去广告'
-date: '2026-12-25'
-version: '3.1.0'
+date: '2026-12-26'
+version: '3.1.1'
 
 arguments-version: 1
 arguments:
@@ -85,16 +85,6 @@ arguments:
         label: '开启'
       - value: '(?!)'
         label: '关闭'
-  jdprice_title_embed:
-    type: select
-    title: '[京东比价]标题嵌入版'
-    description: '点击商品标题即可直接查看嵌入式历史价格'
-    default: '(?:)'
-    options:
-      - value: '(?:)'
-        label: '开启'
-      - value: '(?!)'
-        label: '关闭'
   jdprice_detail_notify:
     type: select
     title: '[京东比价]详情通知版'
@@ -117,12 +107,9 @@ arguments:
         label: '关闭'
 
 rules:
-  # 阻断核心 API 网关 443 绕过 MitM 的私有 TLS 通道，逼迫 JDHttpToolKit 回落标准 HTTPS 进入 HTTP 引擎（需开启 MitM）
+  # 阻断核心 API 网关 443 绕过 MitM 的私有 TLS 通道，逼迫 JDHttpToolKit 回落标准 HTTPS 进入 HTTP 引擎（需开启 MitM；保留 api-ai / squnit-api-ai / squnit-api.m.jd.com 避免拦截流式搜索）
   - 'AND,((DOMAIN,api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track'
   - 'AND,((DOMAIN,beta-api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track'
-  - 'AND,((DOMAIN,api-ai.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track'
-  - 'AND,((DOMAIN,squnit-api.m.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track'
-  - 'AND,((DOMAIN,squnit-api-ai.jd.com),(DST-PORT,443),(PROTOCOL,TLS)),REJECT-NO-DROP,no-track'
   # 阻断京东系 QUIC 与 UDP 443，强制即时回落 TCP/HTTPS 进入 HTTP 引擎
   - 'AND,((DOMAIN-SUFFIX,jd.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track'
   - 'AND,((DOMAIN-SUFFIX,jddj.com),(OR,((PROTOCOL,QUIC),(AND,((NETWORK,UDP),(DST-PORT,443)))))),REJECT-NO-DROP,no-track'
@@ -162,9 +149,7 @@ http:
   mitm:
     - 'api.m.jd.com'
     - 'beta-api.m.jd.com'
-    - 'api-ai.jd.com'
     - 'squnit-api.m.jd.com'
-    - 'squnit-api-ai.jd.com'
     - 'color.jddj.com'
     - 'pro.m.jd.com'
     - 'h5static.m.jd.com'
@@ -198,14 +183,14 @@ http:
 
   header-rewrite:
     # 剥离京东 16.2+ 响应加密协商头与字典压缩协商头，确保网关返回标准明文 JSON
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del j-e-c'
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del J-E-C'
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del j-e-h'
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del J-E-H'
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del available-dictionary'
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/ request-del Available-Dictionary'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com|color\.jddj\.com)/ request-del j-e-c'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com|color\.jddj\.com)/ request-del J-E-C'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com|color\.jddj\.com)/ request-del j-e-h'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com|color\.jddj\.com)/ request-del J-E-H'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com|color\.jddj\.com)/ request-del available-dictionary'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com|color\.jddj\.com)/ request-del Available-Dictionary'
     # 移除 alt-svc 响应头，防止握手后再次升级到 HTTP/3
-    - '^https://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com|pro\.m\.jd\.com|h5static\.m\.jd\.com)/ response-del alt-svc'
+    - '^https://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com|color\.jddj\.com|pro\.m\.jd\.com|h5static\.m\.jd\.com)/ response-del alt-svc'
 
   mock:
     # 竖版全屏开屏图兜底替换为 1×1 透明 GIF
@@ -231,34 +216,34 @@ http:
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"code":0,"c":"0","errCode":"0"}'
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=cfc_traces(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=cfc_traces(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"result":"请求成功","resultCode":"1"}'
     # 弹窗、引导气泡、挂件与角标本地回空
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|(?:getWidgetV\d+|widgetV\d+)|stationPullService\w*|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|(?:getWidgetV\d+|widgetV\d+)|stationPullService\w*|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}'
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=cornerCarousel(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=cornerCarousel(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"code":"0","bizCode":"0","message":"success","data":{"cornerInfoList":[]}}'
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=getBubbleInfo(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=getBubbleInfo(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"code":"0","result":[]}'
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=obtainBffGrowingInfo(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=obtainBffGrowingInfo(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
       text: '{"code":0,"data":{"floorList":[]},"success":true,"message":"success"}'
     # 首页与秒送搜索框推广词/热榜清空（uniformRecommend 交由脚本按场景无损净化）
-    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=searchBoxWord(?:&|$)'
+    - match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=searchBoxWord(?:&|$)'
       status-code: 200
       headers:
         Content-Type: 'application/json; charset=utf-8'
@@ -283,9 +268,9 @@ http:
 
   body-rewrite:
     # 轻量级精简广告标记声明式移除
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=lite_advertising(?:&|$) response-jq if (${args.clean_jd_ads} and (type == "object" or type == "array")) then walk(if type == "object" and has("jdLiteAdvertisingVO") then del(.jdLiteAdvertisingVO) else . end) else . end'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/client\.action\?(?:[^#]*&)?functionId=lite_advertising(?:&|$) response-jq if (${args.clean_jd_ads} and (type == "object" or type == "array")) then walk(if type == "object" and has("jdLiteAdvertisingVO") then del(.jdLiteAdvertisingVO) else . end) else . end'
     # 16.2.0+ 空 query 启动配置（POST body 为 functionId=startup）开屏素材剥离
-    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com)/client\.action\?$ response-jq if ${args.jd_splash_clean} then walk(if type=="object" then (del(.images?,.imagesV2?,.splashImages?,.startImages?,.adImages?,.adList?,.splashAd?) | (if has("showTimesDaily") then .showTimesDaily=0 else . end) | (if has("fixedDisplayTime") then .fixedDisplayTime=0 else . end) | (if has("countdown") then .countdown=0 else . end) | (if has("isNewCarousel") then .isNewCarousel=0 else . end) | (if has("showStartMins") then .showStartMins="999999" else . end) | (if has("requestStartMins") then .requestStartMins="999999" else . end)) else . end) else . end'
+    - '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com)/client\.action\?$ response-jq if ${args.jd_splash_clean} then walk(if type=="object" then (del(.images?,.imagesV2?,.splashImages?,.startImages?,.adImages?,.adList?,.splashAd?) | (if has("showTimesDaily") then .showTimesDaily=0 else . end) | (if has("fixedDisplayTime") then .fixedDisplayTime=0 else . end) | (if has("countdown") then .countdown=0 else . end) | (if has("isNewCarousel") then .isNewCarousel=0 else . end) | (if has("showStartMins") then .showStartMins="999999" else . end) | (if has("requestStartMins") then .requestStartMins="999999" else . end)) else . end) else . end'
 
   script:
     - name: 'jd-pure'
@@ -296,7 +281,7 @@ http:
       engine: auto
       argument: '{"show_inapp_panel":${args.show_inapp_panel|json},"clean_jd_ads":${args.clean_jd_ads|json},"top_keep_tejia":${args.top_keep_tejia|json},"top_keep_new":${args.top_keep_new|json},"keep_wallet":${args.keep_wallet|json},"ms_keep_top_grid":${args.ms_keep_top_grid|json},"ms_keep_subsidy":${args.ms_keep_subsidy|json},"jd_live_layer":${args.jd_live_layer|json},"jd_splash_clean":${args.jd_splash_clean|json}}'
     - name: 'jd-pure'
-      match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|squnit-api\.m\.jd\.com|squnit-api-ai\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|asyncWare|queryWechatDomainActivity_jsf|queryListAsyncInfo)(?:&|$)'
+      match: '^https?://(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|squnit-api\.m\.jd\.com|color\.jddj\.com)/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|startup|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|asyncWare|queryWechatDomainActivity_jsf|queryListAsyncInfo)(?:&|$)'
       type: response
       require-body: true
       max-size: 2097152
@@ -317,13 +302,6 @@ http:
       require-body: true
       max-size: 1048576
       timeout: 10
-      engine: auto
-    - name: 'jd-price-title-embed'
-      match: '^${args.jdprice_title_embed}https?://api\.m\.jd\.com/client\.action\?functionId=(?:wareBusiness|serverConfig|basicConfig)'
-      type: response
-      require-body: true
-      max-size: 2097152
-      timeout: 15
       engine: auto
     - name: 'jd-price-detail-notify'
       match: '^${args.jdprice_detail_notify}https?://in\.m\.jd\.com/product/graphext/\d+\.html'
@@ -2805,9 +2783,6 @@ script-providers:
           $done({});
         }
       })();
-  jd-price-title-embed:
-    url: 'https://raw.githubusercontent.com/wf021325/qx/master/js/jd_price.js'
-    interval: 86400
   jd-price-detail-notify:
     url: 'https://raw.githubusercontent.com/mw418/Loon/main/script/jd_price.js'
     interval: 86400
